@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Constraints/Constraint.h"
 
@@ -34,7 +38,7 @@ namespace vx {
 		void CreateT(const T* constraint_Ts, uint32 count)
 		{
 			constexpr uint32 dyn_stack_allo_limit = 64;
-			//uint32 _count = VxMin(count, dyn_stack_allo_limit);
+			//uint32 _count = Min(count, dyn_stack_allo_limit);
 
 			VX_ASSERT(count < dyn_stack_allo_limit);
 			Constraint** c = (Constraint**)VX_STACK_ALLOC(count * sizeof(Constraint*));

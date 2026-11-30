@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Application.h"
 
@@ -47,8 +51,8 @@ int main(int argc, char** argv)
 	app_spec.launchFullScreen = false;
 	app_spec.windowSize[0] = screen_reso[0];
 	app_spec.windowSize[1] = screen_reso[1];
-	app_spec.windowPos[0] = 0;
-	app_spec.windowPos[1] = 0;
+	app_spec.windowPos[0] = -1;
+	app_spec.windowPos[1] = -1;
 	app_spec.centralisedWindow = false;
 	app_spec.maximiseWindow = false;
 	///Parse command line parameter

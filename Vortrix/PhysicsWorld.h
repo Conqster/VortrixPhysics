@@ -1,5 +1,8 @@
-#pragma once
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
 
+#pragma once
 
 #include "Vortrix.h"
 #include "PhysicsWorldSettings.h"

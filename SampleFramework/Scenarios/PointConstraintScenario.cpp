@@ -1,7 +1,11 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "PointConstraintScenario.h"
 #include "Vortrix/PhysicsWorld.h"
 
-#include "Vortrix/Maths/ScalarMath.h"
+#include "Vortrix/Maths/MathFunctions.h"
 
 #include "Vortrix/Collision/Shapes/Shape.h"
 #include "Vortrix/Collision/Shapes/BoxShape.h"
@@ -153,7 +157,7 @@ void PointConstraintScenario::OnUI()
 		{
 			static int curr_idx = 0;
 			if (EditorUI::SliderInt("Constraint Idx", &curr_idx, 0, mConstraints.size()-1))
-				curr_idx = vx::VxClamp(curr_idx, 0, int(mConstraints.size()-1));
+				curr_idx = vx::Clamp(curr_idx, 0, int(mConstraints.size()-1));
 			ImGui::SameLine();
 			auto* constraint = mConstraints[curr_idx];
 			if(constraint->ConstraintIdx() != vx::Constraint::kInvalidIdx)

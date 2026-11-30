@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "SpringConstraint.h"
 #include "Vortrix/Particles/Particle.h"
 #include "Vortrix/Visuals/Renderers.h"
@@ -10,9 +14,9 @@ namespace vx::Particles
 		mParticleA(particle_a), mParticleB(particle_b), mRestLength(rest_length), mStiffness(stiffness), mDampingRatio(critical_damp_ratio)
 	{
 		//if (critical_damp_ratio < -1.0)
-		//	mDampingRatio = VxSqrt((mParticleA->Mass() + mParticleB->Mass()) * mStiffness);
+		//	mDampingRatio = Sqrt((mParticleA->Mass() + mParticleB->Mass()) * mStiffness);
 
-		mDampingRatio = VxClamp01(critical_damp_ratio);
+		mDampingRatio = Clamp01(critical_damp_ratio);
 	}
 
 	void SpringConstraint::UpdateSolver(float time_step)
@@ -52,7 +56,7 @@ namespace vx::Particles
 		const float mB = bodyB.Mass();
 		const float mass_eff = (mA * mB) / (mA + mB);
 		//critical dampling 
-		const float crit_damping = 4.0f * VxSqrt(mStiffness * mass_eff);
+		const float crit_damping = 4.0f * Sqrt(mStiffness * mass_eff);
 		const float damping_coeff = mDampingRatio * crit_damping;
 		//damping dampingforce = -dampling constant * relative velocity
 		const Vec3 relative_velocity = bodyB.GetVelocity() - bodyA.GetVelocity();

@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "SphereShape.h"
 #include "Vortrix/Geometry/AABB.h"
 
@@ -17,7 +21,7 @@ namespace vx {
 		/// p = mass/vol 
 		/// mass = p x V
 		/// 
-		float mass = ((4.0f / 3.0f) * kVxPi * mRadius * radius_sq) * mDensity;
+		float mass = ((4.0f / 3.0f) * kPi * mRadius * radius_sq) * mDensity;
 		///sphere inretia tensor (isotropic) same value no matter location
 		/// inetia scalar = 2/5 * mass * radius * radius
 		float inertia_scalar = (2.0f / 5.0f) * mass * radius_sq;

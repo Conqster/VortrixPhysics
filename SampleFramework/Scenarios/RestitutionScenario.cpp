@@ -1,7 +1,11 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "SimpleBasicScenario.h"
 #include "Vortrix/PhysicsWorld.h"
 
-#include "Vortrix/Maths/ScalarMath.h"
+#include "Vortrix/Maths/MathFunctions.h"
 
 #include "Vortrix/Collision/Shapes/Shape.h"
 #include "Vortrix/Collision/Shapes/SphereShape.h"

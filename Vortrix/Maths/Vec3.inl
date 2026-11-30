@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Vec3.h"
 #include "Vec4.h"
 #include "Vec2.h"
@@ -32,26 +36,27 @@ namespace vx
 		mValue(rhs.Swizzle<Axis::X, Axis::Y, Axis::Z, Axis::Z>().Value())
 	{}
 
-	inline Vec3::Vec3(__m128 vec) : 
+
+
+	inline Vec3::Vec3(VType vec) :
+#if defined(VX_SIMD_SSE)
 		mValue(_mm_shuffle_ps(vec, vec, _MM_SHUFFLE(2, 2, 1, 0)))
-	{
-	}
-
-	VX_INLINE __m128 Vec3::Value() const
-	{
-#ifdef VX_SIMD_SSE
-		return mValue;
 #else
-		return _mm_load_ps(mFloats);
-#endif // VX_SIMD_SSE
+		mValue(vec)
+#endif // defined(VX_SIMD_SSE)
+	{
+		///ensure w = z
+#if !defined(VX_SIMD_SSE)
+		mFloats[3] = mFloats[2];
+#endif // defined(VX_SIMD_SSE)
 	}
 
-	inline VX_INLINE float& Vec3::operator[](uint32_t i)
+	VX_INLINE float& Vec3::operator[](uint32_t i)
 	{
 		VX_ASSERT(i < 3, "Trying to access invalid Vec3 index");
 		return mFloats[i];
 	}
-	inline VX_INLINE float const& Vec3::operator[](uint32_t i) const
+	VX_INLINE float const& Vec3::operator[](uint32_t i) const
 	{
 		VX_ASSERT(i < 3, "Trying to access invalid Vec3 index");
 		return mFloats[i];
@@ -59,7 +64,7 @@ namespace vx
 
 
 
-	inline VX_INLINE float Vec3::GetLane(const Vec3& v, int idx)
+	VX_INLINE float Vec3::GetLane(const Vec3& v, int idx)
 	{
 #ifdef VX_SIMD_SSE
 		return simd::GetLane(v.mValue, idx);
@@ -68,7 +73,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::Zero()
+	VX_INLINE Vec3 Vec3::Zero()
 	{
 #ifdef VX_SIMD_SSE
 		return Vec3(_mm_setzero_ps());
@@ -77,7 +82,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE void Vec3::ToZero()
+	VX_INLINE void Vec3::ToZero()
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_setzero_ps();
@@ -109,30 +114,32 @@ namespace vx
 
 	VX_INLINE bool Vec3::IsNaN() const
 	{
-		return (std::isnan(mFloats[0]) || std::isnan(mFloats[1]) || std::isnan(mFloats[2]));
+		return (vx::IsNaN(mFloats[0]) || 
+				vx::IsNaN(mFloats[1]) ||
+				vx::IsNaN(mFloats[2]));
 	}
 
 
-	inline VX_INLINE bool Vec3::IsZero(float eps) const
+	VX_INLINE bool Vec3::IsZero(float eps) const
 	{
 		//change x + y + z <= eps * eps
-		return VxAbs(mFloats[0]) <= eps &&
-			VxAbs(mFloats[1]) <= eps &&
-			VxAbs(mFloats[2]) <= eps;
+		return vx::Abs(mFloats[0]) <= eps &&
+			vx::Abs(mFloats[1]) <= eps &&
+			vx::Abs(mFloats[2]) <= eps;
 	}
 
-	inline VX_INLINE bool Vec3::IsApprox(const Vec3& rhs, float eps_sq) const
+	VX_INLINE bool Vec3::IsApprox(const Vec3& rhs, float eps_sq) const
 	{
 		return (rhs - *this).LengthSq() <= eps_sq;
 	}
 
-	inline VX_INLINE bool Vec3::IsNormalised(float tolerance) const
+	VX_INLINE bool Vec3::IsNormalised(float tolerance) const
 	{
-		return VxAbs(LengthSq() - 1.0f) <= tolerance;
+		return vx::Abs(LengthSq() - 1.0f) <= tolerance;
 	}
 
 
-	inline VX_INLINE Vec3 Vec3::operator+(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::operator+(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_add_ps(mValue, rhs.mValue);
@@ -143,7 +150,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::operator+=(const Vec3& rhs)
+	VX_INLINE Vec3& Vec3::operator+=(const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_add_ps(mValue, rhs.mValue);
@@ -155,7 +162,7 @@ namespace vx
 		return *this;
 	}
 
-	inline VX_INLINE Vec3 Vec3::operator-(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::operator-(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_sub_ps(this->mValue, rhs.mValue);
@@ -166,7 +173,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::operator-=(const Vec3& rhs)
+	VX_INLINE Vec3& Vec3::operator-=(const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_sub_ps(this->mValue, rhs.mValue);
@@ -178,7 +185,7 @@ namespace vx
 		return *this;
 	}
 
-	inline VX_INLINE Vec3 Vec3::operator*(const float scalar) const
+	VX_INLINE Vec3 Vec3::operator*(const float scalar) const
 	{
 #ifdef VX_SIMD_SSE
 		//broad cast or load scalar
@@ -195,7 +202,7 @@ namespace vx
 		return rhs * lhs;
 	}
 
-	inline VX_INLINE Vec3& Vec3::operator*=(const float scalar)
+	VX_INLINE Vec3& Vec3::operator*=(const float scalar)
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_mul_ps(mValue, _mm_set_ps1(scalar));
@@ -242,7 +249,7 @@ namespace vx
 	}
 
 
-	inline VX_INLINE Vec3 Vec3::operator-() const
+	VX_INLINE Vec3 Vec3::operator-() const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_sub_ps(_mm_setzero_ps(), mValue);
@@ -251,7 +258,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::operator*(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::operator*(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		//broad cast or load scalar
@@ -264,7 +271,7 @@ namespace vx
 	}
 
 
-	inline VX_INLINE Vec3& Vec3::operator*=(const Vec3& rhs)
+	VX_INLINE Vec3& Vec3::operator*=(const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		//broad cast or load scalar
@@ -278,10 +285,10 @@ namespace vx
 		return *this;
 	}
 
-	inline VX_INLINE Vec3 Vec3::operator/(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::operator/(const Vec3& rhs) const
 	{
 		
-		VX_ASSERT(VxAbs(rhs.mFloats[2] - rhs.mFloats[3]) < kEpsilon, "W must equal Z (vec3), to prevent zero division");
+		VX_ASSERT(vx::Abs(rhs.mFloats[2] - rhs.mFloats[3]) < kEpsilon, "W must equal Z (vec3), to prevent zero division");
 
 #ifdef VX_SIMD_SSE
 		//return _mm_div_ps(value, _mm_set_ps1(scalar));//<- expensive div per lane
@@ -296,7 +303,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::operator/=(const Vec3& rhs)
+	VX_INLINE Vec3& Vec3::operator/=(const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		//return _mm_div_ps(value, _mm_set_ps1(scalar));//<- expensive div per lane
@@ -326,7 +333,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::MinComponent() const
+	VX_INLINE float Vec3::MinComponent() const
 	{
 #ifdef VX_SIMD_SSE
 		//__m128 shuf1 = _mm_shuffle_ps(value, value, _MM_SHUFFLE(2, 3, 0, 1)); // y z w x
@@ -344,7 +351,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::MaxComponent() const
+	VX_INLINE float Vec3::MaxComponent() const
 	{
 #ifdef VX_SIMD_SSE
 		//__m128 shuf1 = _mm_shuffle_ps(value, value, _MM_SHUFFLE(2, 3, 0, 1)); // y z w x
@@ -362,48 +369,50 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Axis Vec3::MinAxis() const
+	VX_INLINE Axis Vec3::MinAxis() const
 	{
 		//return (mFloats[0] < mFloats[1]) ? ((mFloats[0] < mFloats[2]) ? 0 : 2) : (mFloats[1] < mFloats[2]) ? 1 : 2;
 		return (mFloats[0] < mFloats[1]) ? ((mFloats[0] < mFloats[2]) ? Axis::X : Axis::Z) : (mFloats[1] < mFloats[2]) ? Axis::Y : Axis::Z;
 	}
 
-	inline VX_INLINE Axis Vec3::MaxAxis() const
+	VX_INLINE Axis Vec3::MaxAxis() const
 	{
 		//return (mFloats[0] > mFloats[1]) ? ((mFloats[0] > mFloats[2]) ? 0 : 2) : (mFloats[1] > mFloats[2]) ? 1 : 2;
 		return (mFloats[0] > mFloats[1]) ? ((mFloats[0] > mFloats[2]) ? Axis::X : Axis::Z) : (mFloats[1] > mFloats[2]) ? Axis::Y : Axis::Z;
 	}
 
 
-	inline VX_INLINE Vec3 Vec3::Min(const Vec3& lhs, const Vec3& rhs)
+	VX_INLINE Vec3 Vec3::Min(const Vec3& lhs, const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_min_ps(lhs.mValue, rhs.mValue);
 #else
-		return Vec3(std::min(lhs.mFloats[0], rhs.mFloats[0]),
-			std::min(lhs.mFloats[1], rhs.mFloats[1]),
-			std::min(lhs.mFloats[2], rhs.mFloats[2]));
+		return Vec3(
+			Min(lhs.mFloats[0], rhs.mFloats[0]),
+			Min(lhs.mFloats[1], rhs.mFloats[1]),
+			Min(lhs.mFloats[2], rhs.mFloats[2]));
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::Max(const Vec3& lhs, const Vec3& rhs)
+	VX_INLINE Vec3 Vec3::Max(const Vec3& lhs, const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_max_ps(lhs.mValue, rhs.mValue);
 #else
-		return Vec3(std::max(lhs.mFloats[0], rhs.mFloats[0]),
-			std::max(lhs.mFloats[1], rhs.mFloats[1]),
-			std::max(lhs.mFloats[2], rhs.mFloats[2]));
+		return Vec3(
+			Max(lhs.mFloats[0], rhs.mFloats[0]),
+			Max(lhs.mFloats[1], rhs.mFloats[1]),
+			Max(lhs.mFloats[2], rhs.mFloats[2]));
 #endif // VX_SIMD_SSE
 
 	}
 
-	inline VX_INLINE Vec3 Vec3::Clamp(const Vec3& v, const Vec3& min, const Vec3& max)
+	VX_INLINE Vec3 Vec3::Clamp(const Vec3& v, const Vec3& min, const Vec3& max)
 	{
 		return Max(Min(v, max), min);
 	}
 
-	inline VX_INLINE float Vec3::Dot(const Vec3& rhs) const
+	VX_INLINE float Vec3::Dot(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x71 -> 0111 0001 : op first 3 & store 1 (first)
@@ -435,7 +444,7 @@ namespace vx
 
 	}
 
-	inline VX_INLINE float Vec3::Dot(const Vec3& lhs, const Vec3& rhs)
+	VX_INLINE float Vec3::Dot(const Vec3& lhs, const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x71 -> 0111 0001 : op first 3 & store 1 (first)
@@ -465,25 +474,25 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::Angle(const Vec3& rhs) const
+	VX_INLINE float Vec3::Angle(const Vec3& rhs) const
 	{
 		float len_sq = LengthSq() * rhs.LengthSq();
 		VX_ASSERT(len_sq > kEpsilon, "");
 
-		float r = Dot(rhs) / VxSqrt(len_sq);
-		r = VxClamp(r, -1.0f, 1.0f);
-		return VxAcos(r);
+		float r = Dot(rhs) / vx::Sqrt(len_sq);
+		r = vx::Clamp(r, -1.0f, 1.0f);
+		return ACos(r);
 	}
 
-	inline VX_INLINE float Vec3::CosAngle(const Vec3& rhs) const
+	VX_INLINE float Vec3::CosAngle(const Vec3& rhs) const
 	{
 		float len_sq = LengthSq() * rhs.LengthSq();
 		VX_ASSERT(len_sq > kEpsilon, "");
 
-		return Dot(rhs) / VxSqrt(len_sq);
+		return Dot(rhs) / vx::Sqrt(len_sq);
 	}
 
-	inline VX_INLINE Vec3 Vec3::Cross(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::Cross(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		/// y * z - z * y
@@ -519,7 +528,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::Cross(const Vec3& lhs, const Vec3& rhs)
+	VX_INLINE Vec3 Vec3::Cross(const Vec3& lhs, const Vec3& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		/// y * z - z * y
@@ -555,15 +564,15 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::ScalarTriple(const Vec3& b, const Vec3& c) const
+	VX_INLINE float Vec3::ScalarTriple(const Vec3& b, const Vec3& c) const
 	{
 		//return GetAxisX().Dot(GetAxisY().Cross(GetAxisZ()));
 		// 
 		/// scalar equivalent Dot(x, Cross(Y, Z)
 		/// TBN
 		/// Dot(N, Cross(T, B)
-		
 
+#ifdef VX_SIMD_SSE
 		//Cross bc
 		__m128 T = _mm_shuffle_ps(c.mValue, c.mValue, _MM_SHUFFLE(3, 0, 2, 1));
 		/// shuffled y z x w :- right
@@ -581,14 +590,14 @@ namespace vx
 
 		/// dot N T
 		return _mm_cvtss_f32(_mm_dp_ps(mValue, T, 0x71));
-
-
+#else
 		return mFloats[0] * (b.mFloats[1] * c.mFloats[2] - b.mFloats[2] * c.mFloats[1]) +
 			mFloats[1] * (b.mFloats[2] * c.mFloats[0] - b.mFloats[0] * c.mFloats[2]) +
 			mFloats[2] * (b.mFloats[0] * c.mFloats[1] - b.mFloats[1] * c.mFloats[0]);
+#endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::LengthSq() const
+	VX_INLINE float Vec3::LengthSq() const
 	{
 #ifdef VX_SIMD_SSE
 		//dot product op first 3 & store 1 (x) then extract 1 (0:x) 0x71 ->0111 0001
@@ -601,7 +610,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float Vec3::Length() const
+	VX_INLINE float Vec3::Length() const
 	{
 #ifdef VX_SIMD_SSE
 		//dot product op first 3 & store 1 (x) then extract 1 (0:x) 0x71 ->0111 0001
@@ -616,7 +625,7 @@ namespace vx
 
 
 
-	inline VX_INLINE Vec3 Vec3::Normalised() const
+	VX_INLINE Vec3 Vec3::Normalised() const
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x7f -> 0111 1111 : op first 3 & store 4 (first)
@@ -639,7 +648,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::Normalise()
+	VX_INLINE Vec3& Vec3::Normalise()
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x7f -> 0111 1111 : op first 3 & store 4 (first)
@@ -662,7 +671,7 @@ namespace vx
 		return *this;
 	}
 
-	inline VX_INLINE Vec3 Vec3::Inverted() const
+	VX_INLINE Vec3 Vec3::Inverted() const
 	{
 #ifdef VX_SIMD_SSE
 		//return _mm_mul_ps(mValue, _mm_set_ps1(-1.0f)); <-- extra cycle
@@ -672,7 +681,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::Invert()
+	VX_INLINE Vec3& Vec3::Invert()
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_xor_ps(mValue, _mm_set_ps1(-0.0f));
@@ -684,18 +693,18 @@ namespace vx
 		return *this;
 	}
 
-	inline VX_INLINE Vec3 Vec3::Perpendicular() const
+	VX_INLINE Vec3 Vec3::Perpendicular() const
 	{
-		if (VxAbs(X()) < VxAbs(Y()))
+		if (vx::Abs(X()) < vx::Abs(Y()))
 			return Vec3(0.0f, -Z(), Y());
 		else
 			return Vec3(-Z(), 0.0f, X());
 	}
 
-	inline VX_INLINE Vec3 Vec3::NormalisedPerpendicular() const
+	VX_INLINE Vec3 Vec3::NormalisedPerpendicular() const
 	{
 #ifdef VX_SIMD_SSE
-		if (VxAbs(X()) < VxAbs(Y()))
+		if (vx::Abs(X()) < vx::Abs(Y()))
 		{
 			__m128 r = _mm_setr_ps(0.0f, -Z(), Y(), Y());
 			__m128 d = _mm_dp_ps(r, r, 0x7f);
@@ -715,30 +724,30 @@ namespace vx
 #else
 		//scalar optimisationm 
 		// one div then 2 mul (over 2 div) 
-		if (VxAbs(X()) < VxAbs(Y()))
+		if (Abs(X()) < Abs(Y()))
 		{ 
-			float inv = 1.0f / VxSqrt(Y() * Y() + Z() * Z());
+			float inv = 1.0f / Sqrt(Y() * Y() + Z() * Z());
 			return Vec3(0.0f, -Z() * inv, Y() * inv);
 		}
 		else
 		{
-			float inv = 1.0f / VxSqrt(X() * X() + Z() * Z());
+			float inv = 1.0f / Sqrt(X() * X() + Z() * Z());
 			return Vec3(-Z() * inv, 0.0f, X() * inv);
 		}
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::Project(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::Project(const Vec3& rhs) const
 	{
 		return Dot(rhs) * rhs;
 	}
 
-	inline VX_INLINE Vec3 Vec3::Reject(const Vec3& rhs) const
+	VX_INLINE Vec3 Vec3::Reject(const Vec3& rhs) const
 	{
 		return (*this - rhs * Dot(rhs));
 	}
 
-	inline VX_INLINE Vec3 Vec3::Reflect(const Vec3& nor) const
+	VX_INLINE Vec3 Vec3::Reflect(const Vec3& nor) const
 	{
 		/// R = V - 2 * V.Dot(N) * N
 #ifdef VX_SIMD_SSE
@@ -750,36 +759,36 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::Lerp(const Vec3& lhs, const Vec3& rhs, float t)
+	VX_INLINE Vec3 Vec3::Lerp(const Vec3& lhs, const Vec3& rhs, float t)
 	{
 #ifdef VX_SIMD_SSE
 		return simd::Lerp(lhs.mValue, rhs.mValue, t);
 #else
 		return Vec3(
-			VxLerp(lhs.X(), rhs.X(), t),
-			VxLerp(lhs.Y(), rhs.Y(), t),
-			VxLerp(lhs.Z(), rhs.Z(), t));
+			Lerp(lhs.X(), rhs.X(), t),
+			Lerp(lhs.Y(), rhs.Y(), t),
+			Lerp(lhs.Z(), rhs.Z(), t));
 #endif // VX_SIMD_SSE
 
 	}
 
-	inline VX_INLINE Vec3 Vec3::Sqrt() const
+	VX_INLINE Vec3 Vec3::Sqrt() const
 	{
 #ifdef VX_SIMD_SSE
 		return Vec3(_mm_sqrt_ps(mValue));
 #else
-		return Vec3(VxSqrt(mFloats[0]), VxSqrt(mFloats[1]), VxSqrt(mFloats[2]));
+		return Vec3(Sqrt(mFloats[0]), Sqrt(mFloats[1]), Sqrt(mFloats[2]));
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3& Vec3::SqrtAssign()
+	VX_INLINE Vec3& Vec3::SqrtAssign()
 	{
 #ifdef VX_SIMD_SSE
 		mValue = _mm_sqrt_ps(mValue);
 #else
-		mFloats[0] = VxSqrt(mFloats[0]);
-		mFloats[1] = VxSqrt(mFloats[1]);
-		mFloats[2] = VxSqrt(mFloats[2]);
+		mFloats[0] = Sqrt(mFloats[0]);
+		mFloats[1] = Sqrt(mFloats[1]);
+		mFloats[2] = Sqrt(mFloats[2]);
 #endif // VX_SIMD_SSE
 
 		return *this;
@@ -787,7 +796,7 @@ namespace vx
 
 
 	template<int _X, int _Y, int _Z>
-	inline VX_INLINE void vx::Vec3::FlipSignAssign()
+	VX_INLINE void vx::Vec3::FlipSignAssign()
 	{
 		VX_ASSERT(_X == 1 || _X == -1 ||
 			_Y == 1 || _Y == -1 ||
@@ -804,7 +813,7 @@ namespace vx
 	}
 
 	template<int X, int Y, int Z>
-	inline VX_INLINE Vec3 Vec3::FlipSign() const
+	VX_INLINE Vec3 Vec3::FlipSign() const
 	{
 		Vec3 v(*this);
 		v.FlipSignAssign<X, Y, Z>();
@@ -812,7 +821,7 @@ namespace vx
 	}
 
 	template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z>
-	inline VX_INLINE [[nodiscard]] Vec3 Vec3::Swizzle() const
+	VX_INLINE [[nodiscard]] Vec3 Vec3::Swizzle() const
 	{
 		VX_ASSERT(Swizzle_X != Axis::W &&
 			Swizzle_Y != Axis::W &&
@@ -825,7 +834,7 @@ namespace vx
 #else
 		return Vec3(mFloats[static_cast<int>(Swizzle_X)],
 				mFloats[static_cast<int>(Swizzle_Y)],
-				mFloats[static_cast<int>(Swizzle_Z)]); //?? bug ?? mFloats not mFloat
+				mFloats[static_cast<int>(Swizzle_Z)]);
 #endif // VX_SIMD_SSE
 	}
 
@@ -834,7 +843,7 @@ namespace vx
 		return One() / mValue;
 	}
 
-	inline VX_INLINE Vec3 Vec3::Broadcast(float scalar)
+	VX_INLINE Vec3 Vec3::Broadcast(float scalar)
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_set_ps1(scalar);
@@ -843,7 +852,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::SplatX() const
+	VX_INLINE Vec3 Vec3::SplatX() const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(0, 0, 0, 0));
@@ -852,7 +861,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::SplatY() const
+	VX_INLINE Vec3 Vec3::SplatY() const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(1, 1, 1, 1));
@@ -861,7 +870,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::SplatZ() const
+	VX_INLINE Vec3 Vec3::SplatZ() const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(2, 2, 2, 2));
@@ -870,7 +879,7 @@ namespace vx
 #endif // USE_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Vec3::LoadAligned(const float* v)
+	VX_INLINE Vec3 Vec3::LoadAligned(const float* v)
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_load_ps(v);
@@ -880,7 +889,7 @@ namespace vx
 
 	}
 
-	inline VX_INLINE Vec3 Vec3::Load(const float* v)
+	VX_INLINE Vec3 Vec3::Load(const float* v)
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_loadu_ps(v);
@@ -888,16 +897,28 @@ namespace vx
 		return Vec3(v[0], v[1], v[2]);
 #endif // VX_SIMD_SSE
 	}
-	inline VX_INLINE Vec4 Vec3::Splat4X() const
+	VX_INLINE Vec4 Vec3::Splat4X() const
 	{
+#ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(0, 0, 0, 0));
+#else
+		return Vec4(X(), X(), X(), X());
+#endif // VX_SIMD_SSE
 	}
-	inline VX_INLINE Vec4 Vec3::Splat4Y() const
+	VX_INLINE Vec4 Vec3::Splat4Y() const
 	{
+#ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(1, 1, 1, 1));
+#else
+		return Vec4(Y(), Y(), Y(), Y());
+#endif VX_SIMD_SSE
 	}
-	inline VX_INLINE Vec4 Vec3::Splat4Z() const
+	VX_INLINE Vec4 Vec3::Splat4Z() const
 	{
+#ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(2, 2, 2, 2));
+#else
+		return Vec4(Z(), Z(), Z(), Z());
+#endif // VX_SIMD_SSE
 	}
 }

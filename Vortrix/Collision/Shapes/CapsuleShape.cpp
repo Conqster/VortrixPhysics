@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "CapsuleShape.h"
 #include "Vortrix/Geometry/AABB.h"
 
@@ -42,12 +46,12 @@ namespace vx {
 		const float h = mCylinderHalfHeight * 2.0f;
 		const float h_sq = h * h;
 
-		float cylinder_mass = kVxPi * h * radius_sq * mDensity;
-		float hemisphere_mass = (2.0f * kVxPi / 3.0f) * radius_sq * mRadius * mDensity;
+		float cylinder_mass = kPi * h * radius_sq * mDensity;
+		float hemisphere_mass = (2.0f * kPi / 3.0f) * radius_sq * mRadius * mDensity;
 
 
 		//cylinder
-		float height_sq = VxSqr(h);
+		float height_sq = Sqr(h);
 		float Iy = radius_sq * cylinder_mass * 0.5f;
 		float Ix = Iy * 0.5f + cylinder_mass * height_sq / 12.0f;
 
@@ -71,12 +75,12 @@ namespace vx {
 	//	const float h = mCylinderHalfHeight * 2.0f;
 	//	const float h2 = h * h;
 
-	//	float cylinder_mass = kVxPi * h * r2 * mDensity;
-	//	float hemisphere_mass = (2.0f / 3.0f) * kVxPi * r2 * mRadius * mDensity;
+	//	float cylinder_mass = kPi * h * r2 * mDensity;
+	//	float hemisphere_mass = (2.0f / 3.0f) * kPi * r2 * mRadius * mDensity;
 
 
 	//	//cylinder
-	//	float height_sq = VxSqr(h);
+	//	float height_sq = Sqr(h);
 	//	float Iy = r2 * cylinder_mass * 0.5f;
 	//	float Ix = cylinder_mass * (3.0f * r2 * height_sq) / 12.0f;
 
@@ -103,7 +107,7 @@ namespace vx {
 		const float h_sq = h * h;
 
 		//cylinder
-		float height_sq = VxSqr(h);
+		float height_sq = Sqr(h);
 		float Iy = radius_sq * mass * 0.5f;
 		float IxIz = mass * 3.0f * radius_sq + h_sq / 12.0f;
 

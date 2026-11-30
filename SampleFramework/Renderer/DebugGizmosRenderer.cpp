@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "DebugGizmosRenderer.h"
 #include "SampleFramework/Camera.h"
 
@@ -140,19 +144,19 @@ void DebugGizmosRendererImpl::DrawSolidWireTriangle(const vx::Vec3& v0, const vx
 
 void DebugGizmosRendererImpl::DrawWireSphereDiscs(const vx::Vec3& center, float radius, const vx::Colour col, int segments)
 {
-	DrawWireDisc(center, radius, vx::kVxTau, col, vx::Vec3::Right(), vx::Vec3::Up(), segments);
-	DrawWireDisc(center, radius, vx::kVxTau, col, vx::Vec3::Forward(), vx::Vec3::Right(), segments);
-	DrawWireDisc(center, radius, vx::kVxTau, col, vx::Vec3::Up(), vx::Vec3::Forward(), segments);
+	DrawWireDisc(center, radius, vx::kTau, col, vx::Vec3::Right(), vx::Vec3::Up(), segments);
+	DrawWireDisc(center, radius, vx::kTau, col, vx::Vec3::Forward(), vx::Vec3::Right(), segments);
+	DrawWireDisc(center, radius, vx::kTau, col, vx::Vec3::Up(), vx::Vec3::Forward(), segments);
 }
 
 void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius, const vx::Colour col, const vx::Vec3& plane_axis_x, const vx::Vec3& plane_axis_y, int segments)
 {
-	DrawWireDisc(center, radius, vx::kVxTau, col, plane_axis_x, plane_axis_y, segments);
+	DrawWireDisc(center, radius, vx::kTau, col, plane_axis_x, plane_axis_y, segments);
 }
 
 void DebugGizmosRendererImpl::DrawHalfWireDisc(const vx::Vec3& center, float radius, const vx::Colour col, const vx::Vec3& plane_axis_x, const vx::Vec3& plane_axis_y, int segments)
 {
-	DrawWireDisc(center, radius, vx::kVxPi, col, plane_axis_x, plane_axis_y, segments);
+	DrawWireDisc(center, radius, vx::kPi, col, plane_axis_x, plane_axis_y, segments);
 }
 
 void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius, float ratio, const vx::Colour col, const vx::Vec3& plane_axis_x, const vx::Vec3& plane_axis_y, int segments)
@@ -173,15 +177,15 @@ void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius,
 	//{
 	//	float angle = i * step;
 	//	vx::Vec3 curr = center +
-	//		(x * vx::VxCos(angle) +
-	//			y * vx::VxSin(angle)) *
+	//		(x * vx::Cos(angle) +
+	//			y * vx::Sin(angle)) *
 	//		radius;
 	//	DrawLine(prev, curr, col);
 	//	prev = curr;
 	//}
 
-	float c = vx::VxCos(step);
-	float s = vx::VxSin(step);
+	float c = vx::Cos(step);
+	float s = vx::Sin(step);
 
 	vx::Vec2 dir{ 1.0f, 0.0f };
 	for (int i = 1; i <= segments; ++i)
@@ -233,14 +237,14 @@ void DebugGizmosRendererImpl::DrawCone(const vx::Vec3& apex, const vx::Vec3& bas
 	vx::Vec3 tangent = axis.NormalisedPerpendicular();
 	vx::Vec3 bitangent = axis.Cross(tangent).Normalised();
 
-	float angle_step = vx::kVxTau / segments;
+	float angle_step = vx::kTau / segments;
 	//std::vector<vx::Vec3> base_ring;
 	//base_ring.reserve(segments);
 
 	//for (int i = 0; i < segments; ++i)
 	//{
 	//	float a = i * angle_step;
-	//	vx::Vec3 p = base_center + (tangent * vx::VxCos(a) + bitangent * vx::VxSin(a)) * radius;
+	//	vx::Vec3 p = base_center + (tangent * vx::Cos(a) + bitangent * vx::Sin(a)) * radius;
 	//	base_ring.push_back(p);
 	//}
 	//for (int i = 0; i < segments; ++i)
@@ -250,8 +254,8 @@ void DebugGizmosRendererImpl::DrawCone(const vx::Vec3& apex, const vx::Vec3& bas
 	//	DrawSolidTriangle(apex, base_ring[nxt], base_ring[i], col);
 	//}
 
-	float c = vx::VxCos(angle_step);
-	float s = vx::VxSin(angle_step);
+	float c = vx::Cos(angle_step);
+	float s = vx::Sin(angle_step);
 	vx::Vec2 dir = { 1.0f, 0.0f };
 	vx::Vec3 prev = base_center + (tangent * dir.X() + bitangent * dir.Y()) * radius;
 	for (int i = 1; i <= segments; ++i)
@@ -335,8 +339,8 @@ void DebugGizmosRendererImpl::DrawSphere(const vx::Vec3& center, float radius, v
 	constexpr size_t stack_count = Stack;
 
 	///adapted Songho.ca sphere: https://www.songho.ca/opengl/gl_sphere.html
-	constexpr float sector_step = vx::kVxTau / float(sector_count);
-	constexpr float stack_step = vx::kVxPi / float(stack_count);
+	constexpr float sector_step = vx::kTau / float(sector_count);
+	constexpr float stack_step = vx::kPi / float(stack_count);
 
 	float sector_angle, stack_angle;
 
@@ -345,9 +349,9 @@ void DebugGizmosRendererImpl::DrawSphere(const vx::Vec3& center, float radius, v
 
 	for (size_t i = 0; i <= stack_count; ++i)
 	{
-		stack_angle = vx::kVxPi / 2 - i * stack_step;        // starting from pi/2 to -pi/2
-		float xy = radius * vx::VxCos(stack_angle);             // r * cos(u)
-		float z = radius * vx::VxSin(stack_angle);              // r * sin(u)
+		stack_angle = vx::kPi / 2 - i * stack_step;        // starting from pi/2 to -pi/2
+		float xy = radius * vx::Cos(stack_angle);             // r * cos(u)
+		float z = radius * vx::Sin(stack_angle);              // r * sin(u)
 
 		// add (sectorCount+1) vertices per stack
 		// first and last vertices have same position and normal, but different tex coords
@@ -356,8 +360,8 @@ void DebugGizmosRendererImpl::DrawSphere(const vx::Vec3& center, float radius, v
 			sector_angle = j * sector_step;           // starting from 0 to 2pi
 
 			// vertex position (x, y, z)
-			float x = xy * vx::VxCos(sector_angle);             // r * cos(u) * cos(v)
-			float y = xy * vx::VxSin(sector_angle);             // r * cos(u) * sin(v)
+			float x = xy * vx::Cos(sector_angle);             // r * cos(u) * cos(v)
+			float y = xy * vx::Sin(sector_angle);             // r * cos(u) * sin(v)
 
 			vertices[vert_idx++] = center + vx::Vec3(x, y, z);
 		}

@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Mat44.h"
 
 std::ostream& vx::operator<<(std::ostream& os, const Mat44& m)

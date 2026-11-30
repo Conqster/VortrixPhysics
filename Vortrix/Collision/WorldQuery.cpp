@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "WorldQuery.h"
 #include "WorldQueryContext.h"
 
@@ -41,7 +45,7 @@ namespace vx {
 		float disc = b * b - 4.0f * a * c;
 		if (disc < 0.0f)return false;
 
-		float sqrt_d = VxSqrt(disc);
+		float sqrt_d = Sqrt(disc);
 		float t = (-b - sqrt_d) / (2.0f * a);
 
 		if (t < 0.0f)
@@ -106,7 +110,7 @@ namespace vx {
 		if (discr < 0.0f) goto hemisphere_test; //missed cylinder,
 
 
-		float sqrt_d = VxSqrt(discr);
+		float sqrt_d = Sqrt(discr);
 		float t = (-b - sqrt_d) / (2.0f * a);
 
 		if (t < 0.0f)
@@ -116,7 +120,7 @@ namespace vx {
 
 
 		hit_y = origin.Y() + d.Y() * t;
-		if (VxAbs(hit_y) <= height)
+		if (Abs(hit_y) <= height)
 		{
 			Vec3 local_hit = (origin + d * t) / radius;
 			hit.fraction = t;
@@ -141,7 +145,7 @@ namespace vx {
 		discr = b * b - 4.0f * a * c;
 		if (discr < 0.0f)return false;
 
-		sqrt_d = VxSqrt(discr);
+		sqrt_d = Sqrt(discr);
 		t = (-b - sqrt_d) / (2.0f * a);
 
 		if (t < 0.0f)

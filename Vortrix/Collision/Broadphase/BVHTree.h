@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include <Vortrix/Vortrix.h>
 
@@ -212,12 +216,12 @@ namespace vx
 			for (int i = 0; i < mLeafNodeCount; ++i)
 			{
 				size_t d = mNodes[mLeafNodeIDs[i]].depth;
-				max_depth = VxMax(max_depth, d);
+				max_depth = Max(max_depth, d);
 				sum_depth += d;
 				leaf_count++;
 			}
 			float avg_depth = static_cast<float>(sum_depth) / leaf_count;
-			float imbalance_ratio = max_depth / avg_depth - 1.0f;
+			float imbalance_ratio = float(max_depth) / avg_depth - 1.0f;
 
 			return imbalance_ratio;
 		}
@@ -241,8 +245,8 @@ namespace vx
 
 				if (previous_node)
 				{
-					size_t jump = VxAbs(reinterpret_cast<uintptr>(current) -
-						reinterpret_cast<uintptr>(previous_node)) /
+					size_t jump = Abs(reinterpret_cast<intptr>(current) -
+						reinterpret_cast<intptr>(previous_node)) /
 						sizeof(Node);
 					total_jump += jump;
 					count++;

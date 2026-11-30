@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "CollisionAlgorithms.h"
 
 #include "ManifoldProcessing.h"
@@ -62,7 +66,7 @@ namespace vx::Narrowphase {
 		if (dist_sq > sum_radius * sum_radius) return false;
 
 		Vec3 nor;
-		const float dist = VxSqrt(dist_sq);
+		const float dist = Sqrt(dist_sq);
 		if (dist_sq < 1e-6f)
 			nor = Vec3::Up();
 		else
@@ -95,9 +99,9 @@ namespace vx::Narrowphase {
 
 		Vec3 local_pt_on_plane = local_sphere - plane_n * dist;
 		const Vec3& he = in_plane->HalfExtents();
-		if (VxAbs(local_pt_on_plane.X()) > he.X() ||
-			VxAbs(local_pt_on_plane.Y()) > he.Y() ||
-			VxAbs(local_pt_on_plane.Z()) > he.Z()) return false;
+		if (Abs(local_pt_on_plane.X()) > he.X() ||
+			Abs(local_pt_on_plane.Y()) > he.Y() ||
+			Abs(local_pt_on_plane.Z()) > he.Z()) return false;
 
 
 		Vec3 world_nor = plane_transform.Multiply3x3(-plane_n).Normalised();
@@ -138,7 +142,7 @@ namespace vx::Narrowphase {
 		float len2 = AB.LengthSq();
 
 		float t = ((C - A).Dot(AB)) / len2;
-		t = VxClamp01(t);
+		t = Clamp01(t);
 
 		Vec3 pt_on_seg = A + AB * t;
 		Vec3 d_seg_sphere = C - pt_on_seg;
@@ -147,7 +151,7 @@ namespace vx::Narrowphase {
 
 		if (dist_sq > sum_radius * sum_radius) return false;
 
-		const float dist = VxSqrt(dist_sq);
+		const float dist = Sqrt(dist_sq);
 		Vec3 nor = d_seg_sphere / dist;
 		//sum_radius - dist, //dummy penetration remove later
 
@@ -209,7 +213,7 @@ namespace vx::Narrowphase {
 
 		if (dist_sq > sum_radius * sum_radius) return false;
 
-		float dist = VxSqrt(dist_sq);
+		float dist = Sqrt(dist_sq);
 		Vec3 n;
 		if (dist_sq > 1e-6f)
 			n = d_ab / dist;
@@ -217,7 +221,7 @@ namespace vx::Narrowphase {
 		{
 			n = axisA.Cross(axisB);
 			float dist2 = n.LengthSq();
-			n = (dist2 > 1e-6f) ? n / VxSqrt(dist2) : Vec3(0.0f, 1.0f, 0.0f);
+			n = (dist2 > 1e-6f) ? n / Sqrt(dist2) : Vec3(0.0f, 1.0f, 0.0f);
 		}
 
 
@@ -306,9 +310,9 @@ namespace vx::Narrowphase {
 		const float radius = sphere->GetRadius();
 		const Vec3 half_extents = box->HalfExtents();
 
-		//if (VxAbs(rel_center.X()) - radius > half_extents.X() ||
-		//	VxAbs(rel_center.Y()) - radius > half_extents.Y() ||
-		//	VxAbs(rel_center.Z()) - radius > half_extents.Z())
+		//if (Abs(rel_center.X()) - radius > half_extents.X() ||
+		//	Abs(rel_center.Y()) - radius > half_extents.Y() ||
+		//	Abs(rel_center.Z()) - radius > half_extents.Z())
 		//	return false;
 
 		if (Vec3::GreaterAny(rel_center.Abs() - Vec3(radius), half_extents))
@@ -323,7 +327,7 @@ namespace vx::Narrowphase {
 
 		Vec3 closest_pt_world = box_trans.Transform(closest_pt);
 		Vec3 n;
-		float penetration;// = radius - VxSqrt(dist_sq);
+		float penetration;// = radius - Sqrt(dist_sq);
 
 		/// Rare case pick closest face
 		/// this breaks when box consumes/sphere center in in box volume 
@@ -349,7 +353,7 @@ namespace vx::Narrowphase {
 		/// 
 
 		/// Box -> Sphere 
-		//if (!VxApprox(dist_sq, 0.0f))
+		//if (!Approx(dist_sq, 0.0f))
 		if (dist_sq > 1e-6f)
 		{
 			/// box -> sphere 
@@ -360,7 +364,7 @@ namespace vx::Narrowphase {
 			//alternative in world space
 			Vec3 nor = (rel_center - closest_pt).Normalised();
 			n = box_trans.Multiply3x3(nor);
-			penetration = radius - VxSqrt(dist_sq);
+			penetration = radius - Sqrt(dist_sq);
 		}
 		else
 		{
@@ -508,7 +512,7 @@ namespace vx::Narrowphase {
 				for (int j = 0; j < 3; ++j)
 				{
 					R[i][j] = box_aR[i].Dot(box_bR[j]);
-					AbsR[i][j] = VxAbs(R[i][j]) + epsilon;
+					AbsR[i][j] = Abs(R[i][j]) + epsilon;
 				}
 
 
@@ -534,7 +538,7 @@ namespace vx::Narrowphase {
 					boxB_half[2] * AbsR[i][2];
 
 				float proj = box_b_relA[i];
-				float overlap = ra + rb - VxAbs(proj);
+				float overlap = ra + rb - Abs(proj);
 				if (overlap < -kEpsilon) return false;
 
 				if (overlap < min_overlap)
@@ -557,8 +561,8 @@ namespace vx::Narrowphase {
 
 
 				float proj = d_ab.Dot(box_bR[i]);
-				//float overlap = ra + rb - VxAbs(proj);
-				float overlap = ra + rb - VxAbs(proj);
+				//float overlap = ra + rb - Abs(proj);
+				float overlap = ra + rb - Abs(proj);
 				if (overlap < -kEpsilon) return false;
 
 				///if close to box a's overlap 
@@ -585,7 +589,7 @@ namespace vx::Narrowphase {
 
 					float len_sq = axis.LengthSq();
 					if (len_sq < k_edge_eps_sq) continue; //nearly parellel 
-					axis /= VxSqrt(len_sq);
+					axis /= Sqrt(len_sq);
 
 					float ra = boxA_half[(i + 1) % 3] * AbsR[(i + 2) % 3][j] +
 						boxA_half[(i + 2) % 3] * AbsR[(i + 1) % 3][j];
@@ -597,7 +601,7 @@ namespace vx::Narrowphase {
 						box_b_relA[(i + 2) % 3] * R[(i + 1) % 3][j] -
 						box_b_relA[(i + 1) % 3] * R[(i + 2) % 3][j]);
 
-					float overlap = ra + rb - VxAbs(proj);
+					float overlap = ra + rb - Abs(proj);
 					if (overlap < -kEpsilon) return false;
 
 					/// hack bias 
@@ -698,11 +702,11 @@ namespace vx::Narrowphase {
 
 				auto& manifold_pt = manifold_pts[pts_found++];
 				manifold_pt.pointA = vert_pt + face_n * plane_depth; //point on self 
-				//manifold_pt.peneration = plane_depth; //plane depth in most case should be negative, but to be safe Use Abs.//VxMin(-plane_depth, min_overlap);
+				//manifold_pt.peneration = plane_depth; //plane depth in most case should be negative, but to be safe Use Abs.//Min(-plane_depth, min_overlap);
 				manifold_pt.pointB = vert_pt;// plane clip points on the inclident box  
 
 				//manifold_pt.pointB = vert_pt + face_n * plane_depth; //point on self 
-				////manifold_pt.peneration = plane_depth; //plane depth in most case should be negative, but to be safe Use Abs.//VxMin(-plane_depth, min_overlap);
+				////manifold_pt.peneration = plane_depth; //plane depth in most case should be negative, but to be safe Use Abs.//Min(-plane_depth, min_overlap);
 				//manifold_pt.pointA = vert_pt;// plane clip points on the inclident box  
 
 
@@ -751,7 +755,7 @@ namespace vx::Narrowphase {
 			for (int i = 0; i < o_manifold.numManifoldPoints; ++i)
 				o_manifold.points[i].pointA.Store(debug_info.contactPoints[debug_info.numContactPt++]);
 			///Genereted points
-			debug_info.generatedPt = VxMin(debug_info.generatedPt, pts_found);
+			debug_info.generatedPt = Min(debug_info.generatedPt, pts_found);
 			sBoxVsBoxSATDebugInstances.push_back(debug_info);
 #endif // VX_DEBUG_CONTACT_GENERATION
 
@@ -884,7 +888,7 @@ namespace vx::Narrowphase {
 			return true;
 		}
 
-		float dist = VxSqrt(dist_sq);
+		float dist = Sqrt(dist_sq);
 		float penetration = r - dist;
 
 		if (penetration <= 0.0f) return false;
@@ -980,7 +984,7 @@ namespace vx::Narrowphase {
 		float t = 0.0f;
 		float len_sq = seg_dir.LengthSq();
 		if (len_sq > 1e-6f)
-			t = VxClamp01(-A.Dot(seg_dir) / len_sq);
+			t = Clamp01(-A.Dot(seg_dir) / len_sq);
 		Vec3 pt_seg = A + seg_dir * t;
 
 
@@ -1000,7 +1004,7 @@ namespace vx::Narrowphase {
 		Vec3 n_ls = Vec3::Zero();
 		//n_ls[axis] = (pt_seg[axis] > 0.0f) ? 1.0f : -1.0f;
 		if (dist_sq > 1e-7f)
-			n_ls = d / VxSqrt(dist_sq);
+			n_ls = d / Sqrt(dist_sq);
 		else//inside/on surface min axis
 		{
 			n_ls[axis] = (pt_seg[axis] > 0.0f) ? 1.0f : -1.0f;
@@ -1011,9 +1015,9 @@ namespace vx::Narrowphase {
 		auto& manifold_pt = o_manifold.points;
 		int pts_found = 0;
 
-		//if (VxAbs((seg_dir.Normalised()).Dot(n_ls)) < 5e-2f) //check parallelism
-		Vec3 seg_n = (len_sq > 1e-6f) ? seg_dir / VxSqrt(len_sq) : Vec3(0, 1, 0);
-		if (VxAbs((seg_n).Dot(n_ls)) < 1.0f) //check parallelism
+		//if (Abs((seg_dir.Normalised()).Dot(n_ls)) < 5e-2f) //check parallelism
+		Vec3 seg_n = (len_sq > 1e-6f) ? seg_dir / Sqrt(len_sq) : Vec3(0, 1, 0);
+		if (Abs((seg_n).Dot(n_ls)) < 1.0f) //check parallelism
 		{
 			float t_min = 0.0f, t_max = 1.0f;
 			//1D aabb clip (slab clipping)
@@ -1021,13 +1025,13 @@ namespace vx::Narrowphase {
 			{
 				if (i == axis)continue;
 				float denom = B[i] - A[i];
-				if (VxAbs(denom) > 1e-6f)
+				if (Abs(denom) > 1e-6f)
 				{
 					float t0 = (-box_half_extents[i] - A[i]) / denom;
 					float t1 = (box_half_extents[i] - A[i]) / denom;
-					t_min = VxMax(t_min, VxMin(t0, t1));
-					t_max = VxMin(t_max, VxMax(t0, t1));
-					//t_max = VxMax(t_max, VxMax(t0, t1));
+					t_min = Max(t_min, Min(t0, t1));
+					t_max = Min(t_max, Max(t0, t1));
+					//t_max = Max(t_max, Max(t0, t1));
 				}
 			}
 
@@ -1068,7 +1072,7 @@ namespace vx::Narrowphase {
 
 
 		//fallback 
-		float pentration = r - VxSqrt(dist_sq);
+		float pentration = r - Sqrt(dist_sq);
 		manifold_pt[pts_found++] = {
 			box_trans.Transform(pt_box), //on box
 			pentration,

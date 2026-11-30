@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "PointConstraint.h"
 
 #include "Vortrix/Dynamics/ConstraintSolver.h"
@@ -157,7 +161,7 @@ namespace vx {
 		const float det = inv_eff_M.Determinant3x3();
 
 		//if (det == 0.0f)
-		if (VxAbs(det) < kEpsilon)
+		if (Abs(det) < kEpsilon)
 			return;
 
 		Mat44 eff_M = inv_eff_M.Inverse3x3();
@@ -269,8 +273,8 @@ namespace vx {
 		Vec3 Mz = inv_eff_M.GetAxisZ();
 		const float det2 = Mx.ScalarTriple(My, Mz);
 
-		VX_ASSERT_WARN(VxApprox(det, det2), "det");
-		//if (VxAbs(det) < kEpsilon)
+		VX_ASSERT_WARN(Approx(det, det2), "det");
+		//if (Abs(det) < kEpsilon)
 		if (det == 0.0f)
 			return;
 
@@ -612,7 +616,7 @@ namespace vx {
 
 			//project error along axis 
 			float axis_error = error.Dot(axis);
-			float bias = (VxAbs(axis_error) > mErrorTreshold) ? axis_error / dt : 0.f;
+			float bias = (Abs(axis_error) > mErrorTreshold) ? axis_error / dt : 0.f;
 			o_row->bias = 0.2f * bias;
 		}
 		else

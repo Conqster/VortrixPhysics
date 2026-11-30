@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "RagdollBuilder.h"
 
 #include "Vortrix/Collision/Shapes/BoxShape.h"

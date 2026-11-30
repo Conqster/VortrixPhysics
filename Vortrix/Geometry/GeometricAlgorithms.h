@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Vortrix/Maths/Vec3.h"
@@ -40,7 +44,7 @@ namespace vx::Geometry {
 		else if (a <= epsilon)
 		{
 			s = 0.0f;
-			t = VxClamp01(f / e);
+			t = Clamp01(f / e);
 		}
 		else
 		{
@@ -48,7 +52,7 @@ namespace vx::Geometry {
 			if (e <= epsilon)
 			{
 				t = 0.0f;
-				s = VxClamp01(-c / a);
+				s = Clamp01(-c / a);
 			}
 			else
 			{
@@ -58,18 +62,18 @@ namespace vx::Geometry {
 				//	return false;
 
 				if (denom != 0.0f)
-					s = VxClamp01((b * f - c * e) / denom);
+					s = Clamp01((b * f - c * e) / denom);
 				else
 					s = 0.0f;
 
 				//if (denom > 1e-6f)
-				//	s = VxClamp01((b * f - c * e) / denom);
+				//	s = Clamp01((b * f - c * e) / denom);
 				//else
 				//{
 				//	/// range along seg 0
 				//	/// mid for stable pt
-				//	float s0 = VxClamp01(-c / a);
-				//	float s1 = VxClamp01((b - c) / a);
+				//	float s0 = Clamp01(-c / a);
+				//	float s1 = Clamp01((b - c) / a);
 				//	s = (s0 + s1) * 0.5f;
 				//}
 
@@ -77,13 +81,13 @@ namespace vx::Geometry {
 				if (t_nom < 0.0f)
 				{
 					t = 0.0f;
-					s = VxClamp01(-c / a);
+					s = Clamp01(-c / a);
 				}
 				//else if (t_nom > 1.0f)
 				else if (t_nom > e)
 				{
 					t = 1.0f;
-					s = VxClamp01((b - c) / a);
+					s = Clamp01((b - c) / a);
 				}
 				else
 					t = t_nom / e;
@@ -149,18 +153,18 @@ namespace vx::Geometry {
 	{
 		float t1 = (bounds_min.X() - origin.X()) * inv_dir.X();
 		float t2 = (bounds_max.X() - origin.X()) * inv_dir.X();
-		float t_min = VxMin(t1, t2);
-		float t_max = VxMax(t1, t2);
+		float t_min = Min(t1, t2);
+		float t_max = Max(t1, t2);
 
 		float t3 = (bounds_min.Y() - origin.Y()) * inv_dir.Y();
 		float t4 = (bounds_max.Y() - origin.Y()) * inv_dir.Y();
-		t_min = VxMax(t_min, VxMin(t3, t4));
-		t_max = VxMin(t_max, VxMax(t3, t4));
+		t_min = Max(t_min, Min(t3, t4));
+		t_max = Min(t_max, Max(t3, t4));
 
 		float t5 = (bounds_min.Z() - origin.Z()) * inv_dir.Z();
 		float t6 = (bounds_max.Z() - origin.Z()) * inv_dir.Z();
-		t_min = VxMax(t_min, VxMin(t5, t6));
-		t_max = VxMin(t_max, VxMax(t5, t6));
+		t_min = Max(t_min, Min(t5, t6));
+		t_max = Min(t_max, Max(t5, t6));
 		
 		if (t_max <0 || t_min>t_max)
 			return false;
@@ -311,7 +315,7 @@ namespace vx::Geometry {
 		float t_max = kMaxf;
 		for (int i = 0; i < 3; i++)
 		{
-			if (VxAbs(inv_dir[i] < kEpsilon))
+			if (vx::Abs(inv_dir[i]) < kEpsilon)
 			{
 				if (origin[i]<bounds_min[i] || origin[i] > bounds_max[i]) return false;
 			}
@@ -324,8 +328,8 @@ namespace vx::Geometry {
 				if (t1 > t2)
 					std::swap(t1, t2);
 
-				_t_min = VxMax(_t_min, t1);
-				t_max = VxMin(t_max, t2);
+				_t_min = Max(_t_min, t1);
+				t_max = Min(t_max, t2);
 				if (_t_min > t_max) return false;
 			}
 		}

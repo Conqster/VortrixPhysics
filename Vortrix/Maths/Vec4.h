@@ -1,8 +1,14 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-#include "Core.h"
-#include "Axis.h"
-//#include "VxMath.h"
+#include "Vortrix/Maths/Common.h"
+#include "Vortrix/Maths/Axis.h"
+#if !defined(VX_SIMD_SSE)
+#include "Vortrix/Maths/Float.h"
+#endif // !defined(USE_SIMD_SSE)
 
 
 
@@ -12,6 +18,8 @@ namespace vx
 	* Vec4  
 	* Primarily maintained to support matrix (Mat44) ops
 	* homogenenous coordinated, and SIMD-friendly 
+	* 
+	* Design inspired by Jolt Physics: scalar + SIMD operations
 	* 
 	* Uses:
 	*  - Homogenenous positions (x, y, z, w)
@@ -23,6 +31,14 @@ namespace vx
 	{
 	public:
 
+#if defined(VX_SIMD_SSE)
+		using VType = __m128;
+#else
+		/// TO-DO: use Float4 as a container
+		using VType = Float4;
+#endif // defined(USE_SIMD_SSE)
+
+
 		Vec4() = default;
 		Vec4(float x, float y, float z, float w);
 		/// w = z
@@ -30,7 +46,7 @@ namespace vx
 		explicit Vec4(float scalar);
 		explicit Vec4(const Vec3& vec3);
 		Vec4(const Vec3& vec3, float w);
-		Vec4(__m128 vec) : mValue(vec) {}
+		Vec4(VType vec) : mValue(vec) {}
 
 		/// @return x component value
 		VX_INLINE float X() const { return mFloats[0]; }
@@ -50,10 +66,10 @@ namespace vx
 		/// set w component
 		VX_INLINE void SetW(float v) { mFloats[3] = v; }
 
-		/// Get SIMD value (const)
-		__m128 Value() const;
-		/// Get SIMD value (mutable value)
-		__m128& Value();
+		/// value (const)
+		VX_INLINE VType Value() const { return mValue; }
+		/// value (mutable value)
+		VX_INLINE VType& Value() { return mValue; }
 
 		/// Component accessor by index
 		/// @param i Index (0 = x, 1 = y, 2 = z, 3 = w)
@@ -244,7 +260,8 @@ namespace vx
 		union
 		{
 			float mFloats[4];
-			__m128 mValue;
+			///__m128 mValue;
+			VType mValue;
 		};
 	};
 	static_assert(std::is_trivial_v<Vec4>);

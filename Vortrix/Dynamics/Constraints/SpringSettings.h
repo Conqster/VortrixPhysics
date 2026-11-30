@@ -1,5 +1,9 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
-#include "Vortrix/Maths/MathCommons.h"
+#include "Vortrix/Maths/MathFunctions.h"
 
 namespace vx {
 
@@ -50,10 +54,10 @@ namespace vx {
 			{
 				float eff_mass = 1.0f / inv_eff_mass;
 
-				float omega = 2.0f * kVxPi * mFrequency;
+				float omega = 2.0f * kPi * mFrequency;
 
 				/// harmonic oscillator 
-				float k = eff_mass * VxSqr(omega);
+				float k = eff_mass * Sqr(omega);
 				float c = 2.0f * eff_mass * mDampingRatio * omega;
 
 

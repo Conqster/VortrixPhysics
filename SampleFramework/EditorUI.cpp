@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "EditorUI.h"
 
 #include <GL/glew.h>
@@ -107,9 +111,9 @@ void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::
 
 	max_ratio_screen = vx::Vec2::Clamp(max_ratio_screen, vx::Vec2::Zero(), vx::Vec2::One());
 
-	float panel_width = vx::VxMin(target_width, workable_win_size[0] * max_ratio_screen[0]);
+	float panel_width = vx::Min(target_width, workable_win_size[0] * max_ratio_screen[0]);
 
-	float panel_height = vx::VxMin(target_height, workable_win_size[1] * max_ratio_screen[1]);
+	float panel_height = vx::Min(target_height, workable_win_size[1] * max_ratio_screen[1]);
 
 	vx::Vec2 panel_size(panel_width, panel_height);;
 
@@ -122,14 +126,14 @@ void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::
 	/// for this instamce top right 
 	///// then consider the appropriate panel 
 	//vx::Vec2 target_panel_pos(1550.0f, 35.0f);//its top left
-	//pos_offset[0] -= vx::VxAbs(target_panel_pos[0] - frame_screen_width);
+	//pos_offset[0] -= vx::Abs(target_panel_pos[0] - frame_screen_width);
 
 	const bool consider_target_panel = false;
 
 	///for now, target panel is to the right (primary panel)
 	if (consider_target_panel)
 	{
-		frame_screen_width = vx::VxMin(mFramePrimaryPanelPos[0], frame_screen_width);
+		frame_screen_width = vx::Min(mFramePrimaryPanelPos[0], frame_screen_width);
 
 	}
 
@@ -146,7 +150,7 @@ void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::
 	}
 	break;
 	case EPanelScreenAnchor::HackTopRightConsiderPrimaryPanel:
-		frame_screen_width = vx::VxMin(mFramePrimaryPanelPos[0], frame_screen_width);
+		frame_screen_width = vx::Min(mFramePrimaryPanelPos[0], frame_screen_width);
 
 	case EPanelScreenAnchor::TopRight:
 	{
@@ -802,8 +806,8 @@ bool EditorUI::EditQuatWithDrag(vx::Quat& quat, bool& editing, vx::Vec2& pad_siz
 		dt_yaw *= (invert_x) ? -1.0f : 1.0f;
 		dt_pitch *= (invert_y) ? 1.0f : -1.0f;
 
-		dt_yaw = fmod(dt_yaw + vx::kVxPi, vx::kVxTau) - vx::kVxPi;
-		dt_pitch = fmod(dt_pitch + vx::kVxPi, vx::kVxTau) - vx::kVxPi;
+		dt_yaw = fmod(dt_yaw + vx::kPi, vx::kTau) - vx::kPi;
+		dt_pitch = fmod(dt_pitch + vx::kPi, vx::kTau) - vx::kPi;
 
 		vx::Quat dq = vx::Quat::FromEulerAngle(dt_pitch, dt_yaw, 0.0f);
 		quat = (dq * quat).Normalised();

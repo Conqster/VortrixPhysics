@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include <vector>
@@ -7,7 +11,7 @@
 struct WindowSpecification
 {
 	int windowSize[2] = { 1920, 1080 };
-	int windowPos[2] = { 100, 100 };
+	int windowPos[2] = { -1, -1 };
 	bool disableBindlessSupport = false;
 	
 	/// glfw recommendation 

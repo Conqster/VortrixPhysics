@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "CollisionSolver.h"
 #include "Vortrix/Particles/Particle.h"
 
@@ -58,7 +62,7 @@ namespace vx
 
 			float restitution = static_cast<float>(0.66f);
 			const float restitution_vel_threhold = static_cast<float>(0.5f);
-			if (VxAbs(rel_vel_along_nor) < restitution_vel_threhold)
+			if (Abs(rel_vel_along_nor) < restitution_vel_threhold)
 				restitution = 0.0f;
 
 
@@ -164,7 +168,7 @@ namespace vx
 
 					if (dist_sq < combined_radius * combined_radius)
 					{
-						const float dist = VxSqrt(std::max(dist_sq, kEpsilon));
+						const float dist = Sqrt(std::max(dist_sq, kEpsilon));
 
 						const Vec3 nor = (dist > kEpsilon) ? (delta / dist) : Vec3::Up();
 

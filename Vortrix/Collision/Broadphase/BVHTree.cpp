@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "BVHTree.h"
 
 #include "BroadphasePair.h"
@@ -328,7 +332,7 @@ namespace vx
 #if defined(VX_PROFILE_BROAD)
 		mStats.dirty_leaf_nodes = 0;
 		mStats.dirty_nodes = dirty_node_count;
-		mStats.max_dirty_nodes = VxMax(mStats.max_dirty_nodes, dirty_node_count);
+		mStats.max_dirty_nodes = Max(mStats.max_dirty_nodes, dirty_node_count);
 #endif // defined(VX_PROFILE_BROAD)
 
 
@@ -336,7 +340,7 @@ namespace vx
 
 		//NEW 
 		//static uint32 visited[16383];
-		//uint32 _max_vis = VxMin(16383, int(mNodes.size()));
+		//uint32 _max_vis = Min(16383, int(mNodes.size()));
 		////std::memset(visited, 0, mNodes.size() * sizeof(uint32));
 		//std::memset(visited, 0, _max_vis * sizeof(uint32));
 		
@@ -447,7 +451,7 @@ namespace vx
 		int max_stack_size = 0;
 		do
 		{
-			max_stack_size = VxMax(max_stack_size, depth);
+			max_stack_size = Max(max_stack_size, depth);
 			Pair p = node_stack[--depth];
 			NodeID a_id = p.a;
 			NodeID b_id = p.b;
@@ -535,7 +539,7 @@ namespace vx
 		mStats.actualPairCount = io_sim_step.broadphasePairCount;// potential_pair.size();
 		mStats.treeIterativePairStack = stack_count;
 		mStats.frameMaxStackSize = max_stack_size;
-		mStats.maxAttainedStackSize = VxMax(mStats.maxAttainedStackSize, static_cast<uint>(max_stack_size));
+		mStats.maxAttainedStackSize = Max(mStats.maxAttainedStackSize, static_cast<uint>(max_stack_size));
 #endif // defined(VX_PROFILE_BROAD)
 	}
 

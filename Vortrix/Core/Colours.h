@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Vortrix/Vortrix.h"
@@ -7,10 +11,10 @@ namespace vx
 
 	VX_INLINE uint32 PackRGBA(float r, float g, float b, float a)
 	{
-		r = VxClamp01(r);
-		g = VxClamp01(g);
-		b = VxClamp01(b);
-		a = VxClamp01(a);
+		r = Clamp01(r);
+		g = Clamp01(g);
+		b = Clamp01(b);
+		a = Clamp01(a);
 
 		uint8 _r = static_cast<uint8>(r * 255.0f);
 		uint8 _g = static_cast<uint8>(g * 255.0f);
@@ -141,7 +145,7 @@ namespace vx
 
 		inline void SetAlpha(float v)
 		{
-			v = VxClamp01(v);
+			v = Clamp01(v);
 			a = static_cast<uint8>(v * 255.0f);
 		}
 

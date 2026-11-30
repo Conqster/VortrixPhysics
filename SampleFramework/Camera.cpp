@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Camera.h"
 
 #include "Vortrix/Core/Logger.h"
@@ -34,7 +38,7 @@ void Camera::Rotate(float dx, float dy)
 {
 	float d_yaw = dx * mProperties.rotSensitivity;
 	float d_pitch = dy * mProperties.rotSensitivity;
-	float pitch = vx::VxClamp(mState.pitch + d_pitch, -89.0f, 89.0f);
+	float pitch = vx::Clamp(mState.pitch + d_pitch, -89.0f, 89.0f);
 
 	d_pitch = pitch - mState.pitch;
 	mState.pitch = pitch;
@@ -54,7 +58,7 @@ void Camera::Rotate(float dx, float dy)
 
 void Camera::Update()
 {
-	//if (vx::VxAbs(mState.yaw) < vx::kEpsilon || vx::VxAbs(mState.pitch) < vx::kEpsilon)
+	//if (vx::Abs(mState.yaw) < vx::kEpsilon || vx::Abs(mState.pitch) < vx::kEpsilon)
 	//	return; 
 
 	//vx::Quat q_yaw = vx::Quat::FromAxisAngle(vx::Vec3::Up(), vx::DegToRad(-mState.yaw));
@@ -62,7 +66,7 @@ void Camera::Update()
 	//vx::Vec3 curr_fwd = q_yaw.RotateAxisZ();
 	//vx::Vec3 right = curr_fwd.Cross(vx::Vec3::Up());
 	//float len_sq = right.LengthSq();
-	//right = (len_sq > 1e-6f) ? right / vx::VxSqrt(len_sq) : vx::Vec3::Right();
+	//right = (len_sq > 1e-6f) ? right / vx::Sqrt(len_sq) : vx::Vec3::Right();
 	//vx::Quat q_pitch = vx::Quat::FromAxisAngle(right, vx::DegToRad(mState.pitch));
 
 	//mState.forward = q_pitch.Rotate(curr_fwd).Normalised();

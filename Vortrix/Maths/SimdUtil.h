@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Core.h"
 #include "Axis.h"
@@ -87,11 +91,9 @@ namespace vx::simd {
 	template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z, Axis Swizzle_W>
 	VX_INLINE __m128 Swizzle(__m128 v)
 	{
-		static_assert(X < Axis::W &&
-			Y < Axis::W &&
-			Z < Axis::W &&
-			W <= Axis::W, "Axis out or range");
-		//return _mm_shuffle_ps(v, v, _MM_SHUFFLE(W, Z, Y, X));
+		static_assert(Swizzle_X <= Axis::W && Swizzle_Y <= Axis::W &&
+			Swizzle_Z <= Axis::W && Swizzle_W <= Axis::W, "Axis out or range");
+
 		return _mm_shuffle_ps(v, v, _MM_SHUFFLE(static_cast<int>(Swizzle_W),
 			static_cast<int>(Swizzle_Z),
 			static_cast<int>(Swizzle_Y),
@@ -101,11 +103,9 @@ namespace vx::simd {
 	template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z, Axis Swizzle_W>
 	VX_INLINE __m128 Swizzle(__m128 v0, __m128 v1)
 	{
-		static_assert(X < Axis::W &&
-			Y < Axis::W &&
-			Z < Axis::W &&
-			W <= Axis::W, "Axis out or range");
-		//return _mm_shuffle_ps(v, v, _MM_SHUFFLE(W, Z, Y, X));
+		static_assert(Swizzle_X <= Axis::W && Swizzle_Y <= Axis::W &&
+			Swizzle_Z <= Axis::W && Swizzle_W <= Axis::W, "Axis out or range");
+
 		return _mm_shuffle_ps(v0, v1, _MM_SHUFFLE(static_cast<int>(Swizzle_W),
 			static_cast<int>(Swizzle_Z),
 			static_cast<int>(Swizzle_Y),

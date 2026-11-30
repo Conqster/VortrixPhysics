@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Vortrix/Core/NonCopyable.h"
 
@@ -12,7 +16,6 @@ class IRenderTarget;
 
 namespace vx {
 	
-	//#include <GLM/glm/glm.hpp>
 	//since multiple object could share Mesh 
 	struct RenderableEntity
 	{

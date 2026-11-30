@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "TaskCoordinator.h"
 
 #include "Assertion.h"
@@ -6,7 +10,7 @@
 #include <string> ///For  TASK COORD Multi threaded 
 
 #include "Profiler.h"
-#include "Vortrix/Maths/ScalarMath.h"
+//#include "Vortrix/Maths/ScalarMath.h"
 
 #include "Assertion.h"
 #include "StackString.h"
@@ -582,7 +586,7 @@ namespace vx {
 		for (uint32 i = 0; i < count; i += batch_size)
 		{
 			uint32 begin = i;
-			uint32 end = VxMin(i + batch_size, count);
+			uint32 end = Min(i + batch_size, count);
 
 			ConstructTask(
 			[task, begin, end]()

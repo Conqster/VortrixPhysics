@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Core/Core.h"
 #include "SimulationContexts.h"
@@ -56,7 +60,7 @@ namespace vx {
 
 			///stats 
 			stats.totalConstraints += constraint_count;
-			stats.maxIslandConstraint = VxMax(stats.maxIslandConstraint, constraint_count);
+			stats.maxIslandConstraint = Max(stats.maxIslandConstraint, constraint_count);
 
 			if (split_large_island && island_coord->GetSplitter().IsIslandLarge(i))
 				++stats.largeIslandCount;

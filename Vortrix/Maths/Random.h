@@ -1,7 +1,9 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-
-#include "ScalarMath.h"
 #include "Vec3.h"
 
 #include <stdlib.h>

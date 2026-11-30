@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Vortrix/Dynamics/Body/Body.h"
 #include "Vortrix/Visuals/Renderers.h"

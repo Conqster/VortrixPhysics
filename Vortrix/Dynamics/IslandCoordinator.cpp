@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "IslandCoordinator.h"
 
 #include "Vortrix/Core/Atomics.h"
@@ -125,7 +129,7 @@ namespace vx {
 				}
 			}
 
-			uint32 lowest_link = VxMin(l0, l1);
+			uint32 lowest_link = Min(l0, l1);
 			atomic::Min(mActiveBodyLinkIndices[body_activeA], lowest_link, std::memory_order_relaxed);
 			atomic::Min(mActiveBodyLinkIndices[body_activeB], lowest_link, std::memory_order_relaxed);
 			break;
@@ -593,7 +597,7 @@ namespace vx {
 		///// 
 		///// 
 		////if (next_batch == bin_range.TotalConstraintCount())
-		//uint32 total_bin_count_offset = VxMax(bin_range.NumContactConstraint(), bin_range.NumNonContactConstraint());
+		//uint32 total_bin_count_offset = Max(bin_range.NumContactConstraint(), bin_range.NumNonContactConstraint());
 		//if (next_batch == total_bin_count_offset)
 		//{
 		//	/// if another thread mark this bin as processed then the total batch for bin equals bin_range.TotalConstraintCount()
@@ -726,7 +730,7 @@ namespace vx {
 			BinConstraintsOffsetRange bin_range = mBins[curr_bin];
 			VX_ASSERT(bin_range.TotalConstraintCount() > 0);
 
-			uint32 total_bin_count_offset = VxMax(bin_range.NumContactConstraint(), bin_range.NumNonContactConstraint());
+			uint32 total_bin_count_offset = Max(bin_range.NumContactConstraint(), bin_range.NumNonContactConstraint());
 			if (next_batch == total_bin_count_offset)
 				return EStatus::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
 
@@ -1490,7 +1494,7 @@ namespace vx {
 			BinMask& mask = mBodyBinMasks[body_active_idxA];
 
 			uint32 split = ScanTrailingZeros(~uint32(mask));
-			split = VxMin(split, kMaxBin);
+			split = Min(split, kMaxBin);
 			mask |= Bit32(split);
 				return split;
 		}
@@ -1499,7 +1503,7 @@ namespace vx {
 			BinMask& mask = mBodyBinMasks[body_active_idxB];
 
 			uint32 split = ScanTrailingZeros(~uint32(mask));
-			split = VxMin(split, kMaxBin);
+			split = Min(split, kMaxBin);
 			mask |= Bit32(split);
 				return split;
 		}
@@ -1509,7 +1513,7 @@ namespace vx {
 		BinMask& maskB = mBodyBinMasks[body_active_idxB];
 
 		uint32 split = ScanTrailingZeros((~uint32(maskA) & ~uint32(maskB)));
-		split = VxMin(split, kMaxBin);
+		split = Min(split, kMaxBin);
 		maskA |= Bit32(split);
 		maskB |= Bit32(split);
 		return split;

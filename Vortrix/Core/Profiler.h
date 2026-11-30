@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Core.h"
@@ -161,7 +165,7 @@ namespace vx
 					data.totalMs = old_profile_data.totalMs + double(ms);
 					data.avgMs = old_profile_data.avgMs * ProfileData::kEwmaOldWeight + ms * ProfileData::kEwmaNewWeight;
 					data.samples = old_profile_data.samples + 1;
-					data.maxMs = vx::VxMax(old_profile_data.maxMs, ms);
+					data.maxMs = vx::Max(old_profile_data.maxMs, ms);
 
 					if(target_profile_slot->compare_exchange_weak(old_profile_data, data, std::memory_order_release))
 						return;
@@ -370,7 +374,7 @@ namespace vx
 			}
 
 			//set global rate
-			static void SetDefaultGlobalSampleRate(const uint32_t value) { sDefaultGlobalSampleRate = VxMax(value, uint(1)); }
+			static void SetDefaultGlobalSampleRate(const uint32_t value) { sDefaultGlobalSampleRate = Max(value, uint(1)); }
 			static void SetSampleIntervalSeconds(const float value) { sSampleIntervalSeconds = value; }
 			static void SetProfileFilter(EProfileMode filter) { sActiveFilters = filter; }
 			static void SetAllowConsoleLog(bool value) { sAllowConsoleLog = value; }

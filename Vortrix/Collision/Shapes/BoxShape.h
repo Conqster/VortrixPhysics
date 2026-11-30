@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Shape.h"
@@ -81,7 +85,7 @@ namespace vx {
 
 			const BoxShape* box_rhs = static_cast<const BoxShape*>(rhs);
 
-			return VxApprox(mDensity, box_rhs->mDensity) && mHalfExtent.IsApprox(box_rhs->mHalfExtent);
+			return Approx(mDensity, box_rhs->mDensity) && mHalfExtent.IsApprox(box_rhs->mHalfExtent);
 		}
 
 	private:

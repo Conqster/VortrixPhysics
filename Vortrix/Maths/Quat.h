@@ -1,14 +1,17 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-#include "Core.h"
-//#include "Mat44.h"
-//#include "Vec4.h"
-//#include "Vec3.h"
+#include "Common.h"
 
 namespace vx
 {
 	/*
 	* Quat q
+	* Design inspired by Jolt Physics: scalar + SIMD operations
+	* 
 	* Quaternion class for representing 3D rotations.
 	* 
 	* Quaternion are 4D vectors that encode 
@@ -204,12 +207,12 @@ namespace vx
 			float half_yaw = 0.5f * yaw;
 			float half_roll = 0.5f * roll;
 
-			float cp = VxCos(half_pitch);
-			float sp = VxSin(half_pitch);
-			float cy = VxCos(half_yaw);
-			float sy = VxSin(half_yaw);
-			float cr = VxCos(half_roll);
-			float sr = VxSin(half_roll);
+			float cp = Cos(half_pitch);
+			float sp = Sin(half_pitch);
+			float cy = Cos(half_yaw);
+			float sy = Sin(half_yaw);
+			float cr = Cos(half_roll);
+			float sr = Sin(half_roll);
 
 			//Q = qx(pitch) * qy(yaw) * qz(roll)
 			//return Quat(cr * sp * cy - sr * cp * sy, //x
@@ -240,32 +243,32 @@ namespace vx
 		{
 			float sinp = 2.0f * W() * X() + Y() * Z();
 			float cosp = 1.0f - 2.0f * (X() * X() + Y() * Y());
-			float pitch = VxAtan2(sinp, cosp);
+			float pitch = ATan2(sinp, cosp);
 
 			float siny = 2.0f * (W() * Y() - Z() * X());
-			siny = VxClamp(siny, -1.0f, 1.0f);
-			float yaw = VxAsin(siny);
+			siny = Clamp(siny, -1.0f, 1.0f);
+			float yaw = ASin(siny);
 
 			float sinr = 2.0f * (W() * Z() + X() * Y());
 			float cosr = 1.0f - 2.0f * (Y() * Y() + Z() * Z());
-			float roll = VxAtan2(sinr, cosr);
+			float roll = ATan2(sinr, cosr);
 
 			return Vec3(pitch, yaw, roll);
 
 			/*float pitch, yaw, roll;
 
 			float siny = 2.0f * (W() * Y() - Z() * X());
-			siny = VxClamp(siny, -1.0f, 1.0f);
-			yaw = VxAsin(siny);
+			siny = Clamp(siny, -1.0f, 1.0f);
+			yaw = ASin(siny);
 
-			if (VxAbs(siny) < 0.9999f)
+			if (Abs(siny) < 0.9999f)
 			{
-				pitch = VxAtan2(
+				pitch = ATan2(
 					2.0f * (W() * X() + Y() * Z()),
 					1.0f - 2.0f * (X() * X() + Y() * Y())
 				);
 
-				roll = VxAtan2(
+				roll = ATan2(
 					2.0f * (W() * Z() + X() * Y()),
 					1.0f - 2.0f * (Y() * Y() + Z() * Z())
 				);
@@ -273,7 +276,7 @@ namespace vx
 			else
 			{
 				pitch = 0.0f;
-				roll = VxAtan2(
+				roll = ATan2(
 					-2.0f * (X() * Z() - W() * Y()),
 					1.0f - 2.0f * (Y() * Y() + Z() * Z())
 				);
@@ -283,71 +286,7 @@ namespace vx
 		}
 
 
-		static Quat LookRotation(const Vec3& forward, const Vec3& up)
-		{
-		//	if(VxAbs(forward.Dot(up))>0.999f)
-			
-			Vec3 f = forward.Normalised();
-			Vec3 u = up;
-			if (VxAbs(f.Dot(u)) > 0.999f)
-				u = f.NormalisedPerpendicular();
-
-
-
-			Vec3 r = u.Cross(f).Normalised();
-			Vec3 t = f.Cross(r).Normalised();
-
-			Mat44 m(1.0f);
-
-			m.SetColumn3(0, vx::Vec3(r.X(), r.Y(), r.Z()));
-			m.SetColumn3(1, vx::Vec3(t.X(), t.Y(), t.Z()));
-			m.SetColumn3(2, vx::Vec3(f.X(), f.Y(), f.Z()));
-
-			return m.GetRotationQuat().Normalised();
-
-			//float m00 = r.X(), m01 = t.X(), m02 = forward.X();
-			//float m10 = r.Y(), m11 = t.Y(), m12 = forward.Y();
-			//float m20 = r.Z(), m21 = t.Z(), m22 = forward.Z();
-
-			//float trace = m00 + m11 + m22;
-			//
-			//float x, y, z, w;
-			//if (trace > 0.0f)
-			//{
-			//	float s = VxSqrt(1.0f + m00 - m11 - m22) * 2.0f;
-			//	w = (m21 - m12) / s;
-			//	x = 0.25f * s;
-			//	y = (m02 + m20) / s;
-			//	z = (m10 + m01) / s;
-			//}
-			//else if (m00 > m11 && m00 > m22)
-			//{
-			//	float s = VxSqrt(trace + 1.0f) * 2.0f;
-			//	w = 0.25f * s;
-			//	x = (m21 - m12) / s;
-			//	y = (m02 - m20) / s;
-			//	z = (m10 - m01) / s;
-			//}
-			//else if (m11 > m22)
-			//{
-			//	float s = VxSqrt(1.0f + m11 - m00 - m22) * 2.0f;
-			//	w = (m02 - m20) / s;
-			//	x = (m10 + m01) / s;
-			//	y = 0.25f * s;
-			//	z = (m12 - m21) / s;
-			//}
-			//else
-			//{
-			//	float s = VxSqrt(1.0f + m22 - m00 - m11) * 2.0f;
-			//	w = (m10-m01) / s;
-			//	x = (m02 + m20) / s;
-			//	y = (m12 + m21) / s;
-			//	z = 0.25f * s;
-			//}
-
-			//Quat q(x, y, z, w);
-			//return q.Normalised();
-		}
+		static Quat LookRotation(const Vec3& forward, const Vec3& up);
 
 	private:
 		Vec4 mValue;

@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "NarrowphaseQuery.h"
 
 #include "Vortrix/Collision/Broadphase/BroadphasePair.h"
@@ -97,7 +101,7 @@ namespace vx {
 				pair_count++;
 
 		mStats.numContactPair = pair_count;
-		mStats.maxAttainedContactPair = VxMax(mStats.maxAttainedContactPair, mStats.numContactPair);
+		mStats.maxAttainedContactPair = Max(mStats.maxAttainedContactPair, mStats.numContactPair);
 
 
 		//add contact constraint

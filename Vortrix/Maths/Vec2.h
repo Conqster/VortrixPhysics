@@ -1,6 +1,10 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-#include "Core.h"
+#include "Vortrix/Maths/Common.h"
 
 
 namespace vx
@@ -224,10 +228,7 @@ namespace vx
 			return { _x, _y };
 		}
 
-		VX_INLINE Vec2 Rotated(float angle)
-		{
-			return Rotated(VxCos(angle), VxSin(angle));
-		}
+		VX_INLINE Vec2 Rotated(float angle);
 
 		/// rotate (x,y) by cos_angle & sin_angle counter clockwise
 		VX_INLINE void Rotate(float cos_angle, float sin_angle)
@@ -237,11 +238,7 @@ namespace vx
 			x = _x;
 			y = _y;
 		}
-		VX_INLINE void Rotate(float angle)
-		{
-			return Rotate(VxCos(angle), VxSin(angle));
-		}
-
+		VX_INLINE void Rotate(float angle);
 
 
 	private:

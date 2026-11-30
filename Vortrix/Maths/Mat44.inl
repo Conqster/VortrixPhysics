@@ -1,7 +1,14 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Mat44.h"
 #include "Quat.h"
 
+#include "Float.h"
 #include "Vec3.h"
+
+#include "SimdUtil.h"
 
 namespace vx
 {
@@ -24,12 +31,12 @@ namespace vx
 		mCol {col0, col1, col2, Vec4(0.0f, 0.0f, 0.0f, 1.0f)}
 	{}
 
-	inline VX_INLINE Mat44 Mat44::Identity()
+	VX_INLINE Mat44 Mat44::Identity()
 	{
 		return Mat44(1.0f);
 	}
 
-	inline VX_INLINE Mat44 Mat44::Dummy()
+	VX_INLINE Mat44 Mat44::Dummy()
 	{
 		Mat44 result;
 		for (size_t i = 0; i < 16; ++i)
@@ -37,14 +44,14 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Translation(const Vec3& v)
+	VX_INLINE Mat44 Mat44::Translation(const Vec3& v)
 	{
 		return Mat44(Vec4(1.0f, 0.0f, 0.0f, 0.0f), 
 					 Vec4(0.0f, 1.0f, 0.0f, 0.0f),
 					 Vec4(0.0f, 0.0f, 1.0f, 0.0f),
 					 Vec4(v, 1.0f));
 	}
-	inline VX_INLINE Mat44 Mat44::Scale(float scale)
+	VX_INLINE Mat44 Mat44::Scale(float scale)
 	{
 		return Mat44(Vec4(scale, 0.0f, 0.0f, 0.0f),
 					Vec4(0.0f, scale, 0.0f, 0.0f),
@@ -52,7 +59,7 @@ namespace vx
 					Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::Scale(const Vec3& scale)
+	VX_INLINE Mat44 Mat44::Scale(const Vec3& scale)
 	{
 		return Mat44(Vec4(scale.X(), 0.0f, 0.0f, 0.0f),
 					 Vec4(0.0f, scale.Y(), 0.0f, 0.0f),
@@ -60,15 +67,15 @@ namespace vx
 					 Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::RotationX(float angle)
+	VX_INLINE Mat44 Mat44::RotationX(float angle)
 	{
 		/// | R/S   R   R  Tx || R/s R  R Tx |
 		/// |  R   cos -sin Ty ||  R  c  -s Ty |
 		/// |  R   sin  cos Tz ||  R  s   c Tz |
 		/// |  0    0    0   1 ||  0  0   0  1 |
 		/// 
-		float s = VxSin(angle);
-		float c = VxCos(angle);
+		float s = Sin(angle);
+		float c = Cos(angle);
 
 		//column major
 		return Mat44(Vec4(1.0f, 0.0f, 0.0f, 0.0f),
@@ -77,15 +84,15 @@ namespace vx
 			Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::RotationY(float angle)
+	VX_INLINE Mat44 Mat44::RotationY(float angle)
 	{
 		/// |  cos  R  sin  Tx |
 		/// |   R  R/S  R   Ty |
 		/// | -sin  R  cos Tz |
 		/// |   0   0   0   1 |
 		/// 
-		float s = VxSin(angle);
-		float c = VxCos(angle);
+		float s = Sin(angle);
+		float c = Cos(angle);
 
 		return Mat44(Vec4(c, 0.0f, -s, 0.0f),
 			Vec4(0.0f, 1.0f, 0.0f, 0.0f),
@@ -93,15 +100,15 @@ namespace vx
 			Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::RotationZ(float angle)
+	VX_INLINE Mat44 Mat44::RotationZ(float angle)
 	{
 		/// | cos -sin   R  Tx |
 		/// | sin  cos   R  Ty |
 		/// |  R    R   R/S Tz |
 		/// |  0    0    0   1 |
 		/// 
-		float s = VxSin(angle);
-		float c = VxCos(angle);
+		float s = Sin(angle);
+		float c = Cos(angle);
 
 		return Mat44(Vec4(c, s,0.0f, 0.0f),
 					 Vec4(-s, c, 0.0f, 0.0f),
@@ -109,7 +116,7 @@ namespace vx
 					 Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::Basis(const Vec3& x, const Vec3& y, const Vec3& z)
+	VX_INLINE Mat44 Mat44::Basis(const Vec3& x, const Vec3& y, const Vec3& z)
 	{
 		return Mat44(Vec4(x, 0.0f),
 			Vec4(y, 0.0f),
@@ -117,7 +124,7 @@ namespace vx
 			Vec4(0.0f, 0.0f, 0.0f, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::BasisTranslation(const Vec3& x, const Vec3& y, const Vec3& z, const Vec3& t)
+	VX_INLINE Mat44 Mat44::BasisTranslation(const Vec3& x, const Vec3& y, const Vec3& z, const Vec3& t)
 	{
 		return Mat44(Vec4(x, 0.0f),
 					Vec4(y, 0.0f),
@@ -125,7 +132,7 @@ namespace vx
 					Vec4(t, 1.0f));
 	}
 
-	inline VX_INLINE Mat44 Mat44::Rotation(const Quat& q)
+	VX_INLINE Mat44 Mat44::Rotation(const Quat& q)
 	{
 		////| [1 - 2(yy - zz) xy + wz        xz - wy] | T
 		////| [xy - wz        1-2(xx - zz)]  yz + wx] |
@@ -139,8 +146,6 @@ namespace vx
 		VX_ASSERT(q.IsUnitQuat(), "Quaternion is not unit");
 
 #ifdef VX_SIMD_SSE
-
-
 		__m128 _q = q.XYZW().Value();
 
 		//[tx, ty, tz, tw]
@@ -148,9 +153,10 @@ namespace vx
 		//[xx, yy, zz, ww]
 		__m128 xx_yy_zz_ww = _mm_mul_ps(t_xyz, _q);
 
-
 		/// diag [yy + zz, xx + zz, xx + yy, 0]
-		__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		//__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		__m128 diag = _mm_add_ps(simd::Swizzle<Axis::Y, Axis::X, Axis::X, Axis::W>(xx_yy_zz_ww),
+			simd::Swizzle<Axis::Z, Axis::Z, Axis::Y, Axis::W>(xx_yy_zz_ww));
 		/// [1-(yy + zz), 1-(xx + zz), 1-(xx + yy)]
 		diag = _mm_sub_ps(_mm_set1_ps(1.0f), diag);
 
@@ -180,17 +186,22 @@ namespace vx
 		/// 01_20_12: a + b
 		/// 10_02_21: a - b
 
-		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<0, 0, 1, 1>(t_xyz), simd::Swizzle<1, 2, 2, 2>(_q));
-		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<Axis::X, Axis::X, Axis::Y, Axis::Y>(t_xyz),
+			simd::Swizzle<Axis::Y, Axis::Z, Axis::Z, Axis::Z>(_q));
+		//__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<Axis::W, Axis::W, Axis::W, Axis::W>(_q),
+			simd::Swizzle<Axis::Z, Axis::Y, Axis::X, Axis::W>(t_xyz));
 
 		/// require write 
 		/// d 01 02
 		/// 10 d 12 
 		/// 20 21 d
 		__m128 r20_01_12 = _mm_add_ps(xy_xz_yz, w_zyx); //01_20_12
-		r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		//r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		r20_01_12 = simd::Swizzle<Axis::Y, Axis::X, Axis::Z, Axis::Z>(r20_01_12);
 		__m128 r10_21_02 = _mm_sub_ps(xy_xz_yz, w_zyx); //10_02_21
-		r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		//r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		r10_21_02 = simd::Swizzle<Axis::X, Axis::Z, Axis::Y, Axis::Y>(r10_21_02);
 
 		__m128 xC = _mm_blend_ps(_mm_blend_ps(diag, r20_01_12, 0b1110), r10_21_02, 0b1100);
 		__m128 yC = _mm_blend_ps(_mm_blend_ps(r10_21_02, diag, 0b1110), r20_01_12, 0b1100);
@@ -230,7 +241,7 @@ namespace vx
 
 	
 
-	inline VX_INLINE Mat44 Mat44::RotationTranslation(const Quat& q, const Vec3& t)
+	VX_INLINE Mat44 Mat44::RotationTranslation(const Quat& q, const Vec3& t)
 	{
 		////| [1 - 2(yy - zz) xy + wz        xz - wy] | T
 ////| [xy - wz        1-2(xx - zz)]  yz + wx] |
@@ -244,7 +255,7 @@ namespace vx
 		VX_ASSERT(q.IsUnitQuat(1e-6f), "Quaternion is not unit");
 
 #ifdef VX_SIMD_SSE
-
+		
 
 		__m128 _q = q.XYZW().Value();
 
@@ -255,7 +266,9 @@ namespace vx
 
 
 		/// diag [yy + zz, xx + zz, xx + yy, 0]
-		__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		//__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		__m128 diag = _mm_add_ps(simd::Swizzle<Axis::Y, Axis::X, Axis::X, Axis::W>(xx_yy_zz_ww),
+			simd::Swizzle<Axis::Z, Axis::Z, Axis::Y, Axis::W>(xx_yy_zz_ww));
 		/// [1-(yy + zz), 1-(xx + zz), 1-(xx + yy)]
 		diag = _mm_sub_ps(_mm_set1_ps(1.0f), diag);
 
@@ -285,17 +298,24 @@ namespace vx
 		/// 01_20_12: a + b
 		/// 10_02_21: a - b
 
-		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<0, 0, 1, 1>(t_xyz), simd::Swizzle<1, 2, 2, 2>(_q));
-		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		//__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<0, 0, 1, 1>(t_xyz), simd::Swizzle<1, 2, 2, 2>(_q));
+		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<Axis::X, Axis::X, Axis::Y, Axis::Y>(t_xyz),
+			simd::Swizzle<Axis::Y, Axis::Z, Axis::Z, Axis::Z>(_q));
+		//__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<Axis::W, Axis::W, Axis::W, Axis::W>(_q),
+			simd::Swizzle<Axis::Z, Axis::Y, Axis::X, Axis::W>(t_xyz));
 
 		/// require write 
 		/// d 01 02
 		/// 10 d 12 
 		/// 20 21 d
 		__m128 r20_01_12 = _mm_add_ps(xy_xz_yz, w_zyx); //01_20_12
-		r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		//r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		r20_01_12 = simd::Swizzle<Axis::Y, Axis::X, Axis::Z, Axis::Z>(r20_01_12);
 		__m128 r10_21_02 = _mm_sub_ps(xy_xz_yz, w_zyx); //10_02_21
-		r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		//r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		r10_21_02 = simd::Swizzle<Axis::X, Axis::Z, Axis::Y, Axis::Y>(r10_21_02);
+
 
 		__m128 xC = _mm_blend_ps(_mm_blend_ps(diag, r20_01_12, 0b1110), r10_21_02, 0b1100);
 		__m128 yC = _mm_blend_ps(_mm_blend_ps(r10_21_02, diag, 0b1110), r20_01_12, 0b1100);
@@ -344,7 +364,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE float& Mat44::operator()(int row, int column)
+	VX_INLINE float& Mat44::operator()(int row, int column)
 	{
 		VX_ASSERT(row < 4, "Row index out of bounds [0, 3]");
 		VX_ASSERT(column < 4, "Column index out of bounds [0, 3]");
@@ -352,7 +372,7 @@ namespace vx
 		return mCol[column][row];
 	}
 
-	inline VX_INLINE float Mat44::operator()(int row, int column) const
+	VX_INLINE float Mat44::operator()(int row, int column) const
 	{
 		VX_ASSERT(row < 4, "Row index out of bounds [0, 3]");
 		VX_ASSERT(column < 4, "Column index out of bounds [0, 3]");
@@ -361,32 +381,32 @@ namespace vx
 	}
 
 
-	inline VX_INLINE Vec4 Mat44::GetColumn(int i) const
+	VX_INLINE Vec4 Mat44::GetColumn(int i) const
 	{
 		VX_ASSERT(i < 4, "Column index out of bounds [0, 3]");
 		return mCol[i];
 	}
 
-	inline VX_INLINE Vec3 Mat44::GetColumn3(int i) const
+	VX_INLINE Vec3 Mat44::GetColumn3(int i) const
 	{
 		VX_ASSERT(i < 4, "Column index out of bounds [0, 3]");
 		return Vec3(mCol[i]);
 	}
 
-	inline VX_INLINE void Mat44::SetColumn(int i, const Vec4& rhs)
+	VX_INLINE void Mat44::SetColumn(int i, const Vec4& rhs)
 	{
 		VX_ASSERT(i < 4, "Column index out of bounds [0, 3]");
 		mCol[i] = rhs;
 	}
 
-	inline VX_INLINE void Mat44::SetColumn3(int i, const Vec3& rhs)
+	VX_INLINE void Mat44::SetColumn3(int i, const Vec3& rhs)
 	{
 		VX_ASSERT(i < 4, "Column index out of bounds [0, 3]");
 		mCol[i] = Vec4(rhs, i == 3 ? 1.0f : 0.0f);
 	}
 
 
-	inline VX_INLINE bool vx::Mat44::operator==(const Mat44& rhs) const
+	VX_INLINE bool vx::Mat44::operator==(const Mat44& rhs) const
 	{
 		return mCol[0] == rhs.mCol[0] && 
 			   mCol[1] == rhs.mCol[1] && 
@@ -394,7 +414,7 @@ namespace vx
 			   mCol[3] == rhs.mCol[3];
 	}
 
-	inline VX_INLINE float Mat44::Determinant3x3() const
+	VX_INLINE float Mat44::Determinant3x3() const
 	{
 		return GetAxisX().ScalarTriple(GetAxisY(), GetAxisZ());
 		/// using geomteric form
@@ -407,7 +427,7 @@ namespace vx
 			mFloats[8] * (mFloats[1] * mFloats[6] - mFloats[2] * mFloats[5]);
 	}
 
-	inline VX_INLINE int Mat44::GetBasisHandness() const
+	VX_INLINE int Mat44::GetBasisHandness() const
 	{
 		const float det = Determinant3x3();
 		if (det > kEpsilon) return 1; //Right handed
@@ -415,19 +435,19 @@ namespace vx
 		return 0;					   //Degenerate
 	}
 
-	inline VX_INLINE bool Mat44::IsAffine() const
+	VX_INLINE bool Mat44::IsAffine() const
 	{
 		return mFloats[3] == 0.0f && mFloats[7] == 0.0f && 
 			   mFloats[11] == 0.0f && mFloats[15] == 1.0f;
 	}
 
-	inline VX_INLINE bool Mat44::IsAffine3x3() const
+	VX_INLINE bool Mat44::IsAffine3x3() const
 	{
 		return mFloats[3] == 0.0f && mFloats[7] == 0.0f &&
 			mFloats[11] == 0.0f;
 	}
 
-	inline VX_INLINE bool Mat44::IsOrthonormal(float tolerance) const
+	VX_INLINE bool Mat44::IsOrthonormal(float tolerance) const
 	{
 
 		if (Determinant3x3() < 0.0f) 
@@ -477,19 +497,19 @@ namespace vx
 		Vec3 y = GetAxisY();
 		Vec3 z = GetAxisZ();
 
-		if (VxAbs(x.LengthSq() - 1.0f) > tolerance)return false;
-		if (VxAbs(y.LengthSq() - 1.0f) > tolerance)return false;
-		if (VxAbs(z.LengthSq() - 1.0f) > tolerance)return false;
+		if (Abs(x.LengthSq() - 1.0f) > tolerance)return false;
+		if (Abs(y.LengthSq() - 1.0f) > tolerance)return false;
+		if (Abs(z.LengthSq() - 1.0f) > tolerance)return false;
 
-		if (VxAbs(x.Dot(y)) > tolerance)return false;
-		if (VxAbs(x.Dot(z)) > tolerance)return false;
-		if (VxAbs(y.Dot(z)) > tolerance)return false;
+		if (Abs(x.Dot(y)) > tolerance)return false;
+		if (Abs(x.Dot(z)) > tolerance)return false;
+		if (Abs(y.Dot(z)) > tolerance)return false;
 
 		return true;
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Mat44::Transposed3x3() const
+	VX_INLINE Mat44 Mat44::Transposed3x3() const
 	{
 		Mat44 result(*this);
 
@@ -501,7 +521,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Transposed() const
+	VX_INLINE Mat44 Mat44::Transposed() const
 	{
 #ifdef VX_SIMD_SSE
 		Mat44 result;
@@ -527,11 +547,11 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Mat44::Inverse3x3() const
+	VX_INLINE Mat44 Mat44::Inverse3x3() const
 	{
 		VX_ASSERT(IsAffine3x3(), "Matrix not affine, bottom row of full 4x4 must be [0 0 0]");
 		const float det = Determinant3x3();
-		//VX_ASSERT(VxAbs(det) > kEpsilon, "Matrix is singular (non-invertible)");
+		//VX_ASSERT(Abs(det) > kEpsilon, "Matrix is singular (non-invertible)");
 	
 
 #ifdef VX_SIMD_SSE
@@ -625,12 +645,12 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Mat44::InverseAffine() const
+	VX_INLINE Mat44 Mat44::InverseAffine() const
 	{
 		VX_ASSERT(IsAffine(), "Matrix not affine, bottom row must be [0 0 0 1]");
 
 		const float det3x3 = Determinant3x3();
-		VX_ASSERT(VxAbs(det3x3) > kEpsilon, "Matrix is singular (non-invertible)");
+		VX_ASSERT(vx::Abs(det3x3) > kEpsilon, "Matrix is singular (non-invertible)");
 
 #ifdef VX_SIMD_SSE
 		const __m128 inv_det = _mm_set1_ps(1.0f / det3x3);
@@ -751,7 +771,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Mat44::Multiply3x3(const Vec3& rhs) const
+	VX_INLINE Vec3 Mat44::Multiply3x3(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x + 4y + 8z + ;0z
@@ -782,7 +802,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Mat44::Multiply3x3Transposed(const Vec3& rhs) const
+	VX_INLINE Vec3 Mat44::Multiply3x3Transposed(const Vec3& rhs) const
 	{
 		/// 0x + 1y + 2z + ;0z
 		/// 4x + 5y + 6z + ;0z
@@ -819,7 +839,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Vec3 Mat44::MultiplyAffine(const Vec3& rhs) const
+	VX_INLINE Vec3 Mat44::MultiplyAffine(const Vec3& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 		/// 0x + 4y + 8z + ;0z
@@ -853,7 +873,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Mat44::Multiply3x3(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::Multiply3x3(const Mat44& rhs) const
 	{
 		Mat44 result(1.0f); //ensures translate & bottom entries are 0, 0, 0, 1
 		//with diagonal entries as 1 and off-diagonal as 0's
@@ -908,7 +928,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Multiply3x3LeftTransposed(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::Multiply3x3LeftTransposed(const Mat44& rhs) const
 	{
 		Mat44 result(1.0f); //ensures translate & bottom entries are 0, 0, 0, 1
 		//with diagonal entries as 1 and off-diagonal as 0's
@@ -972,7 +992,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Multiply3x3RightTransposed(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::Multiply3x3RightTransposed(const Mat44& rhs) const
 	{
 		Mat44 result(1.0f); //ensures translate & bottom entries are 0, 0, 0, 1
 		//with diagonal entries as 1 and off-diagonal as 0's
@@ -1056,7 +1076,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Multiply(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::Multiply(const Mat44& rhs) const
 	{
 		/// 0x + 4y + 8z + ;0z
 		/// 1x + 5y + 9z + ;0z
@@ -1098,7 +1118,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Vec4 Mat44::Multiply(const Vec4& rhs) const
+	VX_INLINE Vec4 Mat44::Multiply(const Vec4& rhs) const
 	{
 #ifdef VX_SIMD_SSE
 
@@ -1116,7 +1136,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Mat44::MultiplyAffine(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::MultiplyAffine(const Mat44& rhs) const
 	{
 		VX_ASSERT(IsAffine() && rhs.IsAffine(), "one of the matrices, is not Affine");
 
@@ -1182,7 +1202,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::Add(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::Add(const Mat44& rhs) const
 	{
 		Mat44 result;
 #ifdef VX_SIMD_SSE
@@ -1195,7 +1215,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::AddAffine(const Mat44& rhs) const
+	VX_INLINE Mat44 Mat44::AddAffine(const Mat44& rhs) const
 	{
 		VX_ASSERT(IsAffine3x3() && rhs.IsAffine3x3(), "one/more matrix is not affine");
 
@@ -1218,7 +1238,7 @@ namespace vx
 		return result;
 	}
 
-	inline VX_INLINE Mat44 Mat44::SkewSymmetric3x3(const Vec3& rhs)
+	VX_INLINE Mat44 Mat44::SkewSymmetric3x3(const Vec3& rhs)
 	{
 		float x = rhs.X();
 		float y = rhs.Y();
@@ -1231,11 +1251,11 @@ namespace vx
 	}
 
 
-	inline VX_INLINE Mat44 Mat44::Decompose(Vec3& o_scale) const
+	VX_INLINE Mat44 Mat44::Decompose(Vec3& o_scale) const
 	{
 		VX_ASSERT(IsAffine(), "one/more matrix is not affine");
 
-		VX_ASSERT(VxAbs(Determinant3x3()) > kEpsilon, "Matrix is singular (degenerated linear dependant)");
+		VX_ASSERT(vx::Abs(Determinant3x3()) > kEpsilon, "Matrix is singular (degenerated linear dependant)");
 
 		Vec3 x = GetAxisX();
 		Vec3 y = GetAxisY();
@@ -1245,13 +1265,13 @@ namespace vx
 		/// Gram-scmidt orthogonalisation (removing skew) 
 
 		/// orthognalise y and z
-		float x_dot_x = VxMax(x.LengthSq(), kEpsilon);
+		float x_dot_x = Max(x.LengthSq(), kEpsilon);
 		y -= (x.Dot(y) / x_dot_x) * x;
 		z -= (x.Dot(z) / x_dot_x) * x;
-		float y_dot_y = VxMax(y.LengthSq(), kEpsilon);
+		float y_dot_y = Max(y.LengthSq(), kEpsilon);
 		z -= (y.Dot(z) / y_dot_y) * y;
 
-		float z_dot_z = VxMax(z.LengthSq(), kEpsilon);
+		float z_dot_z = Max(z.LengthSq(), kEpsilon);
 		o_scale = Vec3(x_dot_x, y_dot_y, z_dot_z).SqrtAssign();
 		
 		// ensure result basis is right handed matrix, if not flip the z axis.
@@ -1264,37 +1284,37 @@ namespace vx
 					Vec4(GetTranslation(), 1.0f));
 	}
 
-	inline VX_INLINE Vec3 Mat44::Transform(const Vec3& vec) const
+	VX_INLINE Vec3 Mat44::Transform(const Vec3& vec) const
 	{
 		return MultiplyAffine(vec);
 	}
 
-	inline VX_INLINE Vec3 Mat44::Transform(const Mat44& matrix, const Vec3& translate)
+	VX_INLINE Vec3 Mat44::Transform(const Mat44& matrix, const Vec3& translate)
 	{
 		return matrix.MultiplyAffine(translate);
 	}
 
-	inline VX_INLINE Vec3 Mat44::TransformInverse(const Vec3& vector) const
+	VX_INLINE Vec3 Mat44::TransformInverse(const Vec3& vector) const
 	{
 		return Multiply3x3Transposed(vector - GetTranslation());
 	}
 
-	inline VX_INLINE Vec3 Mat44::TransformInverse(const Mat44& matrix, const Vec3& translate)
+	VX_INLINE Vec3 Mat44::TransformInverse(const Mat44& matrix, const Vec3& translate)
 	{
 		return matrix.TransformInverse(translate);
 	}
 
-	inline VX_INLINE Vec3 Mat44::TransformDirection(const Vec3& vec) const
+	VX_INLINE Vec3 Mat44::TransformDirection(const Vec3& vec) const
 	{
 		return Multiply3x3(vec);
 	}
 
-	inline VX_INLINE Vec3 Mat44::TransformInverseDirection(const Vec3& vec) const
+	VX_INLINE Vec3 Mat44::TransformInverseDirection(const Vec3& vec) const
 	{
 		return Multiply3x3Transposed(vec);
 	}
 
-	inline VX_INLINE void Mat44::SetRotation(const Quat& q)
+	VX_INLINE void Mat44::SetRotation(const Quat& q)
 	{
 
 		////| [1 - 2(yy - zz) xy + wz        xz - wy] | T
@@ -1320,7 +1340,9 @@ namespace vx
 
 
 		/// diag [yy + zz, xx + zz, xx + yy, 0]
-		__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		//__m128 diag = _mm_add_ps(simd::Swizzle<1, 0, 0, 3>(xx_yy_zz_ww), simd::Swizzle<2, 2, 1, 3>(xx_yy_zz_ww));
+		__m128 diag = _mm_add_ps(simd::Swizzle<Axis::Y, Axis::X, Axis::X, Axis::W>(xx_yy_zz_ww),
+			simd::Swizzle<Axis::Z, Axis::Z, Axis::Y, Axis::W>(xx_yy_zz_ww));
 		/// [1-(yy + zz), 1-(xx + zz), 1-(xx + yy)]
 		diag = _mm_sub_ps(_mm_set1_ps(1.0f), diag);
 
@@ -1350,17 +1372,24 @@ namespace vx
 		/// 01_20_12: a + b
 		/// 10_02_21: a - b
 
-		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<0, 0, 1, 1>(t_xyz), simd::Swizzle<1, 2, 2, 2>(_q));
-		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		//__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<0, 0, 1, 1>(t_xyz), simd::Swizzle<1, 2, 2, 2>(_q));
+		__m128 xy_xz_yz = _mm_mul_ps(simd::Swizzle<Axis::X, Axis::X, Axis::Y, Axis::Y>(t_xyz),
+			simd::Swizzle<Axis::Y, Axis::Z, Axis::Z, Axis::Z>(_q));
+		//__m128 w_zyx = _mm_mul_ps(simd::Swizzle<3, 3, 3, 3>(_q), simd::Swizzle<2, 1, 0, 3>(t_xyz));
+		__m128 w_zyx = _mm_mul_ps(simd::Swizzle<Axis::W, Axis::W, Axis::W, Axis::W>(_q),
+			simd::Swizzle<Axis::Z, Axis::Y, Axis::X, Axis::W>(t_xyz));
 
 		/// require write 
 		/// d 01 02
 		/// 10 d 12 
 		/// 20 21 d
 		__m128 r20_01_12 = _mm_add_ps(xy_xz_yz, w_zyx); //01_20_12
-		r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		//r20_01_12 = simd::Swizzle<1, 0, 2, 2>(r20_01_12);
+		r20_01_12 = simd::Swizzle<Axis::Y, Axis::X, Axis::Z, Axis::Z>(r20_01_12);
 		__m128 r10_21_02 = _mm_sub_ps(xy_xz_yz, w_zyx); //10_02_21
-		r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		//r10_21_02 = simd::Swizzle<0, 2, 1, 1>(r10_21_02);
+		r10_21_02 = simd::Swizzle<Axis::X, Axis::Z, Axis::Y, Axis::Y>(r10_21_02);
+
 
 		__m128 xC = _mm_blend_ps(_mm_blend_ps(diag, r20_01_12, 0b1110), r10_21_02, 0b1100);
 		__m128 yC = _mm_blend_ps(_mm_blend_ps(r10_21_02, diag, 0b1110), r20_01_12, 0b1100);
@@ -1401,19 +1430,19 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE void Mat44::SetRotationAndTranslation(const Quat& q, const Vec3& pos)
+	VX_INLINE void Mat44::SetRotationAndTranslation(const Quat& q, const Vec3& pos)
 	{
 		SetRotation(q);
 		SetTranslation(pos);
 	}
 
-	inline VX_INLINE Mat44 Mat44::GetRotationMat33() const
+	VX_INLINE Mat44 Mat44::GetRotationMat33() const
 	{
 		VX_ASSERT(IsAffine3x3(), "Ensure its affine");
 		return Mat44(mCol[0], mCol[1], mCol[2]);
 	}
 
-	inline VX_INLINE Quat Mat44::GetRotationQuat() const
+	VX_INLINE Quat Mat44::GetRotationQuat() const
 	{
 		VX_ASSERT(IsOrthonormal(), "Mat44 must be orthonormal");
 
@@ -1428,7 +1457,7 @@ namespace vx
 
 		if (trace > kEpsilon)
 		{
-			float s_factor = VxSqrt(trace + 1.0f);
+			float s_factor = Sqrt(trace + 1.0f);
 			float inv_s = 0.5f / s_factor;
 
 			qx = (mFloats[6] - mFloats[9]) * inv_s;
@@ -1438,7 +1467,7 @@ namespace vx
 		}
 		else if (m00 > m11 && m00 > m22)
 		{
-			float s_factor = VxSqrt(m00 - m11 - m22 + 1.0f);
+			float s_factor = Sqrt(m00 - m11 - m22 + 1.0f);
 			float inv_s = 0.5f / s_factor; 
 
 			qx = 0.5f * s_factor;
@@ -1448,7 +1477,7 @@ namespace vx
 		}
 		else if (m11 > m22)
 		{
-			float s_factor = VxSqrt(m11 - m00 - m22 + 1.0f);
+			float s_factor = Sqrt(m11 - m00 - m22 + 1.0f);
 			float inv_s = 0.5f / s_factor;
 
 			qx = (mFloats[1] + mFloats[4]) * inv_s;
@@ -1459,7 +1488,7 @@ namespace vx
 		}
 		else
 		{
-			float s_factor = VxSqrt(m22 - m00 - m11 + 1.0f);
+			float s_factor = Sqrt(m22 - m00 - m11 + 1.0f);
 			float inv_s = 0.5f / s_factor;
 
 		
@@ -1474,18 +1503,18 @@ namespace vx
 
 
 
-	//inline VX_INLINE Mat44 Mat44::ScaledGlobal(const Vec3& scale)
+	//VX_INLINE Mat44 Mat44::ScaledGlobal(const Vec3& scale)
 	//{
 	//	return Mat44(mCol[0] * scale.X(), mCol[1] * scale.Y(), mCol[2] * scale.Z(), mCol[3]);
 	//}
 
-	//inline VX_INLINE Mat44 Mat44::ScaledLocal(const Vec3& scale)
+	//VX_INLINE Mat44 Mat44::ScaledLocal(const Vec3& scale)
 	//{
 	//	Vec4 s(scale, 1.0f);
 	//	return Mat44(mCol[0] * s, mCol[1] * s, mCol[2] * s, mCol[3] * s);
 	//}
 
-	inline VX_INLINE void Mat44::MakeOrthonormal()
+	VX_INLINE void Mat44::MakeOrthonormal()
 	{
 		Vec3 X = GetAxisX();
 		Vec3 Y = GetAxisY();
@@ -1509,13 +1538,13 @@ namespace vx
 		return M;
 	}
 
-	inline VX_INLINE Vec4& Mat44::operator[](int column)
+	VX_INLINE Vec4& Mat44::operator[](int column)
 	{
 		VX_ASSERT(column < 4, "Column index out of bounds [0, 3]");
 		return mCol[column];
 	}
 
-	inline VX_INLINE Vec4 Mat44::operator[](int column) const
+	VX_INLINE Vec4 Mat44::operator[](int column) const
 	{
 		VX_ASSERT(column < 4, "Column index out of bounds [0, 3]");
 		return mCol[column];

@@ -9,6 +9,9 @@
 	<Type Name="vx::Float3">
 		<DisplayString>{x}, {y}, {z} </DisplayString>
 	</Type>
+	<Type Name="vx::Float4">
+		<DisplayString>{x}, {y}, {z}, {w} </DisplayString>
+	</Type>
 		<Type Name="vx::Vec2">
 		<DisplayString>{x}, {y}, L^2={x*x+y*y}</DisplayString>
 	</Type>

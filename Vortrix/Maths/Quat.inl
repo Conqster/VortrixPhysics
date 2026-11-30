@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Quat.h"
 #include "Mat44.h"
 #include "SimdUtil.h"
@@ -6,43 +10,43 @@
 
 namespace vx
 {
-	inline VX_INLINE Quat Quat::FromAxisAngle(const Vec3& axis, float angle)
+	VX_INLINE Quat Quat::FromAxisAngle(const Vec3& axis, float angle)
 	{
 		/// imaginary xyz: axis * sin(half_angle) 
 		/// real w:				  cos(half_angle)
  		VX_ASSERT(axis.IsNormalised(), "Axis must be non-zero & normalised");
 
 		float h = 0.5f * angle;//half
-		float s = VxSin(h);
+		float s = Sin(h);
 
-		return Quat(axis * s, VxCos(h));
+		return Quat(axis * s, Cos(h));
 	}
-	inline VX_INLINE void Quat::SetAxisAngle(const Vec3& axis, float angle)
+	VX_INLINE void Quat::SetAxisAngle(const Vec3& axis, float angle)
 	{
 		/// imaginary xyz: axis * sin(half_angle) 
 		/// real w:				  cos(half_angle)
 		VX_ASSERT(axis.IsNormalised(), "Axis must be non-zero & normalised");
 
 		float h = 0.5f * angle;//half
-		float s = VxSin(h);
+		float s = Sin(h);
 
-		mValue = Vec4(axis * s, VxCos(h));
+		mValue = Vec4(axis * s, Cos(h));
 	}
-	inline VX_INLINE void Quat::GetAxisAngle(Vec3& o_axis, float& o_angle)
+	VX_INLINE void Quat::GetAxisAngle(Vec3& o_axis, float& o_angle)
 	{
 		VX_ASSERT(IsUnitQuat(), "Quat must be normalised");
 
 		//shortest angle
-		float w = VxMin(VxAbs(W()), 1.0f);
+		float w = Min(Abs(W()), 1.0f);
 		
-		o_angle = 2.0f * VxAcos(w);
+		o_angle = 2.0f * ACos(w);
 
 		float s_sq = 1.0f - w * w;//==sin^2(angle/2)
 
 		if (s_sq < kEpsilon * kEpsilon)
 			o_axis = Vec3::Zero();
 		else
-			o_axis = (1.0f / VxSqrt(s_sq)) * Imaginary();
+			o_axis = (1.0f / Sqrt(s_sq)) * Imaginary();
 	}
 	VX_INLINE void Quat::Normalise()
 	{
@@ -62,24 +66,24 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Quat Quat::Normalised() const
+	VX_INLINE Quat Quat::Normalised() const
 	{
 		Quat q(*this);
 		q.Normalise();
 		return q;
 	}
 
-	inline VX_INLINE bool Quat::IsUnitQuat(float tolerance) const
+	VX_INLINE bool Quat::IsUnitQuat(float tolerance) const
 	{
-		return VxAbs(LengthSq() - 1.0f) <= tolerance;
+		return Abs(LengthSq() - 1.0f) <= tolerance;
 	}
 
-	inline VX_INLINE Quat Quat::Inversed() const
+	VX_INLINE Quat Quat::Inversed() const
 	{
 		return Conjugated() / Length();
 	}
 
-	inline VX_INLINE Vec3 Quat::Rotate(const Vec3& vec) const
+	VX_INLINE Vec3 Quat::Rotate(const Vec3& vec) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		/// rotate fast
@@ -110,7 +114,7 @@ namespace vx
 		return vec + W() * t + q_xyz.Cross(t);
 	}
 
-	inline VX_INLINE Vec3 Quat::InverseRotate(const Vec3& vec) const
+	VX_INLINE Vec3 Quat::InverseRotate(const Vec3& vec) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		Vec3 q_xyz = Imaginary();
@@ -120,7 +124,7 @@ namespace vx
 		return vec + W() * t + q_xyz.Cross(t);
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateSlow(const Vec3& vec) const
+	VX_INLINE Vec3 Quat::RotateSlow(const Vec3& vec) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		/// v' = q * q(v) * q^-1
@@ -129,7 +133,7 @@ namespace vx
 		return v.Imaginary();
 	}
 
-	inline VX_INLINE Vec3 Quat::InverseRotateSlow(const Vec3& vec) const
+	VX_INLINE Vec3 Quat::InverseRotateSlow(const Vec3& vec) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		/// v' = q^-1 * q(v) * q
@@ -138,7 +142,7 @@ namespace vx
 		return v.Imaginary();
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateAxisX() const
+	VX_INLINE Vec3 Quat::RotateAxisX() const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		return RotateScaledAxisX(1.0f);
@@ -163,7 +167,7 @@ namespace vx
 		return Vec3(1.0f - (yy + zz), xy + zw, xz - yw);
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateAxisY() const
+	VX_INLINE Vec3 Quat::RotateAxisY() const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float x = X(), y = Y(), z = Z(), w = W();
@@ -184,7 +188,7 @@ namespace vx
 		return Vec3(xy - zw, (1.0f - zz) - xx, yz + xw);
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateAxisZ() const
+	VX_INLINE Vec3 Quat::RotateAxisZ() const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float tx = X() + X();
@@ -203,7 +207,7 @@ namespace vx
 		return Vec3(xz + yw, yz - xw, (1.0f - xx) - yy);
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateScaledAxisX(float scale) const
+	VX_INLINE Vec3 Quat::RotateScaledAxisX(float scale) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float x = X(), y = Y(), z = Z(), w = W();
@@ -227,7 +231,7 @@ namespace vx
 					scale * xz - yw);
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateScaledAxisY(float scale) const
+	VX_INLINE Vec3 Quat::RotateScaledAxisY(float scale) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float x = X(), y = Y(), z = Z(), w = W();
@@ -248,7 +252,7 @@ namespace vx
 		return Vec3(scale * (xy - zw), scale * ((1.0f - zz) - xx), scale * (yz + xw));
 	}
 
-	inline VX_INLINE Vec3 Quat::RotateScaledAxisZ(float scale) const
+	VX_INLINE Vec3 Quat::RotateScaledAxisZ(float scale) const
 	{
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float tx = X() + X();
@@ -267,7 +271,7 @@ namespace vx
 		return Vec3(scale * (xz + yw), scale * (yz - xw), scale * ((1.0f - xx) - yy));
 	}
 
-	inline VX_INLINE void Quat::RotateScaledAxes(const Vec3& scale, Vec3& out_x, Vec3& out_y, Vec3& out_z)
+	VX_INLINE void Quat::RotateScaledAxes(const Vec3& scale, Vec3& out_x, Vec3& out_y, Vec3& out_z)
 	{
 
 		////| [1 - 2(yy - zz) xy + wz        xz - wy] | T
@@ -375,7 +379,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Mat44 Quat::GetRotationMat44()
+	VX_INLINE Mat44 Quat::GetRotationMat44()
 	{
 
 		////| [1 - 2(yy - zz) xy + wz        xz - wy] | T
@@ -483,14 +487,14 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	inline VX_INLINE Quat Quat::operator*(const Quat& rhs) const
+	VX_INLINE Quat Quat::operator*(const Quat& rhs) const
 	{
 		Quat r(*this);
 		r *= rhs;
 		return r;
 	}
 
-	inline VX_INLINE Quat Quat::operator*=(const Quat& rhs)
+	VX_INLINE Quat Quat::operator*=(const Quat& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		__m128 q1 = mValue.Value();
@@ -554,6 +558,30 @@ namespace vx
 
 		return *this;
 #endif // VX_SIMD_SSE
+	}
+
+	inline Quat Quat::LookRotation(const Vec3& forward, const Vec3& up)
+	{
+		Vec3 f = forward.Normalised();
+		Vec3 u = up;
+		if (Abs(f.Dot(u)) > 0.999f)
+			u = f.NormalisedPerpendicular();
+
+
+
+		Vec3 r = u.Cross(f).Normalised();
+		Vec3 t = f.Cross(r).Normalised();
+
+		/// TO-DO: remove this after 		
+		/// static Quat LookRotation(const Vec3& forward, const Vec3& up)
+		/// defination move to .cpp #include "Mat44.h"
+		Mat44 m(1.0f);
+
+		m.SetColumn3(0, vx::Vec3(r.X(), r.Y(), r.Z()));
+		m.SetColumn3(1, vx::Vec3(t.X(), t.Y(), t.Z()));
+		m.SetColumn3(2, vx::Vec3(f.X(), f.Y(), f.Z()));
+
+		return m.GetRotationQuat().Normalised();
 	}
 
 }

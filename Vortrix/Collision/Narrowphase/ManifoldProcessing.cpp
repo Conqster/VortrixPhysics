@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "ManifoldProcessing.h"
 
 #include "Vortrix/Core/Assertion.h"
@@ -12,7 +16,7 @@ namespace vx::Narrowphase {
 		VX_ASSERT_WARN_VOID(count > 0 && count <= 4,
 			"Manifold point in count is out bound 0 or more than 4; only support 4 points at the moment");
 
-		count = VxMin(count, 4);
+		count = Min(count, 4);
 		/// copy data before overwrite
 		std::array<ManifoldPoint, ContactManifold::kMaxPoints> pts;
 
@@ -22,7 +26,7 @@ namespace vx::Narrowphase {
 		float max_penetration_sq = k_min_penetration_sq;
 		for (int i = 0; i < count; ++i)
 		{
-			float depth_sq = VxMax(k_min_penetration_sq, (in_out_pts[i].pointB - in_out_pts[i].pointA).LengthSq());
+			float depth_sq = Max(k_min_penetration_sq, (in_out_pts[i].pointB - in_out_pts[i].pointA).LengthSq());
 			if (depth_sq > max_penetration_sq)
 			{
 				deepest = i;
@@ -105,7 +109,7 @@ namespace vx::Narrowphase {
 		for (int i = 0; i < count; ++i)
 		{
 			Vec3 A_2_pt = pts[i].pointA - in_out_pts[0].pointA;
-			float vol = VxAbs(A_2_pt.Dot(ABxAC));
+			float vol = Abs(A_2_pt.Dot(ABxAC));
 			/// Volume proportional |(AB x AC) .AP| area = (|(AB x AC) .AP|)/6 proportional to tetrahedron vol
 			if (vol > best_dist)
 			{
@@ -130,7 +134,7 @@ namespace vx::Narrowphase {
 		/// D -> tetrahedron ABCD, (max area) 
 		/// 
 
-		count = VxMin(count, VX_MAX_MANIFOLD_CANDIDATES);
+		count = Min(count, VX_MAX_MANIFOLD_CANDIDATES);
 
 		/// TO-DO(Jay): change heap allocation to stack
 		//std::vector<ManifoldPoint> pts(count);
@@ -155,7 +159,7 @@ namespace vx::Narrowphase {
 		float max_penetration_sq = k_min_penetration_sq;
 		for (int i = 0; i < count; ++i)
 		{
-			float depth_sq = VxMax(k_min_penetration_sq, (in_pts[i].pointB - in_pts[i].pointA).LengthSq());
+			float depth_sq = Max(k_min_penetration_sq, (in_pts[i].pointB - in_pts[i].pointA).LengthSq());
 			if (depth_sq > max_penetration_sq)
 			{
 				deepest = i;
@@ -220,7 +224,7 @@ namespace vx::Narrowphase {
 		for (int i = 0; i < count; ++i)
 		{
 			Vec3 A_2_pt = pts[i].pointA - o_optimal_manifold_pts[0].pointA;
-			float vol = VxAbs(A_2_pt.Dot(ABxAC));
+			float vol = Abs(A_2_pt.Dot(ABxAC));
 			/// Volume proportional |(AB x AC) .AP| area = (|(AB x AC) .AP|)/6 proportional to tetrahedron vol
 			if (vol > best_dist)
 			{

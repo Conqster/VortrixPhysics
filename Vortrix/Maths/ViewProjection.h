@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "Mat44.h"
 
@@ -81,7 +85,7 @@ namespace vx
 									   float zNear,
 									   float zFar)
 	{
-		float h = 1.0f / VxTan(0.5f * fov);
+		float h = 1.0f / Tan(0.5f * fov);
 		float w = h / aspect;
 		float range = zFar / (zNear - zFar);
 
@@ -107,7 +111,7 @@ namespace vx
 										    float zNear,
 										    float zFar)
 	{
-		float h = 1.0f / VxTan(0.5f * fov);
+		float h = 1.0f / Tan(0.5f * fov);
 		float w = h / aspect;
 		float diff = zFar - zNear;
 

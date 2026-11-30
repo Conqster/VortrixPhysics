@@ -79,21 +79,21 @@ if(MSVC)
 	#endif()
 	
 	#common optimisation block
-	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} /O2 /Oi /Ot /DNDEBUG")
+	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} /O2 /Oi /Ot")
 	
 	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /MP /nologo /Wall /MP /GS /fp:fast /fp:except- /Gm- /RTC1" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_DEBUG "/DEBUG:FULL " CACHE STRING "" FORCE)
 		 
 	#Development (Release speed + uProf/VTune profiling)
-	set(CMAKE_CXX_FLAGS_DEVELOPMENT "${PHYSICS_OPTS} /Zi /GS" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_DEVELOPMENT "${PHYSICS_OPTS} /Zo /Zi /GS" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_DEVELOPMENT "/DEBUG /OPT:REF /OPT:ICF" CACHE STRING "" FORCE)
 	
 	#Release Speed with no symbol but some profiling benchmarking support
-	set(CMAKE_CXX_FLAGS_RELEASE "${PHYSICS_OPTS} /GS- /Gy /GL" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_RELEASE "${PHYSICS_OPTS} /DNDEBUG /GS- /Gy /GL" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_RELEASE "/OPT:REF /OPT:ICF" CACHE STRING "" FORCE)
 	
 	#Distribution with Link Time Code Gen
-	set(CMAKE_CXX_FLAGS_DISTRIBUTION "${PHYSICS_OPTS} /GS- /Gy /GL" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_DISTRIBUTION "${PHYSICS_OPTS} /DNDEBUG /GS- /Gy /GL" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_DISTRIBUTION "/LTCG /OPT:REF /OPT:ICF" CACHE STRING "" FORCE)
 	
 	#Release Speed with no symbol but some profiling benchmarking support

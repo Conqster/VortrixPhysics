@@ -1,7 +1,11 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 #include "SolverBodyIndex.h"
 #include "Vortrix/Maths/Vec3.h"
-#include "Vortrix/Maths/Float3.h"
+#include "Vortrix/Maths/Float.h"
 
 #include "Body/Body.h"
 

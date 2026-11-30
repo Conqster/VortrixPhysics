@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include <SampleFramework/SampleFramework.h>
 #include "ApplicationWindow.h"
 
@@ -118,14 +122,13 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 {
 	mBaseTitle = base_name;
 
-	//glfwSetErrorCallback(QuickErrorCallback);
 
 	if (!glfwInit())
-	//if (!glfw_state)
 	{
 		VX_LOG_ERROR("Failed to initialise GLFW!!!!!!");
 		return false;
 	}
+
 
 	mWindowWidth = win_spec.windowSize[0];
 	mWindowHeight = win_spec.windowSize[1];
@@ -135,6 +138,11 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 
 	if (win_spec.centerWindow)
 	{
+		if(win_pos_x == -1 || win_pos_y == -1)
+		{
+			win_pos_x = 0;
+			win_pos_y = 0;
+		}
 		//get screen size
 		int screen_width = GetSystemMetrics(SM_CXSCREEN);
 		int screen_height = GetSystemMetrics(SM_CYSCREEN);
@@ -173,7 +181,8 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 	int frame_top_egde;
 	int frame_left_egde;
 	glfwGetWindowFrameSize(mWindow, &frame_left_egde, &frame_top_egde, nullptr, nullptr);
-	glfwSetWindowPos(mWindow, win_pos_x + frame_left_egde, win_pos_y + frame_top_egde);
+	if(win_pos_x != 0 && win_pos_y != 0)
+		glfwSetWindowPos(mWindow, win_pos_x + frame_left_egde, win_pos_y + frame_top_egde);
 
 
 
@@ -365,12 +374,12 @@ int ApplicationWindow::ComputeWindowCurrentMonitorIdx() const
 		int width =mode->width, height = mode->height;
 
 		//compute overlap area btw window rect and monitor rect
-		int x1 = vx::VxMax(win_x, mx);
-		int y1 = vx::VxMax(win_y, my);
-		int x2 = vx::VxMin(win_x + int(mWindowWidth), mx + width);
-		int y2 = vx::VxMin(win_y + int(mWindowHeight), my + height);
+		int x1 = vx::Max(win_x, mx);
+		int y1 = vx::Max(win_y, my);
+		int x2 = vx::Min(win_x + int(mWindowWidth), mx + width);
+		int y2 = vx::Min(win_y + int(mWindowHeight), my + height);
 
-		int overlap = vx::VxMax(0, x2 - x1) * vx::VxMax(0, y2 - y1);
+		int overlap = vx::Max(0, x2 - x1) * vx::Max(0, y2 - y1);
 		if (overlap > best_overlap)
 		{
 			best_overlap = overlap;

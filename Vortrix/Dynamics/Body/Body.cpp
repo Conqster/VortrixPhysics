@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Body.h"
 
 #include "Vortrix/Core/Profiler.h"
@@ -130,7 +134,7 @@ namespace vx
 			return;
 
 
-		VX_ASSERT(!VxIsNaN(mInverseMass) || mInverseMass == 0.0f, "inverse mass is nan");
+		VX_ASSERT(!IsNaN(mInverseMass) || mInverseMass == 0.0f, "inverse mass is nan");
 		VX_ASSERT(!mAngularVelocity.IsNaN(), "Linear velocituy is nan");
 		VX_ASSERT(!Vec3::LoadFloat3Raw(mForceAccumulated).IsNaN(), "Accumulated force is nan");
 		VX_ASSERT(!Vec3::LoadFloat3Raw(mTorqueAccumulated).IsNaN(), "Accumulated torque is nan");
@@ -165,11 +169,11 @@ namespace vx
 		//pow is expensive 
 		//taylor expension 
 		//Newcastle university ncl damping lecture note
-		//mLinearVelocity *= VxPow(1.0f - mLinearDamping, dt);
-		//mAngularVelocity *= VxPow(1.0f - mAngularDamping, dt);
+		//mLinearVelocity *= Pow(1.0f - mLinearDamping, dt);
+		//mAngularVelocity *= Pow(1.0f - mAngularDamping, dt);
 
-		mLinearVelocity *= VxMax(0.0f, 1.0f - mLinearDamping * dt);
-		mAngularVelocity *= VxMax(0.0f, 1.0f - mAngularDamping * dt);
+		mLinearVelocity *= Max(0.0f, 1.0f - mLinearDamping * dt);
+		mAngularVelocity *= Max(0.0f, 1.0f - mAngularDamping * dt);
 
 	}
 	inline void Body::ClampVelocities()
@@ -177,12 +181,12 @@ namespace vx
 		{
 			float speed_sq = mLinearVelocity.LengthSq();
 			if (speed_sq > mMaxLinearVelocity * mMaxLinearVelocity)
-				mLinearVelocity *= (mMaxLinearVelocity / VxSqrt(speed_sq));
+				mLinearVelocity *= (mMaxLinearVelocity / Sqrt(speed_sq));
 		}
 		
 		float ang_speed_sq = mAngularVelocity.LengthSq();
 		if (ang_speed_sq > mMaxAngularVelocity * mMaxAngularVelocity)
-			mAngularVelocity *= (mMaxAngularVelocity / VxSqrt(ang_speed_sq));
+			mAngularVelocity *= (mMaxAngularVelocity / Sqrt(ang_speed_sq));
 	}
 	void Body::ApplyAngularDisplacement(const Vec3& disp)
 	{

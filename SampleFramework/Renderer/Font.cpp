@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Font.h"
 
 #define STB_TRUETYPE_IMPLEMENTATION
@@ -63,7 +67,7 @@ void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 
 		//int kern = stbtt_GetCodepointKernAdvance(&font, prevChar)
 		x += w + mCharPadding;
-		row_height = vx::VxMax(row_height, h);
+		row_height = vx::Max(row_height, h);
 
 
 		int advance, lsb;

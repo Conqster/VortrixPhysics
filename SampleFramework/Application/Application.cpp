@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Vortrix/Core/HeapMemoryProfile.h"
 
 #include "Application.h"
@@ -197,7 +201,7 @@ void Application::ScenariosInspectionPanel_Details()
 	EditorUI::SliderFloat("Run scenario duration", &mRunningScenarioDuration, 0.1f, 10.0f);
 	ImGui::Text("Current: %f", mCurrentScenarioDuration);
 	static int triggered_count = 0;
-	int ran = vx::VxMax(int(triggered_count-mPendingRunScenarios.size()), 0);
+	int ran = vx::Max(int(triggered_count-mPendingRunScenarios.size()), 0);
 	ImGui::Text("Running: %d of %d", ran, triggered_count);
 	ImGui::Text("Pending Count: %d", int(mPendingRunScenarios.size()));
 	//bool run_all = false;
@@ -669,8 +673,6 @@ void Application::TempPhysicsSettings(bool* p_open)
 
 Application::Application(const ApplicationSpecification& app_spec)
 {
-	mLastFrameTime = glfwGetTime();
-
 	std::time_t t = std::time(nullptr);
 	std::tm time_info;
 	localtime_s(&time_info, &t);
@@ -700,13 +702,14 @@ Application::Application(const ApplicationSpecification& app_spec)
 	{
 		TextureFormat format = TextureFormat::RGBA8;
 		img_data = TextureLoader::LoadFromFile("assets/textures/icon48p.png", false, format);
-		wind_spec.iconWidth = vx::VxClamp((int)img_data.width, 16, 48);
-		wind_spec.iconHeight = vx::VxClamp((int)img_data.height, 16, 48);
+		wind_spec.iconWidth = vx::Clamp((int)img_data.width, 16, 48);
+		wind_spec.iconHeight = vx::Clamp((int)img_data.height, 16, 48);
 		wind_spec.iconPixel = (unsigned char*)img_data.pixels;
 	}
 
 	if (!mWindow.Init(app_spec.name.c_str(), wind_spec, app_spec.launchFullScreen, " -" VX_BUILD_STR))
 		bFailLaunch = true;
+
 
 	TextureLoader::Free(img_data);
 
@@ -865,7 +868,26 @@ void Application::Run()
 	SET_VX_PROFILER_SAMPLE_INTERVAL_SECONDS(0);
 	SET_VX_PROFILER_FILTER(VX_PROFILER_DETERMINISTIC | VX_PROFILER_VARIABLERATE);
 	SET_VX_PROFILER_ALLOW_CONSOLE_LOG(false);
-	
+
+
+	int curr_monitor_idx = mWindow.ComputeWindowCurrentMonitorIdx();
+	GLFWmonitor* curr_monitor;
+	if (curr_monitor_idx == -1)
+		curr_monitor = glfwGetPrimaryMonitor();
+	else
+	{
+		int num_monitors;
+		GLFWmonitor** monitors = glfwGetMonitors(&num_monitors);
+		curr_monitor = monitors[curr_monitor_idx];
+	}
+
+	const GLFWvidmode* mode = glfwGetVideoMode(curr_monitor);
+
+	/// This is an hack to get the rfirst application frame update 
+	/// to run at the exact rate, and since the app windows runs 
+	/// on the refresh rate (swaping buffer) of the monitor 
+	/// so we offset the initial frame time accordingly
+	mLastFrameTime = glfwGetTime() - (1.0f / mode->refreshRate);
 
 	//main loop {delta time >> camera 
 	while (mWindow.ProgramActive())
@@ -873,8 +895,6 @@ void Application::Run()
 		VX_MARK_NEW_FRAME;
 
 		//VX_INFO("================== NEW FRAME ================== ");
-		static float loop_time = 0.0f;
-
 		double curr_frame_time = glfwGetTime();
 		mFrameDeltaTime = curr_frame_time - mLastFrameTime;
 		mLastFrameTime = curr_frame_time;
@@ -886,6 +906,7 @@ void Application::Run()
 				mPtrInputEventHandle->FlushFrameInputs();
 			mWindow.PollEvents();
 		}
+
 		CheckInputs();
 
 
@@ -1075,7 +1096,6 @@ void Application::PhysicsStep(double frame_dt)
 	VX_PROFILE_FUNCTION();
 
 	auto physics_dt = mPhysicsAppSetting.FixedTimeStep();
-
 	PhysicsAppSetting::State& curr_state = mPhysicsAppSetting.StateStats();
 	curr_state.accumulator += mFrameDeltaTime;
 	curr_state.subSteps = 0;
@@ -1124,7 +1144,7 @@ void Application::PhysicsStep(double frame_dt)
 			curr_state.maxAttainedTime = curr_state.frameTime;
 	}
 
-	curr_state.maxAttainedSubStep = vx::VxMax(curr_state.maxAttainedSubStep, curr_state.subSteps);
+	curr_state.maxAttainedSubStep = vx::Max(curr_state.maxAttainedSubStep, curr_state.subSteps);
 }
 
 void Application::CapturePhysicsSubstepVelocitySolverProfile()
@@ -1615,7 +1635,7 @@ void Application::OnRenderer()
 							vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
 
 							//vx::Vec3 axis = vx::Vec3::Cross(vx::Vec3::Up(), n);
-							//float angle = vx::VxAcos(vx::Vec3::Dot(vx::Vec3::Up(), n));
+							//float angle = vx::ACos(vx::Vec3::Dot(vx::Vec3::Up(), n));
 							//vx::Quat q = vx::Quat::FromAxisAngle(axis, angle);
 
 							Vec3 Y = n;
@@ -1717,7 +1737,7 @@ void Application::OnRenderer()
 								vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
 
 								//vx::Vec3 axis = vx::Vec3::Cross(vx::Vec3::Up(), n);
-								//float angle = vx::VxAcos(vx::Vec3::Dot(vx::Vec3::Up(), n));
+								//float angle = vx::ACos(vx::Vec3::Dot(vx::Vec3::Up(), n));
 								//vx::Quat q = vx::Quat::FromAxisAngle(axis, angle);
 
 								Vec3 Y = n;
@@ -2036,7 +2056,7 @@ void Application::OnApplicationDebugDraw()
 		/// LIGHT BASIS
 		vx::Vec3 forward = -light_dir;
 		//vx::Vec3 right = forward.NormalisedPerpendicular();
-		vx::Vec3 world_up = VxAbs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() : vx::Vec3::Right();
+		vx::Vec3 world_up = Abs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() : vx::Vec3::Right();
 		vx::Vec3 right = world_up.Cross(forward).Normalised();
 		vx::Vec3 up = right.Cross(forward).Normalised();
 
@@ -2067,12 +2087,12 @@ void Application::OnApplicationDebugDraw()
 		///DRAW LIGHT DIRECTION WITH ARROW AND DISC
 		vx::Vec3 light_gizmo_origin(mLightDebugProps.worldRefOrigin + (-light_dir * mLightDebugProps.lightGizmosBaseOffset));
 		float light_half_size = mLightDebugProps.halfSize - 0.35f;
-		vx::Vec3 abituary = vx::VxAbs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() :
-			vx::VxAbs(light_dir.X()) < 0.99f ? vx::Vec3::Right() :
+		vx::Vec3 abituary = vx::Abs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() :
+			vx::Abs(light_dir.X()) < 0.99f ? vx::Vec3::Right() :
 			vx::Vec3::Forward();
 		//vx::Vec3 light_dir_2_view = abituary.Cross(light_dir);
 		vx::Vec3 light_dir_2_view = mCamera.GetRight();
-		if (VxAbs(light_dir_2_view.Dot(light_dir)) > 0.99f)
+		if (Abs(light_dir_2_view.Dot(light_dir)) > 0.99f)
 			light_dir_2_view = mCamera.Up();
 		light_dir_2_view = light_dir_2_view.Reject(light_dir);
 		light_dir_2_view.Normalise();
@@ -2764,11 +2784,11 @@ void Application::SimulationDetailOverlay()
 
 	const float curr_frame_time_ms = mFrameDeltaTime * 1000;
 	static float smooth_frame_time_ms = curr_frame_time_ms;
-	smooth_frame_time_ms = vx::VxLerp(smooth_frame_time_ms, curr_frame_time_ms, alpha);
+	smooth_frame_time_ms = vx::Lerp(smooth_frame_time_ms, curr_frame_time_ms, alpha);
 
 	const float phys_time_ms = mPhysicsAppSetting.StateStats().frameTimeEmaAvgMs;
 	thread_local static float smooth_phys_time_ms = phys_time_ms;
-	smooth_phys_time_ms = vx::VxLerp(smooth_phys_time_ms, phys_time_ms, alpha);
+	smooth_phys_time_ms = vx::Lerp(smooth_phys_time_ms, phys_time_ms, alpha);
 	ImGui::TextColored(ImVec4(0.0f, 0.72f, 0.0f, 0.85f), "App: %.1f ms | Physics: %.1f ms", smooth_frame_time_ms, phys_time_ms);
 
 	auto& phy_settings = *mPhysicsWorld->Settings();
@@ -2783,9 +2803,6 @@ void Application::SimulationDetailOverlay()
 		if (ImGui::Combo("Physics Freq (Hz)", &freq_idx, "30 Hz\0""60 Hz\0""120 Hz\0""240 Hz\0"))
 			mPhysicsAppSetting.SetFrequency((30 * (1 << freq_idx)));
 	}
-	//TO-DO: REMOVE LATER 
-	EditorUI::SliderInt("Max Physics Sub steps", &mPhysicsAppSetting.mMaxSubStep, 1, 8);
-	ImGui::SameLine(); EditorUI::HelpInformation("For physics sub step within application frame");
 	const int max_threads = std::thread::hardware_concurrency();
 	EditorUI::SliderInt("Max Concurrency", &phy_settings.maxConcurrency, 1, max_threads);
 	if (curr_thread_count != phy_settings.maxConcurrency && !(phy_settings.maxConcurrency == -1 && curr_thread_count == max_threads))
@@ -2961,7 +2978,9 @@ void Application::ApplicationDetailPanel(bool* p_open)
 		ImGui::Text("V-Sync: %s", (mWindow.GetVSync() ? "True" : "False"));
 		ImGui::Text("%.2f%ms.", (float)mFrameDeltaTime * 1000);
 		EditorUI::SliderFloat("Time Scale", &mTimeScale, 0.0f, 1.0f);
-
+		//TO-DO: REMOVE LATER 
+		EditorUI::SliderInt("Max Physics Sub steps", &mPhysicsAppSetting.mMaxSubStep, 1, 8);
+		ImGui::SameLine(); EditorUI::HelpInformation("For physics sub step within application frame");
 
 		if (ImGui::TreeNodeEx("Camera", EditorUI::kTreeNodeFlags))
 		{
@@ -2981,7 +3000,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 			EditorUI::SliderFloat("FovY", &cam_props.fovY, 0.0f, 120.0f, "%.f");
 			static float clipping_plane_prop_speed = 0.05f;
 			if (EditorUI::DragFloat("Near", &cam_props.zNear, clipping_plane_prop_speed, 0.0f))
-				cam_props.zNear = VxMax(cam_props.zNear, 1e-3f);
+				cam_props.zNear = Max(cam_props.zNear, 1e-3f);
 			EditorUI::DragFloat("Far", &cam_props.zFar, clipping_plane_prop_speed, 2000);
 			EditorUI::SliderFloat("Move Speed", &cam_props.moveSpeed, 0.1f, 100.0f);
 			EditorUI::SliderFloat("Rot Sensitivity", &cam_props.rotSensitivity, 0.01f, 0.1f);
@@ -3168,8 +3187,10 @@ void Application::DrawProfilePanel()
 		{
 			auto& profile_inst = Profiler::ProfilerCollector::Instance();
 			profile_inst.ResetProfiles();
+			
+			profiles.clear();
 			profile_samples.clear();
-			return;
+			//return;
 		}
 
 		// Ensure sample buffers exist and update them from profiles
@@ -3245,7 +3266,7 @@ void Application::DrawProfilePanel()
 
 			auto _ceil = [](float v)
 				{
-					float mag = vx::VxPow(10.0f, std::floor(std::log10(v))); ///1, 10, 100
+					float mag = vx::Pow(10.0f, std::floor(std::log10(v))); ///1, 10, 100
 					float n = v / mag;
 					float step = (n < 1.0f) ? 1.0f : (n <= 2.0f) ? 2.0f
 						: (n <= 5.0f) ? 5.0f : 10.0f;
@@ -3283,8 +3304,8 @@ void Application::DrawProfilePanel()
 					float y1 = graph_pos.y + graph_size.y - (v1 * scale_y);
 
 					// clamp inside graph rect
-					y0 = vx::VxClamp(y0, graph_pos.y, graph_pos.y + graph_size.y);
-					y1 = vx::VxClamp(y1, graph_pos.y, graph_pos.y + graph_size.y);
+					y0 = vx::Clamp(y0, graph_pos.y, graph_pos.y + graph_size.y);
+					y1 = vx::Clamp(y1, graph_pos.y, graph_pos.y + graph_size.y);
 
 					drawList->AddLine(ImVec2(x0, y0), ImVec2(x1, y1), col, 1.5f);
 				}
@@ -3293,7 +3314,7 @@ void Application::DrawProfilePanel()
 				int last_idx = (frame_index + MAX_SAMPLES - 1) % MAX_SAMPLES;
 				float last_v = samples[last_idx];
 				float label_y = graph_pos.y + graph_size.y - (last_v * scale_y);
-				label_y = vx::VxClamp(label_y, graph_pos.y, graph_pos.y + graph_size.y);
+				label_y = vx::Clamp(label_y, graph_pos.y, graph_pos.y + graph_size.y);
 
 				// simple collision-avoid for labels (push up if too close)
 				if (avoid_label_colliding)
@@ -3365,6 +3386,8 @@ void Application::DrawProfilePanel()
 		}
 
 #endif ///defined(TRACY_ENABLE) && VX_USE_TRACY
+
+
 		ImGui::EndTabItem();
 	}
 
@@ -4687,9 +4710,9 @@ void Application::CreateNewPhysicsBodyWindow()
 
 			if (updated_halfextent)
 			{
-				vx::VxClamp(mNewPhyObjectSettings.halfExtents.x, 0.0f, mNewPhyObjectSettings.halfExtents.x);
-				vx::VxClamp(mNewPhyObjectSettings.halfExtents.y, 0.0f, mNewPhyObjectSettings.halfExtents.y);
-				vx::VxClamp(mNewPhyObjectSettings.halfExtents.z, 0.0f, mNewPhyObjectSettings.halfExtents.z);
+				vx::Clamp(mNewPhyObjectSettings.halfExtents.x, 0.0f, mNewPhyObjectSettings.halfExtents.x);
+				vx::Clamp(mNewPhyObjectSettings.halfExtents.y, 0.0f, mNewPhyObjectSettings.halfExtents.y);
+				vx::Clamp(mNewPhyObjectSettings.halfExtents.z, 0.0f, mNewPhyObjectSettings.halfExtents.z);
 			}
 
 
@@ -4792,14 +4815,14 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 
 		static float scale = 1.0f;
 		if (ImGui::SliderFloat("Scale", &scale, 0.0, 5.0f, "%.2f"))
-			scale = VxMax(0.0f, scale);
+			scale = Max(0.0f, scale);
 
 
 		/////new 
 		vx::Vec2 uv_center = (img_uv0 + img_uv1) * 0.5f;
 		static float zoom = 1.0f;
 		zoom = scale;
-		zoom = VxClamp(zoom, 0.1f, 10.0f);
+		zoom = Clamp(zoom, 0.1f, 10.0f);
 		float half_size = (img_uv0.X() - img_uv1.X()) * 0.5f / zoom;
 
 		static ImVec4 img_border_col = ImVec4(1, 1, 1, 1);
@@ -5510,7 +5533,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 				{
 					constraint_island_grps[i] = mPhysicsWorld->GetIslandCoordinator()->GetSplitter().ContactConstraintIndicesIslandRange(island, i);
 					if (constraint_island_grps[i].Valid())
-						largest_bin_count = vx::VxMax(constraint_island_grps[i].Size(), largest_bin_count);
+						largest_bin_count = vx::Max(constraint_island_grps[i].Size(), largest_bin_count);
 				}
 
 
@@ -5616,7 +5639,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 				{
 					constraint_island_grps[i] = mPhysicsWorld->GetIslandCoordinator()->GetSplitter().NonContactConstraintIndicesIslandRange(island, i);
 					if (constraint_island_grps[i].Valid())
-						largest_bin_count = vx::VxMax(constraint_island_grps[i].Size(), largest_bin_count);
+						largest_bin_count = vx::Max(constraint_island_grps[i].Size(), largest_bin_count);
 				}
 
 
@@ -5697,12 +5720,12 @@ void Application::PhysicsIslandCoordSplitterTab()
 							//ImGui::ColorButton("##", ImVec4(col.R(), col.G(), col.B(), 1.0f));
 							island_splitter_bin_range[i] = island_split_bins.mBins[i];
 
-							largest_bin_range = vx::VxMax(largest_bin_range, island_splitter_bin_range[i].TotalConstraintCount());
+							largest_bin_range = vx::Max(largest_bin_range, island_splitter_bin_range[i].TotalConstraintCount());
 							total_constraint_in_island += island_splitter_bin_range[i].TotalConstraintCount();
 						}
 						/// non parallel bin
 						island_splitter_bin_range[island_split_bins.mNumActiveBins] = island_split_bins.mBins[vx::IslandCoordinator::Splitter::kMaxBin];
-						largest_bin_range = vx::VxMax(largest_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].TotalConstraintCount());
+						largest_bin_range = vx::Max(largest_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].TotalConstraintCount());
 						total_constraint_in_island += island_splitter_bin_range[island_split_bins.mNumActiveBins].TotalConstraintCount();
 
 
@@ -5813,15 +5836,15 @@ void Application::PhysicsIslandCoordSplitterTab()
 							ImGui::TableSetupColumn((vx::StackString<6>("") << i).Data());
 							island_splitter_bin_range[i] = island_split_bins.mBins[i];
 
-							largest_contact_bin_range = vx::VxMax(largest_contact_bin_range, island_splitter_bin_range[i].NumContactConstraint());
-							largest_non_contact_bin_range = vx::VxMax(largest_non_contact_bin_range, island_splitter_bin_range[i].NumNonContactConstraint());
+							largest_contact_bin_range = vx::Max(largest_contact_bin_range, island_splitter_bin_range[i].NumContactConstraint());
+							largest_non_contact_bin_range = vx::Max(largest_non_contact_bin_range, island_splitter_bin_range[i].NumNonContactConstraint());
 
 							total_constraint_in_island += island_splitter_bin_range[i].TotalConstraintCount();
 						}
 						/// non parallel bin
 						island_splitter_bin_range[island_split_bins.mNumActiveBins] = island_split_bins.mBins[vx::IslandCoordinator::Splitter::kMaxBin];
-						largest_contact_bin_range = vx::VxMax(largest_contact_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].NumContactConstraint());
-						largest_non_contact_bin_range = vx::VxMax(largest_non_contact_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].NumNonContactConstraint());
+						largest_contact_bin_range = vx::Max(largest_contact_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].NumContactConstraint());
+						largest_non_contact_bin_range = vx::Max(largest_non_contact_bin_range, island_splitter_bin_range[island_split_bins.mNumActiveBins].NumNonContactConstraint());
 
 						total_constraint_in_island += island_splitter_bin_range[island_split_bins.mNumActiveBins].TotalConstraintCount();
 

@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Vortrix/PhysicsWorldSettings.h"
@@ -592,9 +596,9 @@ namespace vx {
 				CacheContactPoint* cache = cpt_c->cacheLocalPoint;
 				if (cache)
 				{
-					VX_ASSERT(!VxIsInf(cpt_c->normal.totalLambda) && !VxIsNaN(cpt_c->normal.totalLambda));
-					VX_ASSERT(!VxIsInf(cpt_c->lateralTangent[0].totalLambda) && !VxIsNaN(cpt_c->lateralTangent[0].totalLambda));
-					VX_ASSERT(!VxIsInf(cpt_c->lateralTangent[1].totalLambda) && !VxIsNaN(cpt_c->lateralTangent[1].totalLambda));
+					VX_ASSERT(!IsInf(cpt_c->normal.totalLambda) && !IsNaN(cpt_c->normal.totalLambda));
+					VX_ASSERT(!IsInf(cpt_c->lateralTangent[0].totalLambda) && !IsNaN(cpt_c->lateralTangent[0].totalLambda));
+					VX_ASSERT(!IsInf(cpt_c->lateralTangent[1].totalLambda) && !IsNaN(cpt_c->lateralTangent[1].totalLambda));
 
 					cache->totalNormalLambda = cpt_c->normal.totalLambda;
 					cache->totalTangentLambda[0] = cpt_c->lateralTangent[0].totalLambda;
@@ -651,8 +655,8 @@ namespace vx {
 		//	//only linear displacement
 		//	Vec3 dispW = body1.Position() - body0.Position();
 		//
-		//	float tolerance = VxSqr(0.02); //2 cm
-		//	return VxAbs(dispW.LengthSq()) < VxAbs(manifold.mRelativeDistanceSq) + tolerance;
+		//	float tolerance = Sqr(0.02); //2 cm
+		//	return Abs(dispW.LengthSq()) < Abs(manifold.mRelativeDistanceSq) + tolerance;
 		//}
 		void FinaliseStepManifoldCache(const BodyManager& body_manager)
 		{

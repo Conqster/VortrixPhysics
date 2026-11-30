@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include <SampleFramework/SampleFramework.h>
 
 #include "Renderer.h"
@@ -127,7 +131,7 @@ void RendererImpl::DrawText3D(const std::string_view& text, const vx::Vec3& pos,
 
 void RendererImpl::DrawText3D_DynScale(const std::string_view& text, const vx::Vec3& pos, float scale, const vx::Colour& col, ETextAlignment align)
 {
-	float dist = vx::VxAbs((mCamera->Position() - pos).Length());
+	float dist = vx::Abs((mCamera->Position() - pos).Length());
 	scale *= dist;
 	mFont->DrawText3D(text, pos, mCamera->GetRight(), mCamera->Up(), scale, col, align);
 }

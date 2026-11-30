@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include <Vortrix/Vortrix.h>
 
 #include "Vortrix/Core/Profiler.h"
@@ -22,7 +26,7 @@ namespace vx::Particles
 
 		//Numerical damping 
 		float damping = static_cast<float>(1.0) - mDamping;
-		mVelocity *= VxPow(damping, dt);
+		mVelocity *= Pow(damping, dt);
 
 		ClearAccumlator();
 	}
@@ -41,7 +45,7 @@ namespace vx::Particles
 
 		//Numerical damping 
 		float damping = static_cast<float>(1.0) - mDamping;
-		mVelocity *= VxPow(damping, dt);
+		mVelocity *= Pow(damping, dt);
 
 		ClearAccumlator();
 	}
@@ -65,7 +69,7 @@ namespace vx::Particles
 
 	inline void Particle::SetGravityScale(float scale)
 	{
-		mGravityScale = VxClamp(scale, static_cast<float>(0.0), static_cast<float>(0.0));
+		mGravityScale = Clamp(scale, static_cast<float>(0.0), static_cast<float>(0.0));
 	}
 
 	void Particle::ClearAccumlator()

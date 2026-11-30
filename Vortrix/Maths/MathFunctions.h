@@ -1,5 +1,13 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
-#include "Core.h"
+
+#include "Vortrix/Core/Core.h"
+//
+//#include <cmath>
+#include <cstdlib>
 
 namespace vx
 {
@@ -7,8 +15,8 @@ namespace vx
 	// Constants
 	/////////////////////////////////////////////////////
 
-	static constexpr float kVxPi = 3.14159265358979323846f;
-	static constexpr float kVxTau = 6.283185307179586f;
+	static constexpr float kPi = 3.14159265358979323846f;
+	static constexpr float kTau = 6.283185307179586f;
 	/// Default epsilon for float comparison
 	static constexpr float kEpsilon = 1e-6f;
 	/// Default epsilon for double comparison
@@ -28,7 +36,7 @@ namespace vx
 	/// Preferred to expose numerical errors
 	/// @return Maximum of a and b 
 	template<typename T>
-	VX_INLINE T VxMax(T a, T b)
+	VX_INLINE T Max(T a, T b)
 	{
 		return a < b ? b : a;
 	}
@@ -36,7 +44,7 @@ namespace vx
 	/// Preferred to expose numerical errors
 	/// @return Mininum of a and b 
 	template<typename T>
-	VX_INLINE T VxMin(T a, T b)
+	VX_INLINE T Min(T a, T b)
 	{
 		return a < b ? a : b;
 	}
@@ -44,72 +52,60 @@ namespace vx
 	/// NaNs propagates intentionally, does not sanitize inputs.
 	/// @return clamped value
 	template<typename T>
-	VX_INLINE T VxClamp(T v, T _min, T _max)
+	VX_INLINE T Clamp(T v, T _min, T _max)
 	{
-		return VxMin(VxMax(v, _min), _max);
+		return Min(Max(v, _min), _max);
 	}
 
 	/// Clamps a value to given range using raw comparison
 	/// NaNs propagates intentionally, does not sanitize inputs.
 	/// @return clamped value
 	template<typename T>
-	VX_INLINE T VxClamp01(T v)
+	VX_INLINE T Clamp01(T v)
 	{
-		return VxMin(VxMax(v, static_cast<T>(0.0)), static_cast<T>(1.0));
-	}
-
-	/// @returns absolute value float (NaN propagates)
-	VX_INLINE float VxAbs(float v)
-	{
-		return std::fabs(v);
-	}
-
-	/// @returns absolute value double (NaN propagates)
-	VX_INLINE double VxAbs(double v)
-	{
-		return std::abs(v);
+		return Min(Max(v, static_cast<T>(0.0)), static_cast<T>(1.0));
 	}
 
 	template<typename T>
-	VX_INLINE T VxAbs(T v)
+	VX_INLINE T Abs(T v)
 	{
-		return std::fabs(v);
+		return std::abs(v);
 	}
 	/// Linear interpolates between a and b by t
 	/// No clamping; t is unbounded (NaN propagates) 
-	VX_INLINE float VxLerp(float a, float b, float t)
+	VX_INLINE float Lerp(float a, float b, float t)
 	{
 		return ((1.0f - t) * a) + t * b;
 	}
 	/// @returns square of the value float (NaN propagates)
-	VX_INLINE float VxSqr(float v)
+	VX_INLINE float Sqr(float v)
 	{
 		return v * v;
 	}
 	/// @returns square of the value double (NaN propagates)
-	VX_INLINE double VxSqr(double v)
+	VX_INLINE double Sqr(double v)
 	{
 		return v * v;
 	}
 	/// Square root (float)
 	/// Domain: v >= 0
 	/// -ive and NaN = NaN
-	VX_INLINE float VxSqrt(float v)
+	VX_INLINE float Sqrt(float v)
 	{
 		return std::sqrt(v);
 	}
 	/// Square root (double)
 	/// Domain: v >= 0
 	/// -ive and NaN = NaN
-	VX_INLINE double VxSqrt(double v)
+	VX_INLINE double Sqrt(double v)
 	{
 		return std::sqrt(v);
 	}
 
 	template<typename T>
-	VX_INLINE bool VxIsNaN(T v) { return std::isnan(v); }
+	VX_INLINE bool IsNaN(T v) { return std::isnan(v); }
 	template<typename T>
-	VX_INLINE bool VxIsInf(T v) { return std::isinf(v); }
+	VX_INLINE bool IsInf(T v) { return std::isinf(v); }
 
 
 	/// Checks whether two floats are approximately equal 
@@ -117,10 +113,10 @@ namespace vx
 	/// NaN inputs returns false.
 	/// @param eps Allowed realtive tolerance
 	/// @return true, if |a - b| <= eps * max(|a|, |b|, 1)
-	VX_INLINE bool VxApprox(float a, float b, float eps = 1e-6f)
+	VX_INLINE bool Approx(float a, float b, float eps = 1e-6f)
 	{
-		float diff = VxAbs(a - b);
-		float scale = VxMax(VxMax(VxAbs(a), VxAbs(b)), 1.0f);
+		float diff = Abs(a - b);
+		float scale = Max(Max(Abs(a), Abs(b)), 1.0f);
 		return diff <= eps * scale;
 	}
 
@@ -129,24 +125,25 @@ namespace vx
 	/// NaN inputs returns false.
 	/// @param eps Allowed realtive tolerance
 	/// @return true, if |a - b| <= eps * max(|a|, |b|, 1)
-	VX_INLINE bool VxApprox(double a, double b, double eps = 1e-6f)
+	VX_INLINE bool Approx(double a, double b, double eps = 1e-6f)
 	{
-		double diff = VxAbs(a - b);
-		double scale = VxMax(VxMax(VxAbs(a), VxAbs(b)), 1.0);
+		double diff = Abs(a - b);
+		double scale = Max(Max(Abs(a), Abs(b)), 1.0);
 		return diff <= eps * scale;
 	}
 
-	VX_INLINE float VxPow(float base, float exp)
+	
+	VX_INLINE float Pow(float base, float exp)
 	{
 		return std::pow(base, exp);
 	}
 
-	VX_INLINE double VxPow(double base, double exp)
+	VX_INLINE double Pow(double base, double exp)
 	{
 		return std::pow(base, exp);
 	}
 
-	VX_INLINE double VxPow(int base, int exp)
+	VX_INLINE double Pow(int base, int exp)
 	{
 		return std::pow(base, exp);
 	}
@@ -162,7 +159,7 @@ namespace vx
 	template<typename T>
 	VX_INLINE T DegToRad(T degrees)
 	{
-		return degrees * static_cast<T>(kVxPi) / static_cast<T>(180.0f);
+		return degrees * static_cast<T>(kPi) / static_cast<T>(180.0f);
 	}
 	/// Convert radians to degrees.
 	/// @tparam T floating-point scalar types.
@@ -171,40 +168,40 @@ namespace vx
 	template<typename T>
 	VX_INLINE T RadToDeg(T radians)
 	{
-		return radians * static_cast<T>(180.0f) / static_cast<T>(kVxPi);
+		return radians * static_cast<T>(180.0f) / static_cast<T>(kPi);
 	}
 
 
 	/// Sine function (float).
 	/// Uses platform math implementation.
 	/// floating-point precision errors apply.
-	VX_INLINE float VxSin(float v)
+	VX_INLINE float Sin(float v)
 	{
 		return std::sin(v);
 	}
 	/// Sine function (double).
 	/// Uses platform math implementation.
 	/// floating-point precision errors apply.
-	VX_INLINE double VxSin(double v)
+	VX_INLINE double Sin(double v)
 	{
 		return std::sin(v);
 	}
 	/// Cosine function (float).
 	/// Uses platform math implementation.
 	/// floating-point precision errors apply.
-	VX_INLINE float VxCos(float v)
+	VX_INLINE float Cos(float v)
 	{
 		return std::cos(v);
 	}
 	/// Cosine function (double).
 	/// Uses platform math implementation.
 	/// floating-point precision errors apply.
-	VX_INLINE double VxCos(double v)
+	VX_INLINE double Cos(double v)
 	{
 		return std::cos(v);
 	}
 
-	VX_INLINE float VxTan(float v)
+	VX_INLINE float Tan(float v)
 	{
 		return std::tan(v);
 	}
@@ -212,28 +209,28 @@ namespace vx
 	/// Arc-cosine function (float).
 	/// range [-1, 1]
 	/// Out-of-range input produce NaN
-	VX_INLINE float VxAcos(float v)
+	VX_INLINE float ACos(float v)
 	{
 		return std::acos(v);
 	}
 	/// Arc-cosine function (double).
 	/// range [-1, 1]
 	/// Out-of-range input produce NaN
-	VX_INLINE double VxAcos(double v)
+	VX_INLINE double ACos(double v)
 	{
 		return std::acos(v);
 	}
 	/// Arc-sine function (float).
 	/// range [-1, 1]
 	/// Out-of-range input produce NaN
-	VX_INLINE float VxAsin(float v)
+	VX_INLINE float ASin(float v)
 	{
 		return std::asin(v);
 	}
 	/// Arc-sine function (double).
 	/// range [-1, 1]
 	/// Out-of-range input produce NaN
-	VX_INLINE double VxAsin(double v)
+	VX_INLINE double ASin(double v)
 	{
 		return std::asin(v);
 	}
@@ -241,7 +238,7 @@ namespace vx
 	/// Computes the angle (in radians)
 	/// from x-axis to the point (x, y)
 	/// @return Angle in range [-pi, pi]
-	VX_INLINE float VxAtan2(float y, float x)
+	VX_INLINE float ATan2(float y, float x)
 	{
 		return std::atan2(y, x);
 	}

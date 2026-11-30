@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Vortrix/Maths/Vec3.h"
@@ -44,7 +48,7 @@ namespace vx{
 
 		VX_INLINE void Store(const ManifoldPoint* _points, int count)
 		{
-			mPointCount = VxMin(count, kMaxPoints);
+			mPointCount = Min(count, kMaxPoints);
 			//std::memcpy(points.data(), _points, count * sizeof(ManifoldPoint)); //vec3 not trovia
 			std::copy(_points,
 				_points + mPointCount,

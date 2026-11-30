@@ -1,6 +1,10 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-#include "Core.h"
+#include "Common.h"
 #include "Vec4.h"
 
 namespace vx
@@ -8,6 +12,9 @@ namespace vx
 
 	/*
 	* Mat44:- 4x4 matrix class
+	* 
+	* Design inspired by Jolt Physics: scalar + SIMD ops
+	* 
 	* 4x4 Column-major matrix for affine and general tranformation
 	* 
 	* Primary usage:
@@ -420,7 +427,7 @@ namespace vx
 				m[2] * inv[8] +
 				m[3] * inv[12];
 
-			VX_ASSERT(VxAbs(det) > kEpsilon, "Matrix is singular");
+			VX_ASSERT(vx::Abs(det) > kEpsilon, "Matrix is singular");
 
 			float invDet = 1.0f / det;
 			for (int i = 0; i < 16; ++i)

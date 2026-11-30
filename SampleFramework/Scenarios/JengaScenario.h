@@ -1,5 +1,6 @@
-#pragma once
-
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
 
 #pragma once
 #include "Scenario.h"

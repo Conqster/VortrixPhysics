@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "ConstraintSolver.h"
 
 #include "Vortrix/Core/ScratchAllocator.h"
@@ -199,7 +203,7 @@ namespace vx {
 		float lambda = (jv - compliance) * row.effMass;
 		//float lambda = -(jv + compliance) * row.effMass;
 
-		float _lambda = VxClamp(row.lambda + lambda, row.minLambda, row.maxLambda);
+		float _lambda = Clamp(row.lambda + lambda, row.minLambda, row.maxLambda);
 		float impluse = _lambda - row.lambda;
 		row.lambda = _lambda;
 

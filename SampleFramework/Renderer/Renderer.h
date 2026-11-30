@@ -1,6 +1,8 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
-
-
 
 #include "SampleFramework/Display/ApplicationWindow.h"
 
@@ -546,8 +548,8 @@ private:
 		float span_angle;
 
 		//TO-DO: for now use float, double will be too redundant to use 
-		float sector_step = (float)(vx::kVxTau / sector_count);  // 0 - 360(2pi)/count =>  angle btw each steps
-		float span_step = (float)(vx::kVxPi / span_count);		  // 0 - 180(pi)/count => angle btw each step
+		float sector_step = (float)(vx::kTau / sector_count);  // 0 - 360(2pi)/count =>  angle btw each steps
+		float span_step = (float)(vx::kPi / span_count);		  // 0 - 180(pi)/count => angle btw each step
 
 		//float radius = 1.0f;
 		float radius = 0.5f;
@@ -556,7 +558,7 @@ private:
 		for (unsigned int i = 0; i <= span_count; i++)
 		{
 			// 180 degree(pi) to 0 degree //0 degree to 180 degree(pi)
-			span_angle = (float)vx::kVxPi - i * span_step;
+			span_angle = (float)vx::kPi - i * span_step;
 
 			//parametric equation for sphere
 			// x = center_x + r * sin(theta) * cos(phi)    
@@ -569,8 +571,8 @@ private:
 			//			In their case z is up axis
 
 
-			w = radius * vx::VxSin(span_angle);
-			y = radius * vx::VxCos(span_angle);
+			w = radius * vx::Sin(span_angle);
+			y = radius * vx::Cos(span_angle);
 
 			//add (sector_count + 1) vertices per stack
 			//first and last vertices have same position, but different tex coords 
@@ -580,8 +582,8 @@ private:
 				sector_angle = j * sector_step;
 
 				//vectex position (x, y, z)
-				x = w * vx::VxCos(sector_angle);			//r * cos(u) * cos(v)
-				z = w * vx::VxSin(sector_angle);			//r * cos(u) * sin(v)
+				x = w * vx::Cos(sector_angle);			//r * cos(u) * cos(v)
+				z = w * vx::Sin(sector_angle);			//r * cos(u) * sin(v)
 
 				//vertex texture coord range between [0, 1]
 				u = (float)j / sector_count;
@@ -673,17 +675,17 @@ private:
 					vx::Float3 pos = (dir * radius).ToFloat3();
 
 
-					float longtitude = vx::VxAtan2(nor.y, nor.x);
-					float latitude = vx::VxAsin(nor.z);
+					float longtitude = vx::ATan2(nor.y, nor.x);
+					float latitude = vx::ASin(nor.z);
 
-					vx::Vec2 uv(0.5f + longtitude / (2.0f * vx::kVxPi),
-						0.5f - latitude / vx::kVxPi);
+					vx::Vec2 uv(0.5f + longtitude / (2.0f * vx::kPi),
+						0.5f - latitude / vx::kPi);
 
 
-					float u = 0.5f + (vx::VxAtan2(nor.z, nor.x) / (2.0f * vx::kVxPi));
+					float u = 0.5f + (vx::ATan2(nor.z, nor.x) / (2.0f * vx::kPi));
 					//float u = 0.5f + (atan2(n.z, n.x) / (2.0f * (float)M_PI));
 					//latitude asin range [-PI/2, PI/2] map [0, 1]
-					float _v = 0.5f + (vx::VxAsin(nor.y) / vx::kVxPi);
+					float _v = 0.5f + (vx::ASin(nor.y) / vx::kPi);
 					//float _v = (v[i].position.y + span_half) / (span_half * 2.0f);
 
 					uv = vx::Vec2(u, _v);
@@ -752,13 +754,13 @@ private:
 					vx::Float3 pos = (dir * radius).ToFloat3();
 
 					// Simple Spherical UVs
-					vx::Vec2 uv(0.5f + vx::VxAtan2(normal.y, normal.x) / (2.0f * vx::kVxPi),
-						0.5f - vx::VxAsin(normal.z) / vx::kVxPi);
+					vx::Vec2 uv(0.5f + vx::ATan2(normal.y, normal.x) / (2.0f * vx::kPi),
+						0.5f - vx::ASin(normal.z) / vx::kPi);
 
 					if (uv[0] < 0.0f) uv[0] += 1.0f;
 					if (uv[0] > 1.0f) uv[0] -= 1.0f;
 
-					if (vx::VxAbs(normal.z) > 0.999f)
+					if (vx::Abs(normal.z) > 0.999f)
 						uv[0] = 0.5f;
 
 					vertices.push_back({ pos, normal, uv, vx::Colour::sWhite });
@@ -804,7 +806,7 @@ private:
 		{
 			const vx::Vec3 pos[] = { v0, v1, v2 };
 
-			float h_half = vx::VxAbs(offset.Y());
+			float h_half = vx::Abs(offset.Y());
 			Vertex v[3];
 			for (int i = 0; i < 3; i++)
 			{
@@ -813,9 +815,9 @@ private:
 				 vx::Float3 n = v[i].normal;
 
 				//longtitude atan2 range[-PI, PI] map [0, 1]
-				float u = 0.5f + (atan2(n.z, n.x) / (2.0f * (float)vx::kVxPi));
+				float u = 0.5f + (atan2(n.z, n.x) / (2.0f * (float)vx::kPi));
 				//latitude asin range [-PI/2, PI/2] map [0, 1]
-				float _v = 0.5f + (vx::VxAsin(n.y) / (float)vx::kVxPi);
+				float _v = 0.5f + (vx::ASin(n.y) / (float)vx::kPi);
 
 				v[i].uv = vx::Vec2(u, _v);
 
@@ -825,9 +827,9 @@ private:
 
 
 			//fix
-			if (vx::VxAbs(v[0].uv.X() - v[1].uv.X()) > 0.5f ||
-				vx::VxAbs(v[1].uv.X() - v[2].uv.X()) > 0.5f ||
-				vx::VxAbs(v[1].uv.X() - v[0].uv.X()) > 0.5f)
+			if (vx::Abs(v[0].uv.X() - v[1].uv.X()) > 0.5f ||
+				vx::Abs(v[1].uv.X() - v[2].uv.X()) > 0.5f ||
+				vx::Abs(v[1].uv.X() - v[0].uv.X()) > 0.5f)
 			{
 				for (int i = 0; i < 3; i++)
 					if (v[i].uv[0] < 0.5f)
@@ -923,7 +925,7 @@ private:
 
 	void CreateCapsuleGeometry(float radius = 0.5f, float cylinder_halfheight = 0.5f, int subdivision_level = 3)
 	{
-		int capsule_seg = 4 * vx::VxPow(2, subdivision_level);
+		int capsule_seg = 4 * vx::Pow(2, subdivision_level);
 		int sphere_depth = subdivision_level;
 		float cylinder_height = cylinder_halfheight * 2.0f;
 
@@ -971,14 +973,14 @@ private:
 
 		for (int i = 0; i < capsule_seg; i++)
 		{
-			float theta_0 = (2.0f * vx::kVxPi * i / capsule_seg);
-			float theta_1 = (2.0f * vx::kVxPi * (i + 1) / capsule_seg);
+			float theta_0 = (2.0f * vx::kPi * i / capsule_seg);
+			float theta_1 = (2.0f * vx::kPi * (i + 1) / capsule_seg);
 
 
-			vx::Float3 p0{ radius * vx::VxCos(theta_0), -cylinder_height / 2, radius * vx::VxSin(theta_0) };
-			vx::Float3 p1{radius * vx::VxCos(theta_1), -cylinder_height / 2, radius * vx::VxSin(theta_1)};
-			vx::Float3 p2{radius * vx::VxCos(theta_1), cylinder_height / 2, radius * vx::VxSin(theta_1)};
-			vx::Float3 p3{radius * vx::VxCos(theta_0), cylinder_height / 2, radius * vx::VxSin(theta_0)};
+			vx::Float3 p0{ radius * vx::Cos(theta_0), -cylinder_height / 2, radius * vx::Sin(theta_0) };
+			vx::Float3 p1{radius * vx::Cos(theta_1), -cylinder_height / 2, radius * vx::Sin(theta_1)};
+			vx::Float3 p2{radius * vx::Cos(theta_1), cylinder_height / 2, radius * vx::Sin(theta_1)};
+			vx::Float3 p3{radius * vx::Cos(theta_0), cylinder_height / 2, radius * vx::Sin(theta_0)};
 
 			//nor
 			vx::Float3 n0, n1, n2, n3;

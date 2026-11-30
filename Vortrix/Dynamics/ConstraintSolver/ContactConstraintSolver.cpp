@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "ContactConstraintSolver.h"
 
 #include "Vortrix/Dynamics/Body/Body.h"
@@ -91,7 +95,7 @@ namespace vx {
 			float restitution_bias = 0.0f;
 			//relative velocity along normal
 			float rel_velN = rel_vel.Dot(normal);
-			//restitution_bias = VxMax(0.0f, -penetration / settings.timeStep);
+			//restitution_bias = Max(0.0f, -penetration / settings.timeStep);
 			if (e > 0 && rel_velN < -settings.restitutionThreshold)
 				restitution_bias = e * rel_velN;// *penetration;
 
@@ -182,7 +186,7 @@ namespace vx {
 
 	void ContactConstraintSolver::Init(uint32 max_constraints)
 	{
-		mMaxConstraints = VxMin(max_constraints, kConstraintLimit);
+		mMaxConstraints = Min(max_constraints, kConstraintLimit);
 		mConstraints = new ContactConstraint[max_constraints];
 		//mCachePoints = new CacheContactConstraint[max_constraints];
 
@@ -274,7 +278,7 @@ namespace vx {
 		//both bodies need to be sorted and valid up to this point
 		BodyPair key = BodyPair::Create(manifold.a->ID(), manifold.b->ID());
 
-		uint32 num_contact_pts = VxMin(manifold.mPointCount, kMaxPoints);
+		uint32 num_contact_pts = Min(manifold.mPointCount, kMaxPoints);
 
 		CachedManifold* new_manifold = CreateNewManifold(key, manifold.a->ID(), manifold.b->ID(), num_contact_pts);
 		VX_ASSERT_WARN_VOID(new_manifold != nullptr, "unable to create new cache manifold entry");
@@ -430,8 +434,8 @@ namespace vx {
 			for (const CacheContactPoint* cache_pt = cache_pt_start;
 				cache_pt < (cache_pt_start + cache_pt_count); cache_pt++)
 			{
-				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), VxSqr(0.01)) &&
-					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), VxSqr(0.01)))
+				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01)) &&
+					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01)))
 				{
 					point_constraint.normal.totalLambda = cache_pt->totalNormalLambda;
 					point_constraint.lateralTangent[0].totalLambda = cache_pt->totalTangentLambda[0];
@@ -517,7 +521,7 @@ namespace vx {
 		/// of ref
 		/// so it better to full complete manifold cache generation
 		
-		uint32 num_contact_pts = VxMin(manifold.mPointCount, kMaxPoints);
+		uint32 num_contact_pts = Min(manifold.mPointCount, kMaxPoints);
 
 		CachedManifold new_manifold_cache(manifold.a->ID(), manifold.b->ID(), num_contact_pts);
 
@@ -719,8 +723,8 @@ namespace vx {
 			for (const CacheContactPoint* cache_pt = cache_pt_start;
 				cache_pt < (cache_pt_start + cache_pt_count); cache_pt++)
 			{
-				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), VxSqr(0.01)) &&
-					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), VxSqr(0.01)))
+				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01)) &&
+					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01)))
 				{
 					point_constraint.normal.totalLambda = cache_pt->totalNormalLambda;
 					point_constraint.lateralTangent[0].totalLambda = cache_pt->totalTangentLambda[0];
@@ -987,8 +991,8 @@ auto draw_contact_manifold = [&](const ContactConstraint& constraint) {
 			{
 
 				if (settings.scaleAxesWithDepth)
-					//scale = VxAbs((pointB - pointA).Length());
-					scale = VxAbs(penetration);
+					//scale = Abs((pointB - pointA).Length());
+					scale = Abs(penetration);
 				else
 					scale = settings.drawContactConstraintSolverTBNsScale;
 			}
@@ -1136,9 +1140,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			float limitB = dyn_b ?								
 				b->GetShape()->HalfExtents().MinComponent() * limit_scale: kMaxf;
 
-			correction_limit = VxMin(limitA, limitB);
+			correction_limit = Min(limitA, limitB);
 
-			correction_limit = VxClamp(correction_limit, min_limit, max_limit);
+			correction_limit = Clamp(correction_limit, min_limit, max_limit);
 		}
 
 		Mat44 transform0 = a->ComputeWorldTransform();
@@ -1159,7 +1163,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			///seperation constant
 			/// dist along normal + slop 
 			/// to avoid jittering between bodies
-			//float C = VxMax(seperation + slop, -kEpsilon);
+			//float C = Max(seperation + slop, -kEpsilon);
 			float C = seperation + slop;
 
 			if (C < 0.0f)
@@ -1187,7 +1191,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 				if (inv_effective_mass < 1e-9f)
 					continue;
 
-				C = VxMax(C, -correction_limit);
+				C = Max(C, -correction_limit);
 				float lambda = -(baumgarte * C) / inv_effective_mass;
 				Vec3 lambda_vector = lambda * n;
 
@@ -1317,7 +1321,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			////// Solve tangential axis
 			////////////////////////////
 			const float prev_nor_axis_total_lambda = pt.normal.totalLambda;
-			VX_ASSERT(!VxIsNaN(prev_nor_axis_total_lambda) && !VxIsInf(prev_nor_axis_total_lambda));
+			VX_ASSERT(!IsNaN(prev_nor_axis_total_lambda) && !IsInf(prev_nor_axis_total_lambda));
 			if (constraint_info.FrictionCoeff() > 0.0f)
 			{
 				float max_friction = constraint_info.FrictionCoeff() * prev_nor_axis_total_lambda;
@@ -1357,7 +1361,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 					float old_lambda = axis_contraint.totalLambda;
 					//ensure non negative
-					axis_contraint.totalLambda = VxClamp(old_lambda + lambda, -max_friction, max_friction);
+					axis_contraint.totalLambda = Clamp(old_lambda + lambda, -max_friction, max_friction);
 					//updated jn
 					float impluse = axis_contraint.totalLambda - old_lambda;
 
@@ -1410,7 +1414,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 				float old_lambda = nor_axis_contraint.totalLambda;
 				//ensure non negative
-				nor_axis_contraint.totalLambda = VxMax(old_lambda + lambda, 0.0f);
+				nor_axis_contraint.totalLambda = Max(old_lambda + lambda, 0.0f);
 				//updated jn
 				float impluse = nor_axis_contraint.totalLambda - old_lambda;
 
@@ -1523,9 +1527,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			float limitB = dyn_b ?
 				bodyB->GetShape()->HalfExtents().MinComponent() * limit_scale : kMaxf;
 
-			correction_limit = VxMin(limitA, limitB);
+			correction_limit = Min(limitA, limitB);
 
-			correction_limit = VxClamp(correction_limit, min_limit, max_limit);
+			correction_limit = Clamp(correction_limit, min_limit, max_limit);
 		}
 
 		Mat44 transform0 = bodyA->ComputeWorldTransform();
@@ -1544,7 +1548,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			///seperation constant
 			/// dist along normal + slop 
 			/// to avoid jittering between bodies
-			//float C = VxMax(seperation + slop, -kEpsilon);
+			//float C = Max(seperation + slop, -kEpsilon);
 			//float C = seperation + slop;
 			float C = seperation + 0.02f;
 
@@ -1575,7 +1579,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 				{
 					//continue;
 
-					//C = VxMax(C, -correction_limit);
+					//C = Max(C, -correction_limit);
 					float lambda = -(baumgarte * C) / inv_effective_mass;
 					Vec3 lambda_vector = lambda * n;
 
@@ -1743,7 +1747,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 						float old_lambda = nor_axis_contraint.totalLambda;
 						//ensure non negative
-						nor_axis_contraint.totalLambda = VxMax(old_lambda + lambda, 0.0f);
+						nor_axis_contraint.totalLambda = Max(old_lambda + lambda, 0.0f);
 						//updated jn
 						float impluse = nor_axis_contraint.totalLambda - old_lambda;
 			
@@ -1802,7 +1806,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 							float old_lambda = axis_contraint.totalLambda;
 							//ensure non negative
-							axis_contraint.totalLambda = VxClamp(old_lambda + lambda, -max_friction, max_friction);
+							axis_contraint.totalLambda = Clamp(old_lambda + lambda, -max_friction, max_friction);
 							//updated jn
 							float impluse = axis_contraint.totalLambda - old_lambda;
 
@@ -1854,12 +1858,12 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 					/// if solver work if negative means solver add more energy 
 					/// if solver work is positive means the solver is good job of removing energy
 					if(solver_work < 0.0f)
-						mStats.totalStepWorkLoss += VxAbs(solver_work);
+						mStats.totalStepWorkLoss += Abs(solver_work);
 					else 
-						mStats.totalStepWorkGain += VxAbs(solver_work);
+						mStats.totalStepWorkGain += Abs(solver_work);
 
 					//track peak instability 	
-					mStats.maxAttainedKineticWork = VxMax(mStats.maxAttainedKineticWork, mStats.totalStepWorkGain);
+					mStats.maxAttainedKineticWork = Max(mStats.maxAttainedKineticWork, mStats.totalStepWorkGain);
 				}
 			}
 		}
@@ -1899,7 +1903,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 					p = (p0 + p1) * 0.5f;
 
 					if (draw_settings.scaleAxesWithDepth)
-						scale = VxAbs((p0 - p1).Length());
+						scale = Abs((p0 - p1).Length());
 					else
 						scale = draw_settings.drawContactConstraintSolverTBNsScale;
 				}

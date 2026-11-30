@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "BodyManager.h"
 
 #include "Body.h"
@@ -225,8 +229,8 @@ namespace vx
 		
 		BodySimStats& sim_stat = GetBodySimStats(body.ID());
 
-		sim_stat.maxAttainedLinearVelocitySq = VxMax(sim_stat.maxAttainedLinearVelocitySq, body.LinearVelocity().LengthSq());
-		sim_stat.maxAttainedAngularVelocitySq = VxMax(sim_stat.maxAttainedAngularVelocitySq, body.AngularVelocity().LengthSq());
+		sim_stat.maxAttainedLinearVelocitySq = Max(sim_stat.maxAttainedLinearVelocitySq, body.LinearVelocity().LengthSq());
+		sim_stat.maxAttainedAngularVelocitySq = Max(sim_stat.maxAttainedAngularVelocitySq, body.AngularVelocity().LengthSq());
 	}
 
 	void BodyManager::UpdateBodiesActiveState(float dt, const SleepingSettings& sleeping_setting)

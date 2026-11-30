@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "Scenario.h"
 
 #include "Vortrix/PhysicsWorld.h"
@@ -212,7 +216,7 @@ void Scenario::MouseClickCheck(float dt)
 	dir = Input::GetScrollWheel();
 	//VX_LOG_DEBUG("Mouse Input: ", dir);
 	float delta = dt * 25.0f;
-	t_dist = vx::VxMax(0.0f, t_dist + (dir * delta));
+	t_dist = vx::Max(0.0f, t_dist + (dir * delta));
 
 }
 
@@ -697,8 +701,8 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 			float t = (count <= 1) ? 0.5f : float(i) / float(count - 1);
 			float radius = 3.5f;
 			float angle = i * ((2.0f * 1.5f) / radius);
-			float x = vx::VxCos(angle) * radius;
-			float z = vx::VxSin(angle) * radius;
+			float x = vx::Cos(angle) * radius;
+			float z = vx::Sin(angle) * radius;
 			return base + vx::Vec3(x, y * 1.5f, z); 
 
 
@@ -722,8 +726,8 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 
 			//rotate y 
 			angle = vx::DegToRad(angle);
-			float c = vx::VxCos(angle);
-			float s = vx::VxSin(angle);
+			float c = vx::Cos(angle);
+			float s = vx::Sin(angle);
 
 			vx::Vec3 rot = base;
 			rot[0] = base.X() * c + base.Z() * s;

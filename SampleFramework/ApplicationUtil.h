@@ -1,10 +1,14 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 struct ApplicationSpecification
 {
 	std::string name = "Test Application";
 	bool launchFullScreen = false;
 	int windowSize[2] = { 1920, 1080 };
-	int windowPos[2] = { 100, 100 };
+	int windowPos[2] = { -1, -1 };
 	bool disableBindlessSupport = false;
 	bool centralisedWindow = true;
 	bool maximiseWindow = false;
@@ -133,7 +137,7 @@ struct ExternalEffectDynamicBodyInfo
 	bool pending = false;
 	void AddUnsafe(vx::BodyID v) { selectedBodies[N++] = v; }
 
-	int GetInstanceCount() { return vx::VxMin(N, kMaxBodies); }
+	int GetInstanceCount() { return vx::Min(N, kMaxBodies); }
 
 	void ClearSelect() { N = 0; }
 

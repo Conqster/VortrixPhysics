@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "FrictionScenario.h"
 #include "Vortrix/PhysicsWorld.h"
 
@@ -43,11 +47,11 @@ void FrictionScenario::Init(vx::PhysicsWorld* i_world)
 	float offset_center_along_plane_sur_tan = plane_half_size * 0.7f;
 	vx::Vec2 shape_half_sizes = vx::Vec2(1.0f + 0.2f);//plus noise
 	//float x_coord = 40.0f;/*11.0f*/;// 0.0f;
-	float x_coord = offset_center_along_plane_sur_tan * vx::VxCos(vx::DegToRad(mSlopAngle));
+	float x_coord = offset_center_along_plane_sur_tan * vx::Cos(vx::DegToRad(mSlopAngle));
 
-	float move_along_nor_by_size = shape_half_sizes.Y() +  (2 * (shape_half_sizes.Y() - (shape_half_sizes.Y() * vx::VxCos(vx::DegToRad(mSlopAngle)))));
+	float move_along_nor_by_size = shape_half_sizes.Y() +  (2 * (shape_half_sizes.Y() - (shape_half_sizes.Y() * vx::Cos(vx::DegToRad(mSlopAngle)))));
 	//float height_above_ground = 18.0f/*6.0f*/ * (mSlopAngle / 22.5f);//5.0f;
-	float height_above_ground = (offset_center_along_plane_sur_tan * vx::VxSin(vx::DegToRad(mSlopAngle))) + move_along_nor_by_size;
+	float height_above_ground = (offset_center_along_plane_sur_tan * vx::Sin(vx::DegToRad(mSlopAngle))) + move_along_nor_by_size;
 
 	float start_z = -15.0f;
 	float z_stride = 6.0f;

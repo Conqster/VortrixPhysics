@@ -1,7 +1,14 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
-#include "Core.h"
-#include "Float3.h"
+#include "Common.h"
+//#if !defined(VX_SIMD_SSE)
+//#include "Float.h"
+//#endif // !defined(USE_SIMD_SSE)
+#include "Float.h"
 #include "Axis.h"
 
 namespace vx
@@ -9,7 +16,8 @@ namespace vx
 	/*
 		* Vec3
 		* 3D vector class
-		*
+		* Design inspired by Jolt Physics: scalar + SIMD operations
+		* 
 		* Represents a 3-component vector with support for scalar
 		* and vector operations, normalisation, dot and cross products.
 		*
@@ -22,12 +30,20 @@ namespace vx
 	{
 	public:
 
+#if defined(VX_SIMD_SSE)
+		using VType = __m128;
+#else
+		/// TO-DO: use Float4 as a container
+		using VType = Float4;
+#endif // defined(USE_SIMD_SSE)
+
+
 		Vec3() = default;
 		Vec3(float x, float y, float z);
 		explicit Vec3(float scalar);
 		Vec3(const Vec3& rhs) = default;
 		Vec3(const Vec4& rhs);
-		Vec3(__m128 vec);
+		Vec3(VType vec);
 
 		/// @return x component value
 		VX_INLINE float X() const { return mFloats[0]; }
@@ -44,7 +60,8 @@ namespace vx
 		VX_INLINE void SetZ(float v) { mFloats[2] = v; }
 
 		/// Get SIMD value, Layout (x, y, z, z)
-		__m128 Value() const;
+		VX_INLINE VType Value() const { return mValue; }
+		//VX_INLINE VType Value() const { return mValue; }
 
 		/// Component accessor by index
 		/// @param i Index (0 = x, 1 = y, 2 = z)
@@ -281,67 +298,97 @@ namespace vx
 
 		VX_INLINE static bool Less(const Vec3& v0, const Vec3& v1)
 		{
+#ifdef VX_SIMD_SSE
 			__m128 cmp = _mm_cmplt_ps(v0.mValue, v1.mValue);
 			return (_mm_movemask_ps(cmp) & 0x7) == 0x7;
+#else
+			return v0.X() < v1.X() &&
+				v0.Y() < v1.Y() &&
+				v0.Z() < v1.Z();
+#endif // VX_SIMD_SSE
 		}
 
 		VX_INLINE static bool LessOrEq(const Vec3& v0, const Vec3& v1)
 		{
+#ifdef VX_SIMD_SSE
 			__m128 cmp = _mm_cmple_ps(v0.mValue, v1.mValue);
 			return (_mm_movemask_ps(cmp) & 0x7) == 0x7;
+#else
+			return v0.X() <= v1.X() &&
+				v0.Y() <= v1.Y() &&
+				v0.Z() <= v1.Z();
+#endif //VX_SIMD_SSE
 		}
 		VX_INLINE static bool Greater(const Vec3& v0, const Vec3& v1)
 		{
+#ifdef VX_SIMD_SSE
 			__m128 cmp = _mm_cmpgt_ps(v0.mValue, v1.mValue);
 			return (_mm_movemask_ps(cmp) & 0x7) == 0x7;
+#else
+			return v0.X() > v1.X() &&
+				v0.Y() > v1.Y() &&
+				v0.Z() > v1.Z();
+#endif // VX_SIMD_SSE
 		}
+
+		VX_INLINE static bool GreaterOrEq(const Vec3& v0, const Vec3& v1)
+		{
+#ifdef VX_SIMD_SSE
+			__m128 cmp = _mm_cmpge_ps(v0.mValue, v1.mValue);
+			return (_mm_movemask_ps(cmp) & 0x7) == 0x7;
+#else
+			return v0.X() >= v1.X() &&
+					v0.Y() >= v1.Y() &&
+					v0.Z() >= v1.Z();
+#endif // VX_SIMD_SSE
+		}
+
 
 		VX_INLINE static bool GreaterAny(const Vec3& v0, const Vec3& v1)
 		{
+#ifdef VX_SIMD_SSE
 			__m128 cmp = _mm_cmpgt_ps(v0.mValue, v1.mValue);
 			//0x7 0b111 ignoring w 
 			//0b0000 0 none 
 			//0b100 etc some !=0 
 			//0b111 all except w
 			return (_mm_movemask_ps(cmp) & 0x7) != 0;
+#else
+			return v0.X() > v1.X() ||
+				v0.Y() > v1.Y() ||
+				v0.Z() > v1.Z();
+#endif // VX_SIMD_SSE
 		}
-
-		VX_INLINE static bool GreaterOrEq(const Vec3& v0, const Vec3& v1)
-		{
-			__m128 cmp = _mm_cmpge_ps(v0.mValue, v1.mValue);
-			return (_mm_movemask_ps(cmp) & 0x7) == 0x7;
-		}
-
 
 		///a * b + c
 		VX_INLINE static Vec3 FMAdd(const Vec3& a, const Vec3& b, const Vec3& c)
 		{
-#ifdef VX_SIMD_FMA
+#if defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 			return _mm_fmadd_ps(a.mValue, b.mValue, c.mValue);
 #else
 			return (a * b) + c;
-#endif // VX_SIMD_FMA
+#endif // defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 		}
 
 
 		///-(a * b) + c
 		VX_INLINE static Vec3 NegateFMAdd(const Vec3& a, const Vec3& b, const Vec3& c)
 		{
-#ifdef VX_SIMD_FMA
+#if defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 			return _mm_fnmadd_ps(a.mValue, b.mValue, c.mValue);
 #else
 			return -(a * b) + c;
-#endif // VX_SIMD_FMA
+#endif // defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 		}
 
 		///a * b - c
 		VX_INLINE static Vec3 FMSub(const Vec3& a, const Vec3& b, const Vec3& c)
 		{
-#ifdef VX_SIMD_FMA
+#if defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 			return _mm_fmsub_ps(a.mValue, b.mValue, c.mValue);
 #else
 			return (a * b) - c;
-#endif // VX_SIMD_FMA
+#endif // defined(VX_SIMD_SSE) && defined(VX_SIMD_FMA)
 		}
 
 
@@ -371,7 +418,8 @@ namespace vx
 		union
 		{
 			float mFloats[4];
-			__m128 mValue;
+			///__m128 mValue;
+			VType mValue;
 		};
 	};
 

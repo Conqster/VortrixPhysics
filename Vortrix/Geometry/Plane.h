@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "Vortrix/Maths/Vec3.h"
@@ -56,7 +60,7 @@ namespace vx
 			forward = mNormal;
 
 			Vec3 tangent = Vec3::Up();
-			if (VxAbs(forward.X()) > 0.9f)
+			if (Abs(forward.X()) > 0.9f)
 				tangent = Vec3::Right();
 
 			right = Vec3::Cross(tangent, forward).Normalised();

@@ -1,3 +1,8 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
+#pragma once
 
 #include "Vortrix/Maths/VortrixMaths.h"
 #include "AABB.h"

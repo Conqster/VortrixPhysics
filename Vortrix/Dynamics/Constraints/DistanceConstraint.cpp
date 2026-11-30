@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2026 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "DistanceConstraint.h"
 #include "Vortrix/PhysicsWorldSettings.h"
 #include "Vortrix/Core/Profiler.h"
@@ -449,7 +453,7 @@ namespace vx{
 			//ensure non negative
 			//bilateral constraint
 			solver_row.lambda += lambda;
-			solver_row.lambda = VxClamp(old_lambda + lambda, solver_row.minLambda, solver_row.maxLambda);
+			solver_row.lambda = Clamp(old_lambda + lambda, solver_row.minLambda, solver_row.maxLambda);
 			//updated jn
 			float impluse = solver_row.lambda - old_lambda;
 

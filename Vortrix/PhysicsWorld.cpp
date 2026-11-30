@@ -1,3 +1,7 @@
+// Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #include "PhysicsWorld.h"
 
 #include "Core/Profiler.h"
@@ -274,7 +278,7 @@ namespace vx
 
 		int num_threads = 0;
 		num_threads = std::thread::hardware_concurrency() - 1;
-		mTaskCoordinator = new TaskCoordinatorMt(VxMin(mSettings->maxConcurrency, num_threads));
+		mTaskCoordinator = new TaskCoordinatorMt(Min(mSettings->maxConcurrency, num_threads));
 		mSettings->maxConcurrency = mTaskCoordinator->MaxConcurrency();
 
 		mIslandCoordinator = new IslandCoordinator;
@@ -380,8 +384,8 @@ namespace vx
 			
 
 			/// clamp acceleration & gravity tasks count to max concurrency - 1 (leaving the a thread for working broadphase)
-			const int max_acceleration_workers = VxMax(1, int(mTaskCoordinator->MaxConcurrency() - 1));
-			uint32 num_acceleration_gravity_tasks = VxMin(int((NumActiveBodies() + (SimStep::kAcclerationGravityTaskBatch - 1)) / SimStep::kAcclerationGravityTaskBatch), max_acceleration_workers);
+			const int max_acceleration_workers = Max(1, int(mTaskCoordinator->MaxConcurrency() - 1));
+			uint32 num_acceleration_gravity_tasks = Min(int((NumActiveBodies() + (SimStep::kAcclerationGravityTaskBatch - 1)) / SimStep::kAcclerationGravityTaskBatch), max_acceleration_workers);
 
 			std::atomic<uint32> next_active_body_idx = 0;
 			for (uint32 i = 0; i < num_acceleration_gravity_tasks; ++i)
@@ -404,7 +408,7 @@ namespace vx
 							if (active_body_begin >= num_active_bodies)
 								break;
 
-							uint32 active_body_end = VxMin(num_active_bodies, active_body_begin + SimStep::kAcclerationGravityTaskBatch);
+							uint32 active_body_end = Min(num_active_bodies, active_body_begin + SimStep::kAcclerationGravityTaskBatch);
 
 							for (uint32 i = active_body_begin; i < active_body_end; ++i)
 							{
@@ -444,7 +448,7 @@ namespace vx
 			VX_PROFILE_SCOPE("Narrowphase Process Pair and Island Building");
 
 			/// use max possible concurrency
-			uint32 num_process_pair_try_setup_constraint_tasks = VxMin(int((mSimStep.broadphasePairCount + (SimStep::kProcessBodyPairBatch - 1)) / SimStep::kProcessBodyPairBatch), int(mTaskCoordinator->MaxConcurrency()));
+			uint32 num_process_pair_try_setup_constraint_tasks = Min(int((mSimStep.broadphasePairCount + (SimStep::kProcessBodyPairBatch - 1)) / SimStep::kProcessBodyPairBatch), int(mTaskCoordinator->MaxConcurrency()));
 			for (uint32 i = 0; i < num_process_pair_try_setup_constraint_tasks; ++i)
 			{
 				mTaskCoordinator->ConstructTask([sim_step = &mSimStep]()
@@ -460,7 +464,7 @@ namespace vx
 							if (process_batch_begin >= total_broadphase_pair_count)
 								break;
 
-							uint32 process_batch_end = VxMin(total_broadphase_pair_count, process_batch_begin + SimStep::kProcessBodyPairBatch);
+							uint32 process_batch_end = Min(total_broadphase_pair_count, process_batch_begin + SimStep::kProcessBodyPairBatch);
 
 							for (uint32 i = process_batch_begin; i < process_batch_end; ++i)
 							{
@@ -964,7 +968,7 @@ namespace vx
 
 
 				//const uint32 max_currency = mTaskCoordinator->MaxConcurrency();
-				//const uint32 worker_count = VxMin(total_step_workers, max_currency);
+				//const uint32 worker_count = Min(total_step_workers, max_currency);
 				//if (worker_count > 0)
 				//{
 				//	uint64 total_rows = 0;
@@ -977,8 +981,8 @@ namespace vx
 				//		const uint32 rows = mSimStep.mSimStepProfiling.total_jacobian_solved[i];
 
 				//		total_rows += rows;
-				//		max_rows = VxMax(max_rows, rows);
-				//		min_rows = VxMin(min_rows, rows);
+				//		max_rows = Max(max_rows, rows);
+				//		min_rows = Min(min_rows, rows);
 				//	}
 
 				//	const double mean_rows =
@@ -1123,7 +1127,7 @@ namespace vx
 			//	mBodyManager.UpdateBodyVelocitySimStat(body);
 			//}
 
-			uint32 num_velocity_interreation_tasks = VxMin(int((NumActiveBodies() + (SimStep::kVelocityIntergrationTaskBatch - 1)) / SimStep::kVelocityIntergrationTaskBatch), int(mTaskCoordinator->MaxConcurrency()));
+			uint32 num_velocity_interreation_tasks = Min(int((NumActiveBodies() + (SimStep::kVelocityIntergrationTaskBatch - 1)) / SimStep::kVelocityIntergrationTaskBatch), int(mTaskCoordinator->MaxConcurrency()));
 
 			std::atomic<uint32> next_active_body_idx = 0;
 			for (uint32 i = 0; i < num_velocity_interreation_tasks; ++i)
@@ -1142,7 +1146,7 @@ namespace vx
 							if (active_body_begin >= num_active_bodies)
 								break;
 
-							uint32 active_body_end = VxMin(num_active_bodies, active_body_begin + SimStep::kVelocityIntergrationTaskBatch);
+							uint32 active_body_end = Min(num_active_bodies, active_body_begin + SimStep::kVelocityIntergrationTaskBatch);
 
 							for (uint32 i = active_body_begin; i < active_body_end; ++i)
 							{
@@ -1461,7 +1465,7 @@ namespace vx
 						Colour min_col = Colour::sCyan;
 						Colour max_col = Colour::sRed;
 
-						t = VxClamp01(t);
+						t = Clamp01(t);
 
 						auto Lerp_Col = [](Colour col_a, Colour col_b, float t)
 							{
@@ -1794,9 +1798,9 @@ namespace vx
 			debug_renderer->DrawLine(com, com + fwd * axis_len, Colour::sBlue);
 
 			Vec3 diag = I_local * (12.0f / mass);
-			Vec3 _size = Vec3(VxSqrt(0.5f * (-diag[0] + diag[1] + diag[2])),
-				VxSqrt(0.5f * (diag[0] - diag[1] + diag[2])),
-				VxSqrt(0.5f * (diag[0] + diag[1] - diag[2])));
+			Vec3 _size = Vec3(Sqrt(0.5f * (-diag[0] + diag[1] + diag[2])),
+				Sqrt(0.5f * (diag[0] - diag[1] + diag[2])),
+				Sqrt(0.5f * (diag[0] + diag[1] - diag[2])));
 
 			OBB obb = OBB(AABB(-0.5f * _size, 0.5f * _size), q);
 			//debug_renderer->DrawBox(aabb.GetOBB(Mat44::RotationTranslation(q, com)), Colour::sYellow);

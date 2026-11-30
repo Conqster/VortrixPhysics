@@ -1,3 +1,7 @@
+// Part of Vortrix Physics Engine
+// SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
+// SPDX-License-Identifier: MIT
+
 #pragma once
 
 #include "SampleFramework/Renderer/GPUVertexData.h"
@@ -46,8 +50,8 @@ namespace Util
 			//			In their case z is up axis
 
 
-			w = radius * vx::VxSin(span_angle);
-			y = radius * vx::VxCos(span_angle);
+			w = radius * vx::Sin(span_angle);
+			y = radius * vx::Cos(span_angle);
 
 			//add (sector_count + 1) vertices per stack
 			//first and last vertices have same position, but different tex coords 
@@ -57,8 +61,8 @@ namespace Util
 				sector_angle = j * sector_step;
 
 				//vectex position (x, y, z)
-				x = w * vx::VxCos(sector_angle);			//r * cos(u) * cos(v)
-				z = w * vx::VxSin(sector_angle);			//r * cos(u) * sin(v)
+				x = w * vx::Cos(sector_angle);			//r * cos(u) * cos(v)
+				z = w * vx::Sin(sector_angle);			//r * cos(u) * sin(v)
 
 				//vertex texture coord range between [0, 1]
 				u = (float)j / sector_count;
@@ -139,7 +143,7 @@ namespace Util
 		{
 			vx::Vec3 pos[] = { v0, v1, v2 };
 
-			float h_half = vx::VxAbs(offset.Y());
+			float h_half = vx::Abs(offset.Y());
 
 			_Vertex v[3];
 			for (int i = 0; i < 3; i++)
@@ -152,10 +156,10 @@ namespace Util
 				//float span_half = h_half + radius;
 
 				//longtitude atan2 range[-PI, PI] map [0, 1]
-				float u = 0.5f + (vx::VxAtan2(n.Z(), n.X()) / (2.0f * vx::kVxPi));
+				float u = 0.5f + (vx::ATan2(n.Z(), n.X()) / (2.0f * vx::kPi));
 				//float u = 0.5f + (atan2(n.z, n.x) / (2.0f * (float)M_PI));
 				//latitude asin range [-PI/2, PI/2] map [0, 1]
-				float _v = 0.5f + (vx::VxAsin(n.Y()) / vx::kVxPi);
+				float _v = 0.5f + (vx::ASin(n.Y()) / vx::kPi);
 				//float _v = (v[i].position.y + span_half) / (span_half * 2.0f);
 
 				v[i].uv = vx::Vec2(u, _v);
@@ -164,9 +168,9 @@ namespace Util
 
 
 			//fix
-			if (vx::VxAbs(v[0].uv.X() - v[1].uv.X()) > 0.5f ||
-				vx::VxAbs(v[1].uv.X() - v[2].uv.X()) > 0.5f ||
-				vx::VxAbs(v[1].uv.X() - v[0].uv.X()) > 0.5f)
+			if (vx::Abs(v[0].uv.X() - v[1].uv.X()) > 0.5f ||
+				vx::Abs(v[1].uv.X() - v[2].uv.X()) > 0.5f ||
+				vx::Abs(v[1].uv.X() - v[0].uv.X()) > 0.5f)
 			{
 				for (int i = 0; i < 3; i++)
 					if (v[i].uv.X() < 0.5f)
@@ -251,7 +255,7 @@ namespace Util
 
 	static inline RenderableMesh CreateCapsule(float height, float radius, int sphere_depth)
 	{
-		int cylinder_segments = 4 * vx::VxPow(2, sphere_depth);
+		int cylinder_segments = 4 * vx::Pow(2, sphere_depth);
 		std::vector<Vertex> vertices_data;
 		int triangle_count = 0;
 
@@ -316,14 +320,14 @@ namespace Util
 
 		for (int i = 0; i < cylinder_segments; i++)
 		{
-			float theta_0 = (2.0f * vx::kVxPi * i / cylinder_segments);
-			float theta_1 = (2.0f * vx::kVxPi * (i + 1) / cylinder_segments);
+			float theta_0 = (2.0f * vx::kPi * i / cylinder_segments);
+			float theta_1 = (2.0f * vx::kPi * (i + 1) / cylinder_segments);
 
 
-			vx::Vec3 p0 = vx::Vec3(radius * vx::VxCos(theta_0), -height / 2, radius * vx::VxSin(theta_0));
-			vx::Vec3 p1 = vx::Vec3(radius * vx::VxCos(theta_1), -height / 2, radius * vx::VxSin(theta_1));
-			vx::Vec3 p2 = vx::Vec3(radius * vx::VxCos(theta_1), height / 2, radius * vx::VxSin(theta_1));
-			vx::Vec3 p3 = vx::Vec3(radius * vx::VxCos(theta_0), height / 2, radius * vx::VxSin(theta_0));
+			vx::Vec3 p0 = vx::Vec3(radius * vx::Cos(theta_0), -height / 2, radius * vx::Sin(theta_0));
+			vx::Vec3 p1 = vx::Vec3(radius * vx::Cos(theta_1), -height / 2, radius * vx::Sin(theta_1));
+			vx::Vec3 p2 = vx::Vec3(radius * vx::Cos(theta_1), height / 2, radius * vx::Sin(theta_1));
+			vx::Vec3 p3 = vx::Vec3(radius * vx::Cos(theta_0), height / 2, radius * vx::Sin(theta_0));
 
 			//nor
 			vx::Vec3 n0 = vx::Vec3(p0.X(), 0.0f, p0.Z()).Normalise();
