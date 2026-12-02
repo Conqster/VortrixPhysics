@@ -18,7 +18,8 @@
 
 #include "Vortrix/Maths/ViewProjection.h"
 
-
+#include "SampleFramework/Renderer/TextureParameter.h"
+#include <SampleFramework/VxGLPlatform.h>
 
 
 RendererImpl::RendererImpl(ApplicationWindow* display_window)
@@ -190,11 +191,38 @@ void RendererImpl::EndFrame()
 	ClearGeometriesInstances();
 }
 
+void RendererImpl::EnableWireframe()
+{
+	glPolygonMode(GL_FRONT, GL_LINE);
+	glPolygonMode(GL_BACK, GL_LINE);
+}
+
+void RendererImpl::DisableWireframe()
+{
+	glPolygonMode(GL_FRONT, GL_FILL);
+	glPolygonMode(GL_BACK, GL_FILL);
+}
+
+void RendererImpl::DisableDepth() const
+{
+	GLCall(glDisable(GL_DEPTH_TEST));
+}
+
+void RendererImpl::EnableDepth() const
+{
+	GLCall(glEnable(GL_DEPTH_TEST));
+}
+
+void RendererImpl::DepthWriteMask(bool flag) const
+{
+	GLCall(glDepthMask(GLboolean(flag)));
+}
+
 
 
 void RendererImpl::Destroy()
 {
-	Camera* mCamera = nullptr;
+	/*Camera* */mCamera = nullptr;
 
 	mBrickTexture->Destroy();
 //	delete mBrickTexture;
@@ -277,7 +305,7 @@ void RendererImpl::DrawPass()
 	//swicth back to default frame buffer
 	glBindFramebuffer(GL_FRAMEBUFFER, 0);
 	//glViewport(0, 0, mWindow->Width(), mWindow->Height());
-	glViewport(0, 0, mWindow->Width() * 0.4f, mWindow->Height() * 0.4f);
+	glViewport(0, 0, (GLsizei)(mWindow->Width() * 0.4f), (GLsizei)(mWindow->Height() * 0.4f));
 
 	//glEnable(GL_STENCIL_TEST);
 	//glStencilFunc(GL_NOTEQUAL, 1, 0xFF);
@@ -355,7 +383,7 @@ void RendererImpl::SetCallbacks()
 
 		std::function<void(const vx::Vec3 corners[8], const vx::Vec3& light_dir,
 			vx::Vec3& o_min, vx::Vec3& o_max, vx::Vec3& o_center)> GetLightBounds =
-			[&](const vx::Vec3 corners[8], const vx::Vec3& light_dir,
+			[&](const vx::Vec3 corners[8], const vx::Vec3& /*light_dir*/,
 				vx::Vec3& o_min, vx::Vec3& o_max, vx::Vec3& o_center) {
 
 
@@ -394,7 +422,7 @@ void RendererImpl::SetCallbacks()
 		auto& aabb = shadow_data->orthographicBounds;
 		GetLightBounds(corners, mDirLight.direction.Normalised(), aabb.mMin, aabb.mMax, aabb_center);
 
-		float extend = (split_far - split_near) * 0.5f;
+		//float extend = (split_far - split_near) * 0.5f;
 		});
 }
 
@@ -586,3 +614,204 @@ void RendererImpl::RenderGeometriesInstances(bool only_depth)
 
 }
 
+void RendererImpl::VertexPrimitive::GenerateVertexBuffer(uint32_t _stride, uint32_t vertice_count, const void* data, BufferMemory mem, BufferFrequency usage_freq)
+{
+	stride = _stride;
+	count = vertice_count;
+
+	glBindVertexArray(0);
+	glCreateVertexArrays(1, &VAO);
+	glBindVertexArray(VAO);
+	vertexBuffer.Generate(BufferUsage::Vertex, stride, count, data, mem, usage_freq);
+	glBindVertexArray(0);
+}
+
+void RendererImpl::VertexPrimitive::Generate(const VertexPrimitiveCreateInfo& create_info)
+{
+	stride = create_info.stride;
+	count = create_info.verticesCount;
+
+	glBindVertexArray(0);
+	glCreateVertexArrays(1, &VAO);
+	glBindVertexArray(VAO);
+
+	if (create_info.vertexBufferData)
+		vertexBuffer.Generate(BufferUsage::Vertex, create_info.verticesTypeSizeHack, count, create_info.vertexBufferData, create_info.memeory, create_info.usage_freq);
+
+	if (create_info.indexBufferData)
+		indexBuffer.Generate(BufferUsage::Index, create_info.indicesTypeSizeHack, create_info.indicesCount, create_info.indexBufferData, create_info.memeory, create_info.usage_freq);
+
+	glBindVertexArray(0);
+}
+
+void RendererImpl::VertexPrimitive::BindArray()
+{
+	GLCall(glBindVertexArray(VAO));
+}
+
+void RendererImpl::VertexPrimitive::DrawInstances(size_t instance_count)
+{
+	BindArray();
+	if (indexBuffer.IsValid())
+	{
+		indexBuffer.Bind(0);
+		glDrawElementsInstanced(GL_TRIANGLES, (GLsizei)indexBuffer.count, GL_UNSIGNED_INT, (void*)0, (GLsizei)(instance_count));
+	}
+	else
+		glDrawArraysInstanced(GL_TRIANGLES, 0, count, (GLsizei)instance_count);
+}
+
+void RendererImpl::VertexPrimitive::DrawWireFrameInstanced(size_t instance_count)
+{
+	BindArray();
+	if (indexBuffer.IsValid())
+	{
+		indexBuffer.Bind(0);
+		glDrawElementsInstanced(GL_LINES, (GLsizei)indexBuffer.count, GL_UNSIGNED_INT, (void*)0, (GLsizei)(instance_count));
+	}
+	else
+		glDrawArraysInstanced(GL_LINES, 0, count, (GLsizei)(instance_count));
+}
+
+void RendererImpl::VertexPrimitive::Draw()
+{
+	BindArray();
+	if (indexBuffer.IsValid())
+	{
+		indexBuffer.Bind(0);
+		glDrawElements(GL_TRIANGLES, (GLsizei)(indexBuffer.count), GL_UNSIGNED_INT, (void*)0);
+	}
+	else
+		glDrawArrays(GL_TRIANGLES, 0, count);
+}
+
+void RendererImpl::VertexPrimitive::Destroy()
+{
+	vertexBuffer.Destroy();
+	glDeleteVertexArrays(1, &VAO);
+}
+
+void RendererImpl::Geometry::AssignGPULabel(const char* name)
+{
+	//int count = name.size() + 4;
+	if (mBatch->VAO)
+	{
+		vx::StackString<32> _name;
+		_name << name << " VAO";
+		glObjectLabel(GL_VERTEX_ARRAY, mBatch->VAO, (GLsizei)_name.Length(), _name.Data());
+	}
+	if (mBatch->vertexBuffer.IsValid())
+		mBatch->vertexBuffer.AssignGPULabel(name);
+	if (mBatch->indexBuffer.IsValid())
+		mBatch->indexBuffer.AssignGPULabel(name);
+}
+
+void RendererImpl::GenerateSphereGeometry()
+{
+	std::vector<Vertex> vertices;
+	std::vector<unsigned int> indices;
+
+	uint32_t sector_count = 36;
+	uint32_t span_count = 18;
+
+	//vextex position
+	float x, y, z, w;
+	//vectex texture coord
+	float u, v;
+
+	float sector_angle;
+	float span_angle;
+
+	//TO-DO: for now use float, double will be too redundant to use 
+	float sector_step = (float)(vx::kTau / sector_count);  // 0 - 360(2pi)/count =>  angle btw each steps
+	float span_step = (float)(vx::kPi / span_count);		  // 0 - 180(pi)/count => angle btw each step
+
+	//float radius = 1.0f;
+	float radius = 0.5f;
+
+	//compute & store vertices
+	for (unsigned int i = 0; i <= span_count; i++)
+	{
+		// 180 degree(pi) to 0 degree //0 degree to 180 degree(pi)
+		span_angle = (float)vx::kPi - i * span_step;
+
+		//parametric equation for sphere
+		// x = center_x + r * sin(theta) * cos(phi)    
+		// y = center_y + r * sin(thata) * sin(phi)
+		// z = center_z + r * cos(theta)
+		// where 
+		//		theta = span_angle range 0 to pi(180 degrees)
+		//		phi = sector_angle range 0 to 2pi(360 degrees)
+		//RETERIVED: https://en.m.wikipedia.org/wiki/Sphere
+		//			In their case z is up axis
+
+
+		w = radius * vx::Sin(span_angle);
+		y = radius * vx::Cos(span_angle);
+
+		//add (sector_count + 1) vertices per stack
+		//first and last vertices have same position, but different tex coords 
+		for (unsigned int j = 0; j <= sector_count; ++j)
+		{
+			//from from 0 >> current step * step angle >> 360 
+			sector_angle = j * sector_step;
+
+			//vectex position (x, y, z)
+			x = w * vx::Cos(sector_angle);			//r * cos(u) * cos(v)
+			z = w * vx::Sin(sector_angle);			//r * cos(u) * sin(v)
+
+			//vertex texture coord range between [0, 1]
+			u = (float)j / sector_count;
+			v = (float)i / span_count;
+
+			Vertex vertex
+			{
+				vx::Float3(x,y, z),
+				vx::Float3(x,y, z),
+				vx::Vec2(u,v),
+				vx::Colour(x,y, z)
+			};
+			vertices.push_back(vertex);
+		}
+	}
+
+
+	//compute & store indices
+	unsigned int k1, k2;
+	for (unsigned int i = 0; i < span_count; ++i)
+	{
+		k1 = i * (sector_count + 1);		//beginning of current stack
+		k2 = k1 + sector_count + 1;			//beginning of next stack
+
+		for (unsigned int j = 0; j < sector_count; ++j, ++k1, ++k2)
+		{
+			//2 triangles per sector excluding first and last stacks
+			//k1 => k2 => k1+1
+			if (i != 0)
+			{
+				indices.push_back(k1);
+				indices.push_back(k2);
+				indices.push_back(k1 + 1);
+			}
+
+			//k1+1 => k2 => k2+ 1
+			if (i != (span_count - 1))
+			{
+				indices.push_back(k1 + 1);
+				indices.push_back(k2);
+				indices.push_back(k2 + 1);
+			}
+
+		}
+	}
+
+	mSphereGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(),
+		(unsigned int)vertices.size(),
+		indices.data(),
+		indices.size()));
+
+	glObjectLabel(GL_VERTEX_ARRAY, mSphereGeometry->GetBatch()->VAO, 10, "Sphere VAO");
+	glObjectLabel(GL_BUFFER, mSphereGeometry->GetBatch()->vertexBuffer.iD, 10, "Sphere VBO");
+	glObjectLabel(GL_BUFFER, mSphereGeometry->GetBatch()->indexBuffer.iD, 10, "Sphere EBO");
+
+}

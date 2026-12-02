@@ -13,6 +13,7 @@
 
 namespace vx
 {
+	template class BVHBroadphase<AABB>;
 
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::Init(BodyManager* in_body_manager, const BroadphaseInitInfo& info)
@@ -107,7 +108,7 @@ namespace vx
 
 		mTree.ComputeCollidingPairs(physics_ctx, io_sim_step);
 
-		mLastStep = physics_ctx.mStepIndex;
+		mLastStep = static_cast<uint32>(physics_ctx.mStepIndex);
 	}
 
 	template<typename BoundType>
@@ -129,7 +130,7 @@ namespace vx
 		else if (Contains(settings.braodphaseFlags, EBroadphaseDrawFlag::LeafNodes))
 		{
 			const auto& leaf_node_ids = mTree.GetLeafNodeIDs();
-			for (int i = 0; i < mTree.GetLeafNodeCount(); ++i)
+			for (size_t i = 0; i < static_cast<size_t>(mTree.GetLeafNodeCount()); ++i)
 			{
 				const auto& node = *mTree.GetNode(leaf_node_ids[i]);
 
@@ -159,23 +160,23 @@ namespace vx
 		mTree.mLeafNodesBound.Merge(n.bounds);
 
 		const auto& leaf_node_ids = mTree.GetLeafNodeIDs();
-		for (int i = 0; i < mTree.GetLeafNodeCount(); ++i)
+		for (size_t i = 0; i < size_t(mTree.GetLeafNodeCount()); ++i)
 		{
-			const auto& n = *mTree.GetNode(leaf_node_ids[i]);
+			const auto& _n = *mTree.GetNode(leaf_node_ids[i]);
 
-			VX_ASSERT(!n.IsInvalid(), "Node is invalid");
+			VX_ASSERT(!_n.IsInvalid(), "Node is invalid");
 
 			bool dirty = false;
-			bool moved = n.body->GetTransformedState().MovedSince(mLastStep);
+			bool moved = _n.body->GetTransformedState().MovedSince(mLastStep);
 
 			switch (mTree.GetNodeUpdateState())
 			{
 			case UpdateNode::Normal:
-				dirty = (n.body->IsAwake() && moved
-					&& !n.bounds.Contains(n.body->GetAABBWorld()));
+				dirty = (_n.body->IsAwake() && moved
+					&& !_n.bounds.Contains(_n.body->GetAABBWorld()));
 				break;
 			case UpdateNode::UpdateIfMoved:
-				dirty = (n.body->IsAwake() && moved);
+				dirty = (_n.body->IsAwake() && moved);
 				break;
 			case UpdateNode::AlwaysUpdate:
 			case UpdateNode::UpdateOnMarginChanged:
@@ -184,14 +185,14 @@ namespace vx
 			}
 
 			if (dirty)
-				mDirtyNodes[dirty_node_count++] = n.id;
+				mDirtyNodes[dirty_node_count++] = _n.id;
 
 			if (dirty_node_count >= mMaxDirtyNodes) break;
 
 
 			//quick hack for now 
 						//quiclk 
-			mTree.mLeafNodesBound.Merge(n.bounds);
+			mTree.mLeafNodesBound.Merge(_n.bounds);
 		}
 
 		
@@ -208,10 +209,5 @@ namespace vx
 
 		mTree.CastRay(ray_cast, world_ray_ctx);
 	}
-
-
-	//template class BVHTree<AABB>::Node;
-	template class BVHTree<AABB>;
-	template class BVHBroadphase<AABB>;
 }
 

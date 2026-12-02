@@ -255,7 +255,7 @@ namespace vx
 		///to participate in simulation id needs to be valid
 		bool IsIDValid() const { return mID.IsValid(); }
 		float InverseMass() const { return mInverseMass; }
-		constexpr float Mass() const { return (mInverseMass == 0.0) ? 0.0 : (1.0 / mInverseMass); }
+		constexpr float Mass() const { return (mInverseMass == 0.0f) ? 0.0f : static_cast<float>(1.0 / mInverseMass); }
 
 		bool IsDynamic() const { return mMotionType == EMotionType::Dynamic; }
 		bool IsStatic() const { return mMotionType == EMotionType::Static; }

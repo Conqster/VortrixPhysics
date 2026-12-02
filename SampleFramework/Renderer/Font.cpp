@@ -10,6 +10,9 @@
 #include "Shader.h"
 #include <array>
 
+#include <SampleFramework/VxGLPlatform.h>
+
+
 ///for my own sanity 
 using namespace vx;
 
@@ -75,11 +78,11 @@ void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 
 		mChars[c] =
 		{
+			uv0, uv1,
+
 			w, h,
 			xoff, yoff,
 			(int)(advance * scale),
-
-			uv0, uv1
 		};
 
 		stbtt_FreeBitmap(bitmap, nullptr);
@@ -89,7 +92,8 @@ void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 	//Kern spacing between characters
 	for(int i = 32; i < kCharCount; ++i)
 		for(int j = 32; j < kCharCount; ++j)
-			mKernTable[i][j] = stbtt_GetCodepointKernAdvance(&font, i, j) * scale;
+			mKernTable[i][j] = static_cast<std::int16_t>(stbtt_GetCodepointKernAdvance(&font, i, j) * 
+								static_cast<int>(scale));
 
 	mAtlas.Generate(atlas);
 
@@ -103,7 +107,7 @@ void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 
 uint32 CharacterVertexCount(const std::string_view& text)
 {
-	return text.size() * 6; //vertex per char
+	return static_cast<uint32>(text.size() * 6); //vertex per char
 }
 
 void Font::DrawText3D(const std::string_view& text, const vx::Vec3& pos, 
@@ -185,13 +189,15 @@ void Font::DrawFrame()
 	size_t byte_size = mVertices.size() * sizeof(TextVertex);
 
 	size_t bytes_offset = mVerticesBuffer.PushData(mVertices.data(), byte_size);
-	uint32_t first_vertex = bytes_offset / sizeof(TextVertex);
+	uint32_t first_vertex = static_cast<uint32_t>(bytes_offset / sizeof(TextVertex));
 
 	mShader->Bind();
 	mAtlas.Bind(0);
 
 	GLCall(glBindVertexArray(VAO));
-	GLCall(glDrawArrays(GL_TRIANGLES, first_vertex, mVertices.size()));
+	GLCall(glDrawArrays(GL_TRIANGLES, 
+		static_cast<GLint>(first_vertex),
+		static_cast<GLsizei>(mVertices.size())));
 	GLCall(glBindVertexArray(0));
 
 	Shader::UnbindProgram();
@@ -266,7 +272,7 @@ void Font::CreateString(const std::string_view& text, const vx::Vec3& pos,
 		PushVertex(p2, u1, v0, col);//top rigth
 		PushVertex(p3, u0, v0, col);//top left
 
-		int kern = (prev) ? mKernTable[prev][c] : 0.0f;
+		int kern = (prev) ? mKernTable[prev][c] : 0;
 
 		x += (ch.advance + (kern)) *scale;
 		prev = c;

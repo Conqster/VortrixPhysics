@@ -227,7 +227,7 @@ namespace vx
 		//one lane division, shuffle x lane across, then mul
 		__m128 v = _mm_div_ss(_mm_set_ps1(1.0f), _mm_set_ps1(scalar));
 		return _mm_mul_ps(mValue, _mm_shuffle_ps(v, v, _MM_SHUFFLE(0, 0, 0, 0)));
-		return _mm_mul_ps(mValue, _mm_set_ps1(scalar));
+		//return _mm_mul_ps(mValue, _mm_set_ps1(scalar));
 #else
 		return Vec4(mFloats[0] / scalar,
 			mFloats[1] / scalar,
@@ -412,10 +412,10 @@ namespace vx
 		return _mm_min_ps(lhs.mValue, rhs.mValue);
 #else
 		return Vec4(
-			Min(lhs.mFloats[0], rhs.mFloats[0]),
-			Min(lhs.mFloats[1], rhs.mFloats[1]),
-			Min(lhs.mFloats[2], rhs.mFloats[2]),
-			Min(lhs.mFloats[3], rhs.mFloats[3]));
+			vx::Min(lhs.mFloats[0], rhs.mFloats[0]),
+			vx::Min(lhs.mFloats[1], rhs.mFloats[1]),
+			vx::Min(lhs.mFloats[2], rhs.mFloats[2]),
+			vx::Min(lhs.mFloats[3], rhs.mFloats[3]));
 #endif // USE_SIMD_SSE
 	}
 
@@ -425,10 +425,10 @@ namespace vx
 		return _mm_max_ps(lhs.mValue, rhs.mValue);
 #else
 		return Vec4(
-			Max(lhs.mFloats[0], rhs.mFloats[0]),
-			Max(lhs.mFloats[1], rhs.mFloats[1]),
-			Max(lhs.mFloats[2], rhs.mFloats[2]),
-			Max(lhs.mFloats[3], rhs.mFloats[3]));
+			vx::Max(lhs.mFloats[0], rhs.mFloats[0]),
+			vx::Max(lhs.mFloats[1], rhs.mFloats[1]),
+			vx::Max(lhs.mFloats[2], rhs.mFloats[2]),
+			vx::Max(lhs.mFloats[3], rhs.mFloats[3]));
 #endif // USE_SIMD_SSE
 
 	}
@@ -671,7 +671,7 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		return Vec4(_mm_sqrt_ps(mValue));
 #else
-		return Vec4(Sqrt(mFloats[0]), Sqrt(mFloats[1]), Sqrt(mFloats[2]));
+		return Vec4(vx::Sqrt(mFloats[0]), vx::Sqrt(mFloats[1]), vx::Sqrt(mFloats[2]));
 #endif // VX_SIMD_SSE
 	}
 
@@ -680,9 +680,9 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		mValue = _mm_sqrt_ps(mValue);
 #else
-		mFloats[0] = Sqrt(mFloats[0]);
-		mFloats[1] = Sqrt(mFloats[1]);
-		mFloats[2] = Sqrt(mFloats[2]);
+		mFloats[0] = vx::Sqrt(mFloats[0]);
+		mFloats[1] = vx::Sqrt(mFloats[1]);
+		mFloats[2] = vx::Sqrt(mFloats[2]);
 #endif // VX_SIMD_SSE
 
 		return *this;
@@ -835,10 +835,10 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		mValue = _mm_add_ps(mValue, v3.Value());
 #else
-		mFloats[0] + v3[0];
-		mFloats[1] + v3[1];
-		mFloats[2] + v3[2];
-		mFloats[3] + v3[3];
+		mFloats[0] += v3[0];
+		mFloats[1] += v3[1];
+		mFloats[2] += v3[2];
+		mFloats[3] += v3[3];
 #endif // USE_SIMD_SSE
 	}
 	inline void Vec4::Multiply3(const Vec3& v3)
@@ -846,10 +846,10 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		mValue = _mm_mul_ps(mValue, v3.Value());
 #else
-		mFloats[0] * v3[0];
-		mFloats[1] * v3[1];
-		mFloats[2] * v3[2];
-		mFloats[3] * v3[3];
+		mFloats[0] *= v3[0];
+		mFloats[1] *= v3[1];
+		mFloats[2] *= v3[2];
+		mFloats[3] *= v3[3];
 #endif // USE_SIMD_SSE
 	}
 }

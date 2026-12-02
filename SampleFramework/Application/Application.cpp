@@ -7,7 +7,8 @@
 #include "Application.h"
 #include "SampleFramework/Input/InputSystem.h"
 
-#include <GLFW/glfw3.h>
+#include "SampleFramework/VxGLPlatform.h"
+
 
 #include "SampleFramework/Utils/Util.h"
 
@@ -80,12 +81,6 @@ Application* CreateApplication(const ApplicationSpecification& app_spec)
 {
 	return new Application(app_spec);
 }
-
-//template<typename Enum>
-//bool UICombo(const char* label, Enum& value, const char* items_separated_by_zeros, int height_in_items = -1)
-//{
-//	EditorUI::Combo(label, value, items_separated_by_zeros, height_in_items);
-//}
 
 using namespace InputSystem;
 using namespace vx;
@@ -225,7 +220,7 @@ void Application::ScenariosInspectionPanel_Details()
 		}
 
 		mCurrentScenarioDuration = mRunningScenarioDuration + 0.1f;
-		triggered_count = mPendingRunScenarios.size();
+		triggered_count = (int)mPendingRunScenarios.size();
 		mPhysicsAppSetting.Pause(false);
 	}
 
@@ -246,16 +241,16 @@ void Application::ScenariosInspectionPanel_Details()
 		static bool use_default_dir = true;
 		if (use_default_dir)
 		{
-			serialiser::directory.Clear();
-			serialiser::directory << serialiser::defaulfDirectory;
-			if (ImGui::InputText("Directory", serialiser::directory.BufferHead(), sizeof(char) * serialiser::directory.Capacity()))
+			serialiser::sDirectory.Clear();
+			serialiser::sDirectory << serialiser::defaulfDirectory;
+			if (ImGui::InputText("Directory", serialiser::sDirectory.BufferHead(), sizeof(char) * serialiser::sDirectory.Capacity()))
 			{
-				serialiser::directory.Clear();
-				serialiser::directory << serialiser::defaulfDirectory;
+				serialiser::sDirectory.Clear();
+				serialiser::sDirectory << serialiser::defaulfDirectory;
 			}
 		}
 		else
-			ImGui::InputText("Directory", serialiser::directory.BufferHead(), sizeof(char) * serialiser::directory.Capacity());
+			ImGui::InputText("Directory", serialiser::sDirectory.BufferHead(), sizeof(char) * serialiser::sDirectory.Capacity());
 
 		ImGui::SameLine(); ImGui::Checkbox("Default Dir", &use_default_dir);
 
@@ -263,7 +258,7 @@ void Application::ScenariosInspectionPanel_Details()
 		{
 			if (ImGui::Button((vx::StackString<56>("Save: ") << scenario_name).Data()))
 			{
-				serialiser::Serialise(&mPhysicsWorld->GetBodyManager(), mCamera, scenario_name, serialiser::directory.Data(), "information", mCurrScenario);
+				serialiser::Serialise(&mPhysicsWorld->GetBodyManager(), mCamera, scenario_name, serialiser::sDirectory.Data(), "information", mCurrScenario);
 			}
 		}
 		else
@@ -632,10 +627,14 @@ void Application::TempPhysicsSettings(bool* p_open)
 		ImGui::SameLine(); ImGui::Checkbox("In ms", &in_ms);
 		static bool format_KiB = true;
 		ImGui::Checkbox("Format KiB", &format_KiB);
-		float status_kB = (format_KiB) ? vx::ToKibibyte(mPhysicsWorld->GetScratchAllocator()->Usage()) :
-			vx::ToMebibyte(mPhysicsWorld->GetScratchAllocator()->Usage());
-		float size_kB = (format_KiB) ? vx::ToKibibyte(mPhysicsWorld->GetScratchAllocator()->Size()) :
-			vx::ToMebibyte(mPhysicsWorld->GetScratchAllocator()->Size());
+		float status_kB = (format_KiB) ? 
+			float(vx::ToKibibyte(uint32(mPhysicsWorld->GetScratchAllocator()->Usage()))) :
+			float(vx::ToMebibyte(vx::uint32(mPhysicsWorld->GetScratchAllocator()->Usage())));
+
+		float size_kB = (format_KiB) ? 
+			float(vx::ToKibibyte((uint32)mPhysicsWorld->GetScratchAllocator()->Size())) :
+			float(vx::ToMebibyte(vx::uint32(mPhysicsWorld->GetScratchAllocator()->Size())));
+
 		vx::StackString<32> text;
 		text << status_kB << "/" << size_kB << ((format_KiB) ? " KiB" : " MiB");
 		float ratio = status_kB / size_kB;
@@ -677,7 +676,9 @@ Application::Application(const ApplicationSpecification& app_spec)
 	std::tm time_info;
 	localtime_s(&time_info, &t);
 
-	int count = std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
+	//int count = std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
+
+	std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
 
 	VX_LOG_INFO("Launching Application Program, \n\tName: ",
 		app_spec.name, "\n\t\tWindow Size: {", 
@@ -914,11 +915,11 @@ void Application::Run()
 			continue;
 		
 		/// Camera Update
-		UpdateCamera(mFrameDeltaTime);
+		UpdateCamera(float(mFrameDeltaTime));
 
 		////scale simulation time
 		mFrameDeltaTime *= mTimeScale;
-		mRenderer.mTime = mFrameDeltaTime;
+		mRenderer.mTime = float(mFrameDeltaTime);
 
 		/// Physics simulation Update
 		bool physics_scenario_world = mPhysicsWorld && mCurrScenario;
@@ -944,7 +945,7 @@ void Application::Run()
 
 		if (physics_scenario_world)
 		{
-			mCurrScenario->PostPhysicsInteract(mFrameDeltaTime, simulated_physics_world);
+			mCurrScenario->PostPhysicsInteract(float(mFrameDeltaTime), simulated_physics_world);
 			if(simulated_physics_world)
 			{
 				VX_PROFILE_SCOPE("Post Physics Step");
@@ -971,7 +972,7 @@ void Application::Run()
 				mPendingRunScenarios.pop_back();
 			}
 			else
-				mCurrentScenarioDuration += mFrameDeltaTime;
+				mCurrentScenarioDuration += float(mFrameDeltaTime);
 		}
 
 
@@ -1091,14 +1092,16 @@ void Application::ResetParticleWorld(bool& reset_flag)
 	reset_flag = false;
 }
 
-void Application::PhysicsStep(double frame_dt)
+void Application::PhysicsStep(double /*frame_dt*/)
 {
 	VX_PROFILE_FUNCTION();
 
 	auto physics_dt = mPhysicsAppSetting.FixedTimeStep();
 	PhysicsAppSetting::State& curr_state = mPhysicsAppSetting.StateStats();
-	curr_state.accumulator += mFrameDeltaTime;
+	curr_state.accumulator += float(mFrameDeltaTime);
 	curr_state.subSteps = 0;
+
+	float frame_total_physics_time = 0.0f;
 
 	bool physics_scenario_world = mPhysicsWorld && mCurrScenario;
 	if (physics_scenario_world)
@@ -1122,10 +1125,14 @@ void Application::PhysicsStep(double frame_dt)
 			curr_state.subSteps++;
 			auto end = Clock::now();
 			mPhysicsStepDuration = std::chrono::duration<double, std::milli>(end - start).count();
-			mPhysicsAppSetting.UpdateStepTimeEmaAvg(mPhysicsStepDuration);
 
+			frame_total_physics_time += float(mPhysicsStepDuration);
+			mPhysicsAppSetting.UpdateStepTimeEmaAvg(float(mPhysicsStepDuration));
 
 			CapturePhysicsSubstepVelocitySolverProfile();
+
+			if (frame_total_physics_time > mPhysicsAppSetting.mTimeFrameBudgetMs)
+				break;
 		}
 	}
 
@@ -1429,8 +1436,8 @@ void Application::CheckInputs()
 		mPhysicsUIPanels.enable = !mPhysicsUIPanels.enable;
 
 	bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
-	bool alt_pressed = Input::GetKey(IKeyCode::RightAlt) || Input::GetKey(IKeyCode::LeftAlt);
-	bool shift_pressed = Input::GetKey(IKeyCode::RightShift) || Input::GetKey(IKeyCode::LeftShift);
+	[[maybe_unused]] bool alt_pressed = Input::GetKey(IKeyCode::RightAlt) || Input::GetKey(IKeyCode::LeftAlt);
+	[[maybe_unused]] bool shift_pressed = Input::GetKey(IKeyCode::RightShift) || Input::GetKey(IKeyCode::LeftShift);
 
 	if (ctr_pressed && Input::GetKeyDown(IKeyCode::R))
 	{
@@ -1584,7 +1591,7 @@ void Application::OnRenderer()
 				{
 					vx::IslandCoordinator::IslandRange<vx::uint32> contact_island = mPhysicsWorld->GetIslandCoordinator()->ContactConstraintIndicesIslandRange(island);
 
-					vx::uint32 curr_body_count = 0;
+					//vx::uint32 curr_body_count = 0;
 					for (const vx::uint32* constraint_idx = contact_island.begin; constraint_idx < contact_island.end; ++constraint_idx)
 					{
 						auto* constraint = mPhysicsWorld->ContactConstraintCoordinator()->GetContactConstraint(*constraint_idx);
@@ -1606,8 +1613,8 @@ void Application::OnRenderer()
 
 						if (constraint->NumConstraintPoints() > 0)
 						{
-							pos0 /= constraint->NumConstraintPoints();
-							pos1 /= constraint->NumConstraintPoints();
+							pos0 /= static_cast<const float>(constraint->NumConstraintPoints());
+							pos1 /= static_cast<const float>(constraint->NumConstraintPoints());
 						}
 
 
@@ -1695,16 +1702,16 @@ void Application::OnRenderer()
 
 
 							//points
-							for (uint32 i = 1; i < constraint->NumConstraintPoints(); ++i)
+							for (uint32 j = 1; j < constraint->NumConstraintPoints(); ++j)
 							{
-								pos0 += vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(i).cacheLocalPoint->localPoint0);
-								pos1 += vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(i).cacheLocalPoint->localPoint1);
+								pos0 += vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(j).cacheLocalPoint->localPoint0);
+								pos1 += vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(j).cacheLocalPoint->localPoint1);
 							}
 
 							if (constraint->NumConstraintPoints() > 0)
 							{
-								pos0 /= constraint->NumConstraintPoints();
-								pos1 /= constraint->NumConstraintPoints();
+								pos0 /= static_cast<const float>(constraint->NumConstraintPoints());
+								pos1 /= static_cast<const float>(constraint->NumConstraintPoints());
 							}
 
 
@@ -1825,8 +1832,8 @@ void Application::OnRenderer()
 
 		if (mPhysicsWorld)
 		{
-			vx::Body* bodyA = nullptr;
-			vx::Body* bodyB = nullptr;
+			//vx::Body* bodyA = nullptr;
+			// vx::Body* bodyB = nullptr;
 
 			Vec3 rAw;
 			Vec3 rBw;
@@ -1994,7 +2001,7 @@ void Application::OnApplicationDebugDraw()
 		vx::Mat44 view = vx::ViewMatrixFromBasis(vx::Vec3(0.0f, 0.0f, -2.2f), vx::Vec3::Right(), vx::Vec3::Up(), vx::Vec3::Forward());
 		mDebugGizmos->PushDrawCommand(proj, view, mRenderer.GetTestRTPtr());
 
-		float size = 0.5f;
+		//float size = 0.5f;
 
 		vx::Vec3 debug_origin = vx::Vec3::Zero();
 		vx::Vec3 fwd = mCamera.Forward();
@@ -2118,7 +2125,7 @@ void Application::OnApplicationDebugDraw()
 
 		vx::Vec3 last_origin = mLightDebugProps.worldRefOrigin;
 		float proj_length = 1.5f;
-		float test_xy = proj_length;
+		//float test_xy = proj_length;
 		for (uint32_t i = 0; i < 3; ++i)
 		{
 			vx::Vec3 proj_vec = -light_dir.Project(world_basis[i]) * proj_length;
@@ -2179,9 +2186,9 @@ void Application::SubmitRenderObjects()
 	if (bShowDebugRotation)
 	{
 		static vx::Mat44 test_tranform = Mat44::Translation(Vec3(5.0f, 5.0f, 0.0f));
-		test_tranform = test_tranform.Multiply(Mat44::RotationX(DegToRad(15.0f) * mFrameDeltaTime) *
-			Mat44::RotationY(DegToRad(30.0f) * mFrameDeltaTime) *
-			Mat44::RotationZ(DegToRad(60.0f) * mFrameDeltaTime));
+		test_tranform = test_tranform.Multiply(Mat44::RotationX(DegToRad(15.0f) * static_cast<float>(mFrameDeltaTime)) *
+			Mat44::RotationY(DegToRad(30.0f) * static_cast<float>(mFrameDeltaTime)) *
+			Mat44::RotationZ(DegToRad(60.0f) * static_cast<float>(mFrameDeltaTime)));
 		mRenderer.SubmitCubePrimitive(
 			{
 				nullptr,
@@ -2455,7 +2462,7 @@ void Application::OnDrawImGuiOverlays()
 				text << "Active Ratio: " << float(num_active_bodies) / float(mPhysicsWorld->Bodies().size());
 				ImGui::Text(text.Data());
 				ImGui::Separator();
-				for (int i = 0; i < num_active_bodies; ++i)
+				for (size_t i = 0; i < (size_t)num_active_bodies; ++i)
 				{
 					vx::StackString<32> label;
 					label << i << ": Body_";
@@ -2780,9 +2787,9 @@ void Application::SimulationDetailOverlay()
 
 	//i.e ~0.03 at 60hz for stable time display interpolation
 	//const float alpha = mFrameDeltaTime / (0.5f + mFrameDeltaTime);
-	const float alpha = 1.0f - std::exp(-mFrameDeltaTime / 0.5f);
+	const float alpha = 1.0f - std::exp(-static_cast<float>(mFrameDeltaTime) / 0.5f);
 
-	const float curr_frame_time_ms = mFrameDeltaTime * 1000;
+	const float curr_frame_time_ms = static_cast<float>(mFrameDeltaTime) * 1000;
 	static float smooth_frame_time_ms = curr_frame_time_ms;
 	smooth_frame_time_ms = vx::Lerp(smooth_frame_time_ms, curr_frame_time_ms, alpha);
 
@@ -2805,7 +2812,7 @@ void Application::SimulationDetailOverlay()
 	}
 	const int max_threads = std::thread::hardware_concurrency();
 	EditorUI::SliderInt("Max Concurrency", &phy_settings.maxConcurrency, 1, max_threads);
-	if (curr_thread_count != phy_settings.maxConcurrency && !(phy_settings.maxConcurrency == -1 && curr_thread_count == max_threads))
+	if ((int)curr_thread_count != phy_settings.maxConcurrency && !(phy_settings.maxConcurrency == -1 && (int)curr_thread_count == max_threads))
 		EditorUI::TextColourWrapped(vx::Colour::sRed, "Task Coordinator, thread count miss match reset physics world");
 
 	auto& physics_state = mPhysicsAppSetting.StateStats();
@@ -2872,7 +2879,7 @@ void Application::SimulationDetailOverlay()
 		{
 			static IKeyCode key_code = IKeyCode::KP_2;
 			int v = (int)InputSystem::KeyCodeToIndex(key_code);
-			if (ImGui::Combo("Keycodes", &v, InputSystem::IKeyCodeNamesChar.data(), InputSystem::IKeyCodeNamesChar.size()))
+			if (ImGui::Combo("Keycodes", &v, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size()))
 				key_code = InputSystem::KeyIndexToCode(IKeyIndex(v));
 
 			ImGui::Text("Use Ctrl + %s, to apply force", InputSystem::IKeyCodeNames[v].data());
@@ -2880,11 +2887,11 @@ void Application::SimulationDetailOverlay()
 			ImGui::Text("Use Ctrl + ");
 			ImGui::SameLine();
 			int apply_impulse_keyidx = (int)InputSystem::KeyCodeToIndex(IKeyCode::B);
-			ImGui::Combo("for Impulse", &apply_impulse_keyidx, InputSystem::IKeyCodeNamesChar.data(), InputSystem::IKeyCodeNamesChar.size());
+			ImGui::Combo("for Impulse", &apply_impulse_keyidx, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size());
 			ImGui::Text("Use Ctrl + ");
 			ImGui::SameLine();
 			int apply_force_keyidx = (int)InputSystem::KeyCodeToIndex(IKeyCode::M);
-			ImGui::Combo("for Force", &apply_force_keyidx, InputSystem::IKeyCodeNamesChar.data(), InputSystem::IKeyCodeNamesChar.size());
+			ImGui::Combo("for Force", &apply_force_keyidx, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size());
 
 
 			ImGui::Separator();
@@ -2907,7 +2914,6 @@ void Application::SimulationDetailOverlay()
 
 				ImGui::Spacing();
 
-				vx::Vec3 body_fwd;
 				if (use_body_frame_forward)
 				{
 					auto& body = mPhysicsWorld->GetBodyManager().GetBody(selected_body);
@@ -2981,6 +2987,30 @@ void Application::ApplicationDetailPanel(bool* p_open)
 		//TO-DO: REMOVE LATER 
 		EditorUI::SliderInt("Max Physics Sub steps", &mPhysicsAppSetting.mMaxSubStep, 1, 8);
 		ImGui::SameLine(); EditorUI::HelpInformation("For physics sub step within application frame");
+		EditorUI::DragFloat("Max Physics Time budget", &mPhysicsAppSetting.mTimeFrameBudgetMs);
+		if (ImGui::TreeNodeEx("Physics Frame State", EditorUI::kTreeNodeFlags))
+		{
+			const PhysicsAppSetting::State& curr_state = mPhysicsAppSetting.StateStats();
+			///capture time 
+			static float accum_time = 0.0f;
+			static float accum_diff = 0.0f;
+			accum_diff = accum_diff * 0.9f + (curr_state.accumulator - accum_time) * 0.1f;
+			
+			//accum_time = curr_state.accumulator;
+			///display emwa
+			accum_time = accum_time * 0.9f + curr_state.accumulator * 0.1f;
+			EditorUI::TextColoured(
+				(accum_time > 2.0f) ? vx::Colour::sRed : vx::Colour::sGreen,
+				"Accumulated/Pending time %.2f (%s%.2f)", accum_time,
+				((accum_diff > 0.0f)?"+":""), accum_diff
+			);
+
+			ImGui::Text("Substep in frame %d.", curr_state.subSteps);
+			ImGui::Separator();
+			ImGui::Text("Max attained frame time %.3fs.", curr_state.maxAttainedTime);
+			ImGui::Text("Max attained substep %d.", curr_state.maxAttainedSubStep);
+			ImGui::TreePop();
+		}
 
 		if (ImGui::TreeNodeEx("Camera", EditorUI::kTreeNodeFlags))
 		{
@@ -3108,7 +3138,8 @@ void Application::DrawProfilePanel()
 #endif //!defined(TRACY_ENABLE) && VX_USE_TRACY
 
 	//auto& profiles = ProfilerCollector::Instance().CopyProfiles();
-	auto& profiles = ProfilerCollector::Instance().SnapshotProfiles();
+	//auto& profiles = ProfilerCollector::Instance().SnapshotProfiles();
+	auto profiles = ProfilerCollector::Instance().SnapshotProfiles();
 
 
 	auto Filter_Pass = [&](const std::string_view name, const char* filter)
@@ -3117,7 +3148,10 @@ void Application::DrawProfilePanel()
 				return true;
 
 			std::string f(filter);
-			std::transform(f.begin(), f.end(), f.begin(), ::tolower);
+			std::transform(f.begin(), f.end(), f.begin(), 
+				[](unsigned char c) {
+					return static_cast<char>(std::tolower(c));
+				});
 
 			std::stringstream ss(f);
 			std::string or_chunk;
@@ -3141,8 +3175,17 @@ void Application::DrawProfilePanel()
 
 					std::string hay(name);
 					std::string needle = token;
-					std::transform(hay.begin(), hay.end(), hay.begin(), ::towlower);
-					std::transform(needle.begin(), needle.end(), needle.begin(), ::towlower);
+					//std::transform(hay.begin(), hay.end(), hay.begin(), ::towlower);
+					//std::transform(needle.begin(), needle.end(), needle.begin(), ::towlower);
+
+					std::transform(hay.begin(), hay.end(), hay.begin(),
+						[](unsigned char c) {
+							return static_cast<char>(std::tolower(c));
+						});
+					std::transform(needle.begin(), needle.end(), needle.begin(),
+						[](unsigned char c) {
+							return static_cast<char>(std::tolower(c));
+						});
 
 					if (hay.find(needle) == std::string::npos)
 					{
@@ -3514,7 +3557,7 @@ void Application::CreateNewCustomPhysicsObject()
 {
 	if (ImGui::Begin("CreateNewCustomPhysicsObject", &mPhysicsUIPanels.createNewCustomPhysicsObject))
 	{
-		auto bind_texture_sampler = [](const ImDrawList* parent_list, const ImDrawCmd* cmd)
+		auto bind_texture_sampler = [](const ImDrawList* /*parent_list*/, const ImDrawCmd* cmd)
 			{
 				struct SamplerHandle
 				{
@@ -3685,7 +3728,7 @@ void Application::CreateNewCustomPhysicsObject()
 
 						ImGui::Text("Jenga Settings");
 						ImGui::DragFloat3("Position", &jenga_settings.basePosition[0]);
-						static bool spawn_cam_pos = false;
+						//static bool spawn_cam_pos = false;
 						EditorUI::HelpInformation("Spawn from view with offset; uses camera position with forward and create new physics body offset from view value");
 						if (ImGui::Checkbox("Spawn from view with offset", &spawn_cam_pos))
 							jenga_settings.basePosition = vx::Vec3::Zero();
@@ -3725,7 +3768,7 @@ void Application::CreateNewCustomPhysicsObject()
 									//return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
 
 									const vx::Vec3& c = structure_config.count;
-									int step = layer * 0.5f;
+									float step = float(layer) * 0.5f;
 									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);
 								}
 						};
@@ -3777,7 +3820,7 @@ void Application::CreateNewCustomPhysicsObject()
 							structure_config.GetSize = [&](int layer)
 								{
 									vx::Vec3& c = structure_config.count;
-									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
+									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, float(layer));
 								};
 							structure_config.GetOffset = {};
 							break;
@@ -3793,7 +3836,7 @@ void Application::CreateNewCustomPhysicsObject()
 							structure_config.GetSize = [&](int layer)
 								{
 									const vx::Vec3& c = structure_config.count;
-									int step = layer * 0.5f;
+									float step = float(layer) * 0.5f;
 									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);
 								};
 							structure_config.GetOffset = {};
@@ -3804,11 +3847,11 @@ void Application::CreateNewCustomPhysicsObject()
 							structure_config.GetSize = [&](int layer)
 								{
 									vx::Vec3& c = structure_config.count;
-									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(layer, 0);
+									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(float(layer), 0);
 								};
 							structure_config.GetOffset = [&](int layer)
 								{
-									return vx::Vec3(layer * 0.5f, 0, 0);
+									return vx::Vec3(float(layer) * 0.5f, 0, 0);
 								};
 						}
 							break;
@@ -3824,7 +3867,7 @@ void Application::CreateNewCustomPhysicsObject()
 
 						if(updated)
 						{
-							structure_config.count = vx::Vec3(counts[0], counts[1], counts[2]);
+							structure_config.count = vx::Vec3(float(counts[0]), float(counts[1]), float(counts[2]));
 							mSampleStructure.positions.clear();
 							mSampleStructure.halfExtent = structure_config.halfExtent;
 							vx::Vec3 angle_rad = vx::DegToRad(vx::Vec3::LoadFloat3Raw(mSampleStructure.euler));
@@ -3964,7 +4007,7 @@ void Application::PhysicsInteraction()
 
 		if (mPhysicsWorld != nullptr && mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::EType::Body)
 		{
-			vx::BodySettings& body_settings = (mNewPhyObjectSettings.isDynamic) ?
+			vx::BodySettings body_settings = (mNewPhyObjectSettings.isDynamic) ?
 				vx::BodySettings::DefaultDynamicConstruct() : vx::BodySettings::DefaultStaticConstruct();
 			body_settings.position = position;
 			body_settings.density = mNewPhyObjectSettings.density;
@@ -4038,7 +4081,7 @@ void Application::PhysicsInteraction()
 			
 			body_settings.debug_name = body_settings.shape->ShapeTypeName();
 
-			for(int i = 0; i < mNewPhyObjectSettings.count; ++i)
+			for(size_t i = 0; i < size_t(mNewPhyObjectSettings.count); ++i)
 				mPhysicsWorld->CreateBody(body_settings);
 
 			if (mNewPhyObjectSettings.pauseOnShoot)
@@ -4283,7 +4326,7 @@ void Application::DrawBVHNodesOverlay(bool& open)
 			};
 
 			count_levels(root, 0);
-		int max_width = std::max_element(level_counts.begin(), level_counts.end(),
+		[[maybe_unused]] int max_width = std::max_element(level_counts.begin(), level_counts.end(),
 			[](auto& a, auto& b) {
 			return a.second < b.second;
 		}) -> second;
@@ -4402,7 +4445,7 @@ void Application::DrawBVHNodesOverlay(bool& open)
 		//from draw from root
 		//float root_offset_x = content_width * 0.5f;
 		float root_offset_x = ImGui::GetWindowSize().x * 0.5f;
-		draw_node(root->id, root_offset_x, root_offset_y);
+		draw_node(root->id, root_offset_x, int(root_offset_y));
 		ImGui::EndChild();
 	}
 	ImGui::End();
@@ -4543,7 +4586,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	static EForceImpluseMode force_impluse_mode;
 	static EAxis axis = EAxis::Right;
 
-	int enum_v = int(force_impluse_mode);
+	//int enum_v = int(force_impluse_mode);
 	EditorUI::Combo("Apply Force Impluse Mode", force_impluse_mode, ApplyForceImpluseMode);
 	if (force_impluse_mode != EForceImpluseMode::Directional)
 		EditorUI::Combo("Axis Mode Names", axis, Axis_Mode_Names);
@@ -4766,7 +4809,7 @@ void Application::CreateNewPhysicsBodyWindow()
 
 
 
-static void bind_texture_sampler(const ImDrawList* parent_list, const ImDrawCmd* cmd)
+static void bind_texture_sampler(const ImDrawList* /*parent_list*/, const ImDrawCmd* cmd)
 {
 	struct SamplerHandle
 	{
@@ -4783,10 +4826,10 @@ static void bind_texture_sampler(const ImDrawList* parent_list, const ImDrawCmd*
 void Application::DrawUIRendererResourcesPanel(bool* p_open)
 {
 	vx::Vec2 pos;
-	vx::Vec2 size;
-	mUI.ResolvePanelPosSize(450, 900, pos, size, EditorUI::EPanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
+	vx::Vec2 _size;
+	mUI.ResolvePanelPosSize(450, 900, pos, _size, EditorUI::EPanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
 	ImGui::SetNextWindowPos(ImVec2(pos[0], pos[1]), ImGuiCond_Appearing);
-	ImGui::SetNextWindowSize(ImVec2(size[0], size[1]), ImGuiCond_Appearing);
+	ImGui::SetNextWindowSize(ImVec2(_size[0], _size[1]), ImGuiCond_Appearing);
 
 	if(ImGui::Begin("Renderer Resources", p_open))
 	{
@@ -4795,6 +4838,7 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 		static ImVec2 preview_img_size = ImVec2(200, 200);
 		static bool unified_size = true;
 		ImGui::Text("Image Size");
+		//ImVec2 size = ImGui::GetItemRectSize();
 		ImVec2 size = ImGui::GetItemRectSize();
 
 
@@ -4862,7 +4906,7 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 		ImGuiTableFlags imgui_flags = ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_Resizable;
 		ImGui::BeginTable("table test", 3, imgui_flags);
 
-		float img_padding = 1.0f;
+		//float img_padding = 1.0f;
 		ImGui::TableSetupColumn("##", ImGuiTableColumnFlags_WidthFixed);
 		ImGui::TableSetupColumn("Name", ImGuiTableColumnFlags_WidthStretch);
 		ImGui::TableSetupColumn("Texture", ImGuiTableColumnFlags_WidthStretch);
@@ -4964,14 +5008,14 @@ void Application::PhysicsIslandCoordBuilderTab()
 				ImGui::TableHeadersRow();
 			}
 
-			for (int i = 0; i < body_active_count; ++i)
+			for (size_t i = 0; i < size_t(body_active_count); ++i)
 			{
 				ImGui::TableNextRow();
 
-				uint32 data[3] = { i, body_link_idxs[i].load(), island_idxs[i] };
-				for (int column = 0; column < 3; column++)
+				uint32 data[3] = { uint32(i), body_link_idxs[i].load(), island_idxs[i] };
+				for (size_t column = 0; column < 3; column++)
 				{
-					ImGui::TableSetColumnIndex(column);
+					ImGui::TableSetColumnIndex(int(column));
 					ImGui::Text("%d", data[column]);
 				}
 			}
@@ -5019,7 +5063,7 @@ void Application::PhysicsIslandCoordBuilderTab()
 			//VX_ASSERT(body_island->IsValid()); /// first body needs to be valid
 			if (body_island->IsValid())
 			{
-				for (int i = 0; i < body_active_count; ++i)
+				for (size_t i = 0; i < size_t(body_active_count); ++i)
 				{
 
 					auto& body = mPhysicsWorld->GetBodyManager().GetBody(body_island[i]);
@@ -5034,7 +5078,7 @@ void Application::PhysicsIslandCoordBuilderTab()
 
 					uint32 data[5] =
 					{
-						i,
+						uint32(i),
 						body.ID().ID(),
 						mPhysicsWorld->GetIslandCoordinator()->SolverBodyIndexIslands()[i].Value(),
 						body.GetIndexInActiveBodies(),
@@ -5076,12 +5120,12 @@ void Application::PhysicsIslandCoordBuilderTab()
 			if (mPhysicsWorld->GetIslandCoordinator()->ContactConstraintBodyLinkIndices())
 			{
 				uint32 constraint_count = mPhysicsWorld->ContactConstraintSolverStats().numContactConstraints;
-				for (int i = 0; i < constraint_count; ++i)
+				for (size_t i = 0; i < size_t(constraint_count); ++i)
 				{
 					ImGui::TableNextRow();
 					uint32 data[2] =
 					{
-						i,
+						uint32(i),
 						mPhysicsWorld->GetIslandCoordinator()->ContactConstraintBodyLinkIndices()[i]
 					};
 					for (int column = 0; column < 2; column++)
@@ -5367,7 +5411,8 @@ void Application::PhysicsIslandCoordSplitterTab()
 			// (Headers are not the main purpose of this section of the demo, so we are not elaborating on them now. See other sections for details)
 			//if (display_headers)
 			{
-				ImGui::TableSetupColumn("No\Bins");
+				//ImGui::TableSetupColumn("No\Bins");
+				ImGui::TableSetupColumn(R"(No\Bins)");
 				/// bins
 				for (vx::uint32 i = 0; i < 16; ++i)
 					ImGui::TableSetupColumn((vx::StackString<6>("") << i).Data());
@@ -5477,7 +5522,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 			// (Headers are not the main purpose of this section of the demo, so we are not elaborating on them now. See other sections for details)
 			//if (display_headers)
 			{
-				ImGui::TableSetupColumn("No\Bins");
+				ImGui::TableSetupColumn(R"(No\Bins)");
 				/// bins
 				for (vx::uint32 i = 0; i < k_total_max_bin; ++i)
 					ImGui::TableSetupColumn((vx::StackString<6>("") << i).Data());
@@ -5537,7 +5582,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 				}
 
 
-				vx::uint32 curr_body_count = 0;
+				//vx::uint32 curr_body_count = 0;
 				for (uint32 i = 0; i < largest_bin_count; ++i)
 				{
 					ImGui::TableNextRow();
@@ -5583,7 +5628,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 			// (Headers are not the main purpose of this section of the demo, so we are not elaborating on them now. See other sections for details)
 			//if (display_headers)
 			{
-				ImGui::TableSetupColumn("No\Bins");
+				ImGui::TableSetupColumn(R"(No\Bins)");
 				/// bins
 				for (vx::uint32 i = 0; i < k_total_max_bin; ++i)
 					ImGui::TableSetupColumn((vx::StackString<6>("") << i).Data());
@@ -5643,7 +5688,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 				}
 
 
-				vx::uint32 curr_body_count = 0;
+				//vx::uint32 curr_body_count = 0;
 				for (uint32 i = 0; i < largest_bin_count; ++i)
 				{
 					ImGui::TableNextRow();
@@ -5708,7 +5753,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 					uint32 largest_bin_range = 0;
 					uint32 total_constraint_in_island = 0;
 					{
-						ImGui::TableSetupColumn("No\Bins");
+						ImGui::TableSetupColumn(R"(No\Bins)");
 						/// bins
 						for (vx::uint32 i = 0; i < island_split_bins.mNumActiveBins; ++i)
 						{
@@ -5829,7 +5874,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 
 					uint32 total_constraint_in_island = 0;
 					{
-						ImGui::TableSetupColumn("No\Bins");
+						ImGui::TableSetupColumn(R"(No\Bins)");
 						/// bins
 						for (vx::uint32 i = 0; i < island_split_bins.mNumActiveBins; ++i)
 						{

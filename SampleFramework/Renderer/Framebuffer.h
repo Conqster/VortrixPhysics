@@ -6,11 +6,12 @@
 
 #include "SampleFramework/SampleFramework.h"
 #include "ErrorAssertion.h"
-#include "TextureParemeter.h"
+#include "TextureParameter.h"
 #include "Texture.h"
 
 #include <functional>
 
+#include "SampleFramework/GfxForwardDeclares.h"
 
 struct TextureRTDesc
 {
@@ -30,35 +31,15 @@ public:
 	Renderbuffer() = default;
 	~Renderbuffer() = default;
 
-	bool CreateRenderTarget(uint32_t w, uint32_t h, TextureFormat internal_format = TextureFormat::Depth24Stencil8)
-	{
-		mWidth = w;
-		mHeight = h;
-		mInternalFormat = internal_format;
-
-		glGenRenderbuffers(1, &mID);
-		glBindRenderbuffer(GL_RENDERBUFFER, mID);
-		glRenderbufferStorage(GL_RENDERBUFFER, GLConvert::Format(internal_format), mWidth, mHeight);
-
-		return true;
-	}
+	bool CreateRenderTarget(uint32_t w, uint32_t h, TextureFormat internal_format = TextureFormat::Depth24Stencil8);
 
 	uint32 ID() const { return mID; }
 	uint32 Width() const { return mWidth; }
 	uint32 Height() const { return mHeight; }
 	TextureFormat InternalFormat() const { return mInternalFormat; }
 
-	void Resize(uint32_t width, uint32_t height)
-	{
-		mWidth = width;
-		mHeight = height;
-		glBindRenderbuffer(GL_RENDERBUFFER, mID);
-		glRenderbufferStorage(GL_RENDERBUFFER, GLConvert::Format(mInternalFormat), mWidth, mHeight);
-	}
-	void Destroy()
-	{
-		glDeleteRenderbuffers(1, &mID);
-	}
+	void Resize(uint32_t width, uint32_t height);
+	void Destroy();
 private:
 	unsigned int mID = 0;
 	uint32 mWidth = 0;
@@ -106,7 +87,7 @@ struct TextureAttachment : public IAttachment
 
 	Texture* mTexture = nullptr;
 
-	void Resize(uint32_t w, uint32_t h) override
+	void Resize(uint32_t, uint32_t) override
 	{
 		
 	}
@@ -131,7 +112,7 @@ struct RenderbufferAttachment : public IAttachment
 
 	Renderbuffer* mRenderbuffer = nullptr;
 
-	void Resize(uint32_t w, uint32_t h) override
+	void Resize(uint32_t, uint32_t) override
 	{
 
 	}
@@ -140,7 +121,7 @@ struct RenderbufferAttachment : public IAttachment
 	uint32 Width() const override { return mRenderbuffer->Width(); }
 	uint32 Height() const override { return mRenderbuffer->Height(); }
 	TextureFormat Format() const { return mRenderbuffer->InternalFormat(); }
-	void Bind(unsigned int slot = 0) override { VX_LOG_DEBUG("Render buffer attachment, doesnt support bind."); }
+	void Bind(unsigned int /*slot = 0*/) override { VX_LOG_DEBUG("Render buffer attachment, doesnt support bind."); }
 	EAttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mRenderbuffer->InternalFormat()); }
 	void Set(Renderbuffer* buffer) { mRenderbuffer = buffer; }
 
@@ -161,7 +142,7 @@ struct FrameBlitInfo
 	vx::Vec2 dstSize{ 0.0f, 0.0f };
 
 	TextureFilter filter = TextureFilter::Nearest;
-	unsigned int mask = GL_DEPTH_BUFFER_BIT;
+	unsigned int mask = internal::kGLDepthBuffetBit;
 };
 
 
@@ -170,10 +151,8 @@ class Framebuffer
 public:
 	Framebuffer() = default;
 
-	void Create()
-	{
-		glGenFramebuffers(1, &mID);
-	}
+	void Create();
+
 	//void AttachColour(uint32_t idx, IAttachment* p_attachment);
 	void Attach(IAttachment* p_attachment)
 	{
@@ -182,66 +161,8 @@ public:
 		else
 			AttachDepth(p_attachment);
 	}
-	void AttachColour(IAttachment* p_attachment)
-	{
-		ValidateSize(p_attachment);
-
-		mColourAttachments.push_back(p_attachment);
-
-		uint32_t col_att_idx = mColourAttachments.size() - 1;
-
-		Bind();
-
-		if (p_attachment->Type() == EAttachmentType::Texture)
-		{
-			glFramebufferTexture2D(GL_FRAMEBUFFER,
-				GL_COLOR_ATTACHMENT0 + col_att_idx,
-				GL_TEXTURE_2D,
-				p_attachment->ID(), 0);
-		}
-		else if (p_attachment->Type() == EAttachmentType::Renderbuffer)
-		{
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER,
-				GL_COLOR_ATTACHMENT0 + col_att_idx,
-				GL_RENDERBUFFER,
-				p_attachment->ID());
-		}
-
-		VX_ASSERT_WARN(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
-			"[FRAMEBUFFER ERROR]: Framebuffer did not complete!!!!");
-	}
-	void AttachDepth(IAttachment* p_attachment)
-	{
-		ValidateSize(p_attachment);
-
-
-		VX_ASSERT_WARN(mDepthAttachment == nullptr, "[FRAMEBUFFER WARNING]: already has a depth attachment!!!!");
-
-		mDepthAttachment = p_attachment;
-
-		EAttachmentBufferType buffer_type = AttachmentTypeFromFormat(mDepthAttachment->Format());
-		
-		Bind();
-
-		if (p_attachment->Type() == EAttachmentType::Texture)
-		{
-			glFramebufferTexture2D(GL_FRAMEBUFFER,
-				GLConvert::Attachment(buffer_type),
-				GL_TEXTURE_2D,
-				p_attachment->ID(), 0);
-		}
-		else if (p_attachment->Type() == EAttachmentType::Renderbuffer)
-		{
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER,
-				GLConvert::Attachment(buffer_type),
-				GL_RENDERBUFFER,
-				p_attachment->ID());
-		}
-
-
-		VX_ASSERT_WARN(glCheckFramebufferStatus(GL_FRAMEBUFFER) == GL_FRAMEBUFFER_COMPLETE,
-			"[FRAMEBUFFER ERROR]: Framebuffer did not complete!!!!");
-	}
+	void AttachColour(IAttachment* p_attachment);
+	void AttachDepth(IAttachment* p_attachment);
 
 
 	void ValidateSize(IAttachment* p_attachment)
@@ -258,7 +179,7 @@ public:
 		}
 	}
 	//resize all buffer
-	void Resize(uint32 width, uint32 height)
+	void Resize(uint32, uint32)
 	{
 		//for (uint32 i = 0; i < Count; ++i)
 		//{
@@ -274,43 +195,13 @@ public:
 	}
 
 	
-	void Bind(FramebufferTarget target = FramebufferTarget::Default) const { GLCall(glBindFramebuffer(GLConvert::FBOTarget(target), mID)); }
+	void Bind(FramebufferTarget target = FramebufferTarget::Default) const;
 	unsigned int ID() const { return mID; }
 
+	static void Blit(const FrameBlitInfo& blit_info);
 
 
-	static void Blit(const FrameBlitInfo& blit_info)
-	{
-		if (!blit_info.readFBO)
-			return;
-
-		blit_info.readFBO->Bind(FramebufferTarget::Read);
-		(blit_info.writeFBO) ? blit_info.writeFBO->Bind(FramebufferTarget::Draw) : glBindFramebuffer(GL_DRAW_FRAMEBUFFER, 0);
-		glBlitFramebuffer(
-			blit_info.srcCoord.X(), blit_info.srcCoord.Y(),
-			blit_info.srcSize.X(), blit_info.srcSize.Y(),
-			blit_info.dstCoord.X(), blit_info.dstCoord.Y(),
-			blit_info.dstSize.X(), blit_info.dstSize.Y(),
-			blit_info.mask, GLConvert::FilterMode(blit_info.filter));
-
-		//unsigned int fbo0 = blit_info.readFBO->ID();
-		//unsigned int fbo1 = (blit_info.writeFBO) ? blit_info.writeFBO->ID() : 0;
-		//glBlitNamedFramebuffer(fbo0, fbo1,
-		//	blit_info.srcCoord.X(), blit_info.srcCoord.Y(),
-		//	blit_info.srcSize.X(), blit_info.srcSize.Y(),
-		//	blit_info.dstCoord.X(), blit_info.dstCoord.Y(),
-		//	blit_info.dstSize.X(), blit_info.dstSize.Y(),
-		//	blit_info.mask, GLConvert::FilterMode(blit_info.filter));
-	}
-
-
-	void Destroy()
-	{
-		GLCall(glDeleteFramebuffers(1, &mID));
-		mColourAttachments.clear();
-		mDepthAttachment = nullptr;
-		mID = 0;
-	}
+	void Destroy();
 private:
 	unsigned int mID = 0;
 	std::vector<IAttachment*> mColourAttachments;
@@ -362,32 +253,16 @@ public:
 		mFramebuffer.AttachDepth(&mDepthAttachment);
 	}
 
-	void Resize(uint32_t width, uint32_t height) override
+	void Resize(uint32_t, uint32_t) override
 	{
 
 	}
 
-	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override
-	{
-		mFramebuffer.Bind();
-		uint32_t w = mDepthAttachment.Width();
-		uint32_t h = mDepthAttachment.Height();
-		GLCall(glViewport(x_offset, y_offset, w, h));
-		GLCall(glDrawBuffer(GL_NONE));
-		GLCall(glReadBuffer(GL_NONE));
-	}
+	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override;
 
-	void BindAttachment(uint32_t idx, uint32_t slot)
-	{
-		//read shadow map
-		//ignore idx; since only one attachment is availabe
-		//glActiveTexture(GL_TEXTURE0 + slot);
-		//glBindTexture(GL_TEXTURE_2D, mDepthAttachment.ID());
-		glBindTextureUnit(slot, mDepthAttachment.ID());
-		//mTexture.Bind(slot);
-	}
+	void BindAttachment(uint32_t /*idx*/, uint32_t slot);
 
-	IAttachment* GetAttachment(uint32_t idx) { return &mDepthAttachment; }
+	IAttachment* GetAttachment(uint32_t /*idx*/) { return &mDepthAttachment; }
 
 	void Destroy()
 	{
@@ -480,7 +355,7 @@ struct AttachmentPolicy<NoColour>
 
 	POLICY_HAS_ATTACHMENT(false);
 
-	static void Create(Buffer& buff, const Desc& desc){}
+	static void Create(Buffer& /*buff*/, const Desc& /*desc*/){}
 };
 
 template<>
@@ -494,8 +369,8 @@ struct AttachmentPolicy<NoDepth>
 
 	static constexpr bool hasDepth = false;
 
-	static void Create(Buffer& buff, const Desc& desc) {}
-	static void Resize(Buffer& buff, uint32_t w, uint32_t h) {}
+	static void Create(Buffer& /*buff*/, const Desc& /*desc*/) {}
+	static void Resize(Buffer& /*buff*/, uint32_t /*w*/, uint32_t /*h*/) {}
 };
 
 
@@ -507,7 +382,7 @@ public:
 	~RenderTarget() = default;
 
 
-	void Create(uint32_t width, uint32_t height) override
+	void Create(uint32_t, uint32_t) override
 	{
 		//mBuffer.CreateRenderTarget(width, height);
 		//mAttachment.Set(&mBuffer);
@@ -552,28 +427,7 @@ public:
 			DepthPolicy::Resize(mDepthBuffer, width, height);
 	}
 
-	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override
-	{
-		uint32_t w, h = 0;
-		if constexpr (AttachmentPolicy<ColourDesc>::kHasAttachment)
-		{
-			w = mColourAttachment.Width();
-			h = mColourAttachment.Height();
-		}
-		else if constexpr (AttachmentPolicy<DepthDesc>::kHasAttachment)
-		{
-			w = mDepthAttachment.Width();
-			h = mDepthAttachment.Height();
-		}
-		else
-			VX_LOG_WARN("No attachment found; undefined viewport");
-
-
-		mFramebuffer.Bind();
-		GLCall(glViewport(x_offset, y_offset, w, h));
-		
-		if (mBindCallback) mBindCallback(this);
-	}
+	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override;
 
 	void BindAttachment(uint32_t idx, uint32_t slot)
 	{
@@ -636,8 +490,11 @@ private:
 };
 
 
+extern template class RenderTarget<TextureRTDesc, RenderbufferRTDesc>;
+
 template<size_t N>
 class MultiRenderTarget
 {
 	std::array<Texture, N> mTexture;
 };
+

@@ -194,24 +194,24 @@ namespace vx {
 #if CONTACT_USE_SOLVERBODY
 
 #else
-		void SolveVelocityConstraint(const struct SolverSettings& settings)
+		void SolveVelocityConstraint(const struct SolverSettings& mConstraintAxesSettings)
 		{
 			VX_PROFILE_FUNCTION();
-			SolverContactManifold(settings);
+			SolverContactManifold(mConstraintAxesSettings);
 		}
 
-		void SolvePositionConstraint(const SolverSettings& settings)
+		void SolvePositionConstraint(const SolverSettings& mConstraintAxesSettings)
 		{
 			VX_PROFILE_FUNCTION();
-			for (int i = 0; i < settings.positionIterations; ++i)
+			for (int i = 0; i < mConstraintAxesSettings.positionIterations; ++i)
 			{
 
 				for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 				{
 					PositionalCorrection(mConstraints[contact_idx],
-						settings.baumgarte, settings.positionCorrectionSlop,
-						settings.positionCorrectionGlobalLimits[0], settings.positionCorrectionGlobalLimits[1],
-						settings.positionCorrectionBodyLimitScale);
+						mConstraintAxesSettings.baumgarte, mConstraintAxesSettings.positionCorrectionSlop,
+						mConstraintAxesSettings.positionCorrectionGlobalLimits[0], mConstraintAxesSettings.positionCorrectionGlobalLimits[1],
+						mConstraintAxesSettings.positionCorrectionBodyLimitScale);
 				}
 			}
 		}
@@ -304,7 +304,7 @@ namespace vx {
 
 			Vec3 gravity = Vec3(0.0f, -9.8f, 0.0f);
 			
-		}settings;
+		}mConstraintAxesSettings;
 
 
 		/// at the start of add constraint buffer, was checked to see 
@@ -385,6 +385,9 @@ namespace vx {
 #if CONTACT_USE_SOLVERBODY
 			SolverBodyIndex BodyA() const { return mBody0; }
 			SolverBodyIndex BodyB() const { return mBody1; }
+
+			//const SolverBodyIndex& BodyA() const { return mBody0; }
+			//const SolverBodyIndex& BodyB() const { return mBody1; }
 #else
 			Body* BodyA() const { return mBody0; }
 			Body* BodyB() const { return mBody1; }
@@ -658,13 +661,13 @@ namespace vx {
 		//	float tolerance = Sqr(0.02); //2 cm
 		//	return Abs(dispW.LengthSq()) < Abs(manifold.mRelativeDistanceSq) + tolerance;
 		//}
-		void FinaliseStepManifoldCache(const BodyManager& body_manager)
+		void FinaliseStepManifoldCache(const BodyManager& /*body_manager*/)
 		{
 			mManifoldWriteCache ^= 1;
 
 			///old read/new write
 			ManifoldMap& read_manifold_cache = mManifoldCache[mManifoldWriteCache];
-			ManifoldMap& _manifold_cache = mManifoldCache[mManifoldWriteCache^1];
+			//ManifoldMap& _manifold_cache = mManifoldCache[mManifoldWriteCache^1];
 
 			mStats.numPersistentContact = 0;
 			for (auto& e : read_manifold_cache)

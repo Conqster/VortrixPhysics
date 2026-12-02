@@ -89,13 +89,14 @@ namespace vx {
 		SolverBodyIndex idxA = solver->GetOrCreateSolverBody(mBodyA->ID(), ctx);
 		SolverBodyIndex idxB = solver->GetOrCreateSolverBody(mBodyB->ID(), ctx);
 
-		for(int i = 0; i < 3; ++i)
+		for(size_t i = 0; i < 3; ++i)
 		{
 			auto& row = rows[i];
 			row.bodyAidx = idxA;
 			row.bodyBidx = idxB;
 
-			row.info = ConstraintRowInfo(mConstraintIdx, i, 3, true);
+			row.info = ConstraintRowInfo(mConstraintIdx, 
+				static_cast<uint8>(i), 3, true);
 			VX_ASSERT(row.info.ConstraintIndex() == mConstraintIdx && row.info.RowLocalIndex() == i);
 			VX_ASSERT(row.info.RowCount() == 3 && row.info.NeedPositionCorrection() == true);
 		}
@@ -115,7 +116,7 @@ namespace vx {
 		mAccumulatedLambda[row.info.RowLocalIndex()] = row.lambda;
 	}
 
-	void PointConstraint::SolvePositionConstraint(float dt, float baumgarte)
+	void PointConstraint::SolvePositionConstraint(float /*dt*/, float baumgarte)
 	{
 		
 		Vec3 rA = mBodyA->Orientation().Rotate(mLocalAnchorA);
@@ -194,8 +195,10 @@ namespace vx {
 		Vec3 rAw = rA + mBodyA->Position();
 		Vec3 rBw = rB + mBodyB->Position();
 
-		debug_renderer->DrawAACross(rAw, &Colour(1.0f, 0.2f, 0.2f), 1, draw_settings.anchorSize);
-		debug_renderer->DrawAACross(rBw, &Colour(0.2f, 1.0f, 0.4f), 1, draw_settings.anchorSize);
+		Colour col_a(1.0f, 0.2f, 0.2f);
+		Colour col_b(0.2f, 1.0f, 0.4f);
+		debug_renderer->DrawAACross(rAw, &col_a, 1, draw_settings.anchorSize);
+		debug_renderer->DrawAACross(rBw, &col_b, 1, draw_settings.anchorSize);
 
 		//error
 		if (!rAw.IsApprox(rBw))
@@ -335,8 +338,8 @@ namespace vx {
 		{
 			//Vec3 separation = (Vec3(mBodyB->Position() - mBodyA->Position()) + mLocalAnchorB - mLocalAnchorA);
 
-			Vec3 rA = mBodyA->Orientation().Rotate(mLocalAnchorA);
-			Vec3 rB = mBodyB->Orientation().Rotate(mLocalAnchorB);
+			Vec3 _rA = mBodyA->Orientation().Rotate(mLocalAnchorA);
+			Vec3 _rB = mBodyB->Orientation().Rotate(mLocalAnchorB);
 
 			invIA_x_rAx = Mat44(0.0f);
 			invIB_x_rBx = Mat44(0.0f);
@@ -344,18 +347,18 @@ namespace vx {
 			//recompute properties
 			if (bodyA_nonstatic)
 			{
-				Mat44 rAx = Mat44::SkewSymmetric3x3(rA);
+				Mat44 rAx = Mat44::SkewSymmetric3x3(_rA);
 				invIA_x_rAx = invIA.Multiply3x3(rAx);
 			}
 			if (bodyB_nonstatic)
 			{
-				Mat44 rBx = Mat44::SkewSymmetric3x3(rB);
+				Mat44 rBx = Mat44::SkewSymmetric3x3(_rB);
 				invIB_x_rBx = invIB.Multiply3x3(rBx);
 			}
 
 			///recompute error 
-			Vec3 pA = mBodyA->Position() + rA;
-			Vec3 pB = mBodyB->Position() + rB;
+			Vec3 pA = mBodyA->Position() + _rA;
+			Vec3 pB = mBodyB->Position() + _rB;
 			Vec3 separation = pB - pA;
 
 			Vec3 axis = separation.Normalised();

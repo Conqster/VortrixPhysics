@@ -3,8 +3,6 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include <GL/glew.h>
-
 
 #define VX_GPU_DEBUG_DEPRECATED 1
 //TODO(Conqster): later use a physcis core logger

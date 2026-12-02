@@ -251,7 +251,7 @@ bool serialiser::Serialise(const vx::BodyManager* body_manager, const Camera& ap
 		vx::Vec3 pos = vx::Vec3::Zero();
 
 		//get first five bodies
-		for (vx::uint32 i = body_idx; i < (body_idx + body_count); ++i)
+		for (vx::uint32 i = body_idx; i < static_cast<vx::uint32>(body_idx + body_count); ++i)
 			pos += body_manager->GetBody(scenario->RagdollCreatedBodies()[i]).Position();
 
 		pos /= float(body_count);
@@ -281,12 +281,12 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 		return false;
 	}
 
-	std::ifstream i(_file_path.string());
+	std::ifstream if_stream(_file_path.string());
 	Json j;
 
 	try
 	{
-		i >> j;
+		if_stream >> j;
 	}
 	catch (Json::parse_error& e)
 	{
@@ -348,7 +348,7 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 	std::vector<vx::BodyID> serialise_body_to_bodyID;
 	serialise_body_to_bodyID.reserve(bodies.size());
 
-	for (vx::uint32 i = 0; i < bodies.size(); ++i)
+	for (size_t i = 0; i < bodies.size(); ++i)
 	{
 		const SerialisedShape& serialised_shape = shapes[i];
 
@@ -393,7 +393,7 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 		const SerialisedBody& serialised_body = bodies[i];
 
 		vx::BodySettings body_settings;
-		vx::uint32 serialisedShapeIndex = vx::uint32(-1);
+		//vx::uint32 serialisedShapeIndex = vx::uint32(-1);
 		body_settings.position = vx::Vec3::LoadFloat3Raw(serialised_body.position);
 		body_settings.orientation = serialised_body.orientation;
 		body_settings.friction = serialised_body.friction;
@@ -461,5 +461,6 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 	for (auto& ragdoll : ragdoll_settings)
 		scenario->CreateRagdoll(ragdoll, nullptr);
 
+	return true;
 }
 

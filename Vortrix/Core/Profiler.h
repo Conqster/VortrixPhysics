@@ -214,8 +214,8 @@ namespace vx
 
 			struct ExportSnapshot
 			{
-				std::string_view name;
 				ProfileData metrics;
+				std::string_view name;
 			};
 			
 			std::vector<ExportSnapshot> SnapshotProfiles()
@@ -231,7 +231,7 @@ namespace vx
 						for (const auto& [name, atomic_profile_ptr] : mProfiles)
 						{
 							if (atomic_profile_ptr)
-								snapshots.push_back({ name, atomic_profile_ptr->load(std::memory_order_relaxed) });
+								snapshots.push_back({ atomic_profile_ptr->load(std::memory_order_relaxed), name });
 						}
 
 

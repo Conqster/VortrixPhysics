@@ -9,7 +9,7 @@
 
 namespace vx::Particles
 {
-	void ParticleGravitySolver::UpdateSolver(float time_step)
+	void ParticleGravitySolver::UpdateSolver(float)
 	{
 		for (auto& p : *mParticles)
 		{

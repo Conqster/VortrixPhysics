@@ -68,8 +68,9 @@ public:
 	}
 
 	int mMaxSubStep = 3;
+	float mTimeFrameBudgetMs = 12.0f;
 private:
-	int mFrequency = 60.0f;
+	int mFrequency = 60;
 	float mFixedTimeStep = 1.0f / 60.0f;
 
 	State mState;
@@ -104,7 +105,7 @@ namespace vx {
 		class Particle;
 	}
 	class Body;
-	class PhysicsWorldSettings;
+	struct PhysicsWorldSettings;
 	class PhysicsWorld;
 	//class DebugGizmosRenderer;
 }

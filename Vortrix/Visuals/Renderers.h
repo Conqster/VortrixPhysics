@@ -7,7 +7,7 @@
 
 #include "ETextAlignment.h"
 
-struct RenderableMesh;
+class RenderableMesh;
 class ApplicationWindow;
 struct DrawCommand;
 class IRenderTarget;

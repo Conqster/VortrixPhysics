@@ -19,7 +19,7 @@ namespace vx::Particles
 		mDampingRatio = Clamp01(critical_damp_ratio);
 	}
 
-	void SpringConstraint::UpdateSolver(float time_step)
+	void SpringConstraint::UpdateSolver(float)
 	{
 		if (!mParticleA || !mParticleB)
 			return;
@@ -90,7 +90,7 @@ namespace vx::Particles
 			//split rest length based on mass contribution 
 			float total_mass = mParticleA->Mass() + mParticleB->Mass();
 			//distribute force if total mass is not too small else split
-			float ratio = (total_mass > kEpsilon) ? (mParticleB->Mass() / total_mass) : 0.5;
+			float ratio = (total_mass > kEpsilon) ? (mParticleB->Mass() / total_mass) : 0.5f;
 
 			Vec3 dir = (mParticleB->GetPosition() - mParticleA->GetPosition()).Normalised();
 			debug_renderer->DrawLine(mParticleA->GetPosition(), (mParticleA->GetPosition() + (dir * static_cast<float>(mRestLength * ratio))), Colour(1.0f, 1.0f, 0.0f));

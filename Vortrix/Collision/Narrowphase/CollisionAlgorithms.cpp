@@ -49,7 +49,8 @@ namespace vx::Narrowphase {
 
 
 
-	bool SphereVsSphere(const Shape* in_sphere_a, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_sphere_b, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
+	bool SphereVsSphere(const Shape* in_sphere_a, const Vec3& in_posA, const Quat&,
+		const Shape* in_sphere_b, const Vec3& in_posB, const Quat&, ContactManifold& o_manifold)
 	{
 		const SphereShape* sphere_a = static_cast<const SphereShape*>(in_sphere_a);
 		const SphereShape* sphere_b = static_cast<const SphereShape*>(in_sphere_b);
@@ -80,7 +81,8 @@ namespace vx::Narrowphase {
 		return true;
 	}
 
-	bool SphereVsPlane(const Shape* in_sphere, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_plane, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
+	bool SphereVsPlane(const Shape* in_sphere, const Vec3& in_posA, const Quat&,
+		const Shape* in_plane, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
 	{
 		const SphereShape* sphere_shape = nullptr;
 		const PlaneShape* plane_shape = nullptr;
@@ -108,8 +110,6 @@ namespace vx::Narrowphase {
 
 		Vec3 world_pt_on_plane = plane_transform.Transform(local_pt_on_plane);
 
-		float penetration = radius - dist;
-
 		o_manifold.normal = world_nor;
 		o_manifold.AddPoint(
 			sphere_pos + world_nor * radius,
@@ -118,7 +118,8 @@ namespace vx::Narrowphase {
 	}
 
 
-	bool CapsuleVsSphere(const Shape* in_capsule, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_sphere, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
+	bool CapsuleVsSphere(const Shape* in_capsule, const Vec3& in_posA, const Quat& in_orientationA,
+		const Shape* in_sphere, const Vec3& in_posB, const Quat&, ContactManifold& o_manifold)
 	{
 		const CapsuleShape* capsule = nullptr;
 		const SphereShape* sphere = nullptr;
@@ -294,7 +295,8 @@ namespace vx::Narrowphase {
 
 
 
-	bool BoxVsSphere(const Shape* in_box, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_sphere, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
+	bool BoxVsSphere(const Shape* in_box, const Vec3& in_posA, const Quat& in_orientationA,
+		const Shape* in_sphere, const Vec3& in_posB, const Quat&, ContactManifold& o_manifold)
 	{
 		const BoxShape* box = static_cast<const BoxShape*>(in_box);
 		const SphereShape* sphere = static_cast<const SphereShape*>(in_sphere);
@@ -485,7 +487,7 @@ namespace vx::Narrowphase {
 		int best_axis_type = -1; //0= A face, 1= B face, 2 = edge-edge
 		int best_a = -1, best_b = -1;
 
-		Vec3 perp_vector = Vec3(0.0f);
+		//Vec3 perp_vector;// = Vec3(0.0f);
 
 		enum class InBoxes : uint8 { A = 0, B = 1 };
 		const Mat44 boxes_T[2] = {
@@ -493,8 +495,9 @@ namespace vx::Narrowphase {
 			Mat44::RotationTranslation(in_orientationB, in_posB)
 		};
 
+		Vec3 best_axis{};
 		{
-#pragma region SAT
+//#pragma region SAT
 			const Mat44& box_aT = boxes_T[static_cast<int>(InBoxes::A)];
 			const Mat44& box_bT = boxes_T[static_cast<int>(InBoxes::B)];
 
@@ -526,7 +529,6 @@ namespace vx::Narrowphase {
 			Vec3 boxA_half = box_a->HalfExtents();
 			Vec3 boxB_half = box_b->HalfExtents();
 
-			Vec3 best_axis;
 			float ra, rb;
 
 			// Test axes L = A0, L = A1, L = A2
@@ -591,9 +593,9 @@ namespace vx::Narrowphase {
 					if (len_sq < k_edge_eps_sq) continue; //nearly parellel 
 					axis /= Sqrt(len_sq);
 
-					float ra = boxA_half[(i + 1) % 3] * AbsR[(i + 2) % 3][j] +
+					float _ra = boxA_half[(i + 1) % 3] * AbsR[(i + 2) % 3][j] +
 						boxA_half[(i + 2) % 3] * AbsR[(i + 1) % 3][j];
-					float rb = boxB_half[(j + 1) % 3] * AbsR[i][(j + 2) % 3] +
+					float _rb = boxB_half[(j + 1) % 3] * AbsR[i][(j + 2) % 3] +
 						boxB_half[(j + 2) % 3] * AbsR[i][(j + 1) % 3];
 
 					//errixson formula t project dist of t oonto axis on A's frame
@@ -601,7 +603,7 @@ namespace vx::Narrowphase {
 						box_b_relA[(i + 2) % 3] * R[(i + 1) % 3][j] -
 						box_b_relA[(i + 1) % 3] * R[(i + 2) % 3][j]);
 
-					float overlap = ra + rb - Abs(proj);
+					float overlap = _ra + _rb - Abs(proj);
 					if (overlap < -kEpsilon) return false;
 
 					/// hack bias 
@@ -619,8 +621,11 @@ namespace vx::Narrowphase {
 				}
 			}
 
-#pragma endregion
-			perp_vector = best_axis;
+//#pragma endregion
+
+			///TO-DO: Jay fix, investigate in remove redundate checks 
+			/// and make decision perp_vector/best_axis, same conceptually just depends on perspective
+			//	perp_vector = best_axis;
 		}
 
 #if VX_DEBUG_CONTACT_GENERATION
@@ -660,7 +665,8 @@ namespace vx::Narrowphase {
 			Vec3 ref_center = ref_transform.GetTranslation();
 
 			//ref face nor in world space
-			Vec3 face_n = perp_vector;
+			//Vec3 face_n = perp_vector;
+			Vec3 face_n = best_axis;
 
 			int axis_0 = (ref_axis_idx + 1) % 3;
 			Vec3 ref_tangent = ref_transform.GetColumn(axis_0).Normalised();
@@ -680,7 +686,7 @@ namespace vx::Narrowphase {
 
 			std::array<Vec3, 8> clipped_vert_pts;
 			int clipped_verts = ClipFaceToBoxSidePlanes(
-				inc_face_vert.data(), inc_face_vert.size(),
+				inc_face_vert.data(), static_cast<int>(inc_face_vert.size()),
 				ref_face_point, ref_tangent, ref_tangent_half,
 				ref_bitangent, ref_bitangent_half, clipped_vert_pts.data());
 
@@ -767,7 +773,8 @@ namespace vx::Narrowphase {
 			Vec3 half_b = box_b->HalfExtents();
 
 			//normalise 
-			Vec3 n = perp_vector;
+			//Vec3 n = perp_vector;
+			Vec3 n = best_axis;
 			Vec3 edge_dirA = boxes_T[static_cast<int>(InBoxes::A)].GetColumn(best_a).Normalised();
 			Vec3 edge_dirB = boxes_T[static_cast<int>(InBoxes::B)].GetColumn(best_b).Normalised();
 
@@ -917,14 +924,14 @@ namespace vx::Narrowphase {
 		{
 			Vec3 seg_closest_i = Vec3::Clamp(candidates[i], -he, he);
 			Vec3 d = candidates[i] - seg_closest_i;
-			float dist = d.Length();
+			float _dist = d.Length();
 
 
-			float penetration = r - dist;
+			penetration = r - _dist;
 			if (penetration <= 0.0f)
 				continue;
 
-			Vec3 n = (dist > 1e-6f) ? d / dist : n_ls;
+			Vec3 n = (_dist > 1e-6f) ? d / _dist : n_ls;
 
 			//Vec3 nW = box_tran.Multiply3x3(seg_closest_i).Normalised();
 			Vec3 nW = in_orientationA.Rotate(seg_closest_i).Normalised();

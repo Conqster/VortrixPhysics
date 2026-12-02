@@ -10,6 +10,10 @@
 #include "Vortrix/Core/NonCopyable.h"
 #include "Vortrix/Core/Core.h"
 
+
+#include "SampleFramework/GfxForwardDeclares.h"
+
+
 struct VertexAttribute
 {
 	enum class Type : vx::uint8 { Float, UInt8, Int32, UInt32 };
@@ -44,29 +48,11 @@ enum class BufferFrequency : vx::uint8
 	Stream  //multiple times per frame (substepping/physics gizmos)
 };
 
-
 /// Vertex -> static/baked geometries -> DeviceLocal + Static (GL static draw) 
 /// Index -> static/baked geometries -> DeviceLocal + Static (GL static draw) 
 /// Uniform -> freq update mid data, most case CPU_GPU + dynamic/stream 
 /// Storage -> compute/physics/instancing -> DeviceLocal/CPU_GPU + stream
-static constexpr GLenum InferGLUsage(BufferMemory memory, BufferFrequency freq)
-{
-	switch (memory)
-	{
-	case BufferMemory::DeviceLocal: return GL_STATIC_DRAW;
-
-	case BufferMemory::HostVisible:
-		return (freq == BufferFrequency::Stream) ? GL_STREAM_DRAW : GL_DYNAMIC_DRAW;
-
-	case BufferMemory::HostCached:
-		return (freq == BufferFrequency::Stream) ? GL_STREAM_READ : GL_DYNAMIC_READ;
-
-	case BufferMemory::HostPersistent:
-		return GL_DYNAMIC_READ;
-	}
-	return GL_DYNAMIC_READ;
-}
-
+constexpr GLenum InferGLUsage(BufferMemory memory, BufferFrequency freq);
 
 
 
@@ -79,10 +65,7 @@ struct GraphicsBuffer : vx::NonCopyable
 
 	bool IsValid() const { return (iD != 0); }
 
-	static void CreateBuffers(uint32_t* ids, int count)
-	{
-		glCreateBuffers(count, ids);
-	}
+	static void CreateBuffers(uint32_t* ids, int count);
 
 	void Generate(BufferUsage _type, size_t _size, const void* data = nullptr,
 		BufferMemory mem = BufferMemory::HostVisible, BufferFrequency usage_freq = BufferFrequency::Dynamic);
@@ -93,9 +76,9 @@ struct GraphicsBuffer : vx::NonCopyable
 		BufferMemory mem = BufferMemory::HostVisible, BufferFrequency usage_freq = BufferFrequency::Dynamic);
 
 
-	void BindVertexLayout(const VertexAttribute* attrib, int count, const uint32_t VAO, uint32_t stride);
+	void BindVertexLayout(const VertexAttribute* attrib, size_t count, const vx::uint32 VAO, vx::uint32 stride);
 
-	void Bind(uint32_t slot_point = 0) const;
+	void Bind(vx::uint32 slot_point = 0) const;
 
 	//static void UnBind() {glBindBuffer}
 
@@ -118,23 +101,7 @@ struct GraphicsBuffer : vx::NonCopyable
 
 	void Destroy();
 
-	size_t AlignOffset(size_t offset) const
-	{
-
-		static GLint ubo_alignment = 0;
-		glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &ubo_alignment);
-		static GLint ssbo_alignment = 0;
-		glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &ssbo_alignment);
-
-		size_t alignment = 16;
-		if (type == BufferUsage::Uniform)
-			alignment = ubo_alignment;
-		else if (type == BufferUsage::Storage)
-			alignment = ssbo_alignment;
-
-		//round up bitwise math
-		return (offset + alignment - 1) & ~(alignment - 1);
-	}
+	size_t AlignOffset(size_t offset) const;
 
 
 	//void AssignGPULabel(const std::string& name)

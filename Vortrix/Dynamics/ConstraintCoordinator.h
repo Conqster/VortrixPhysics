@@ -43,7 +43,7 @@ namespace vx {
 			VX_ASSERT(count < dyn_stack_allo_limit);
 			Constraint** c = (Constraint**)VX_STACK_ALLOC(count * sizeof(Constraint*));
 		
-			for (int i = 0; i < count; ++i)
+			for (size_t i = 0; i < size_t(count); ++i)
 				c[i] = new T(constraint_Ts[i]);
 
 			Add((Constraint**)c, count);
@@ -51,7 +51,7 @@ namespace vx {
 
 
 		Constraints& GetConstraints() { return mConstraints; }
-		uint32 ConstraintCount() const { return mConstraints.size(); }
+		uint32 ConstraintCount() const { return uint32(mConstraints.size()); }
 		uint32 GetTotalPredicted1DRow() const { return mTotalPredicted1DRow; }
 		uint32 PrepConstraintSolving(ConstraintSolver& solver, PhysicsStepContext& ctx);
 		void DebugGizmos(DebugGizmosRenderer* debug_renderer, const NonContactConstraintDrawSettings& draw_settings);

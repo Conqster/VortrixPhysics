@@ -59,22 +59,22 @@ namespace vx {
 #endif // !PROFILE_MEM_ALLOC
 
 
-VX_INLINE void* operator new (size_t size) { return VX_ALLOC(size); }
-VX_INLINE void operator delete (void* pointer) noexcept { VX_FREE(pointer); }
-VX_INLINE void operator delete(void* pointer, [[maybe_unused]] size_t size) noexcept { VX_FREE(pointer); }
-
-VX_INLINE void* operator new[](size_t size) { return VX_ALLOC(size); }
-VX_INLINE void operator delete[](void* pointer) noexcept { VX_FREE(pointer); }
-VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] size_t size) noexcept { VX_FREE(pointer); }
-
-VX_INLINE void* operator new(size_t size, std::align_val_t alignment) { return VX_ALIGN_ALLOC(size, static_cast<size_t>(alignment)); }
-VX_INLINE void operator delete(void* pointer, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
-VX_INLINE void operator delete(void* pointer, size_t size, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
-
-
-VX_INLINE void* operator new[](size_t size, std::align_val_t alignment) noexcept { return VX_ALIGN_ALLOC(size, static_cast<size_t>(alignment)); }
-VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] size_t size, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
-VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
+//VX_INLINE void* operator new (size_t size) { return VX_ALLOC(size); }
+//VX_INLINE void operator delete (void* pointer) noexcept { VX_FREE(pointer); }
+//VX_INLINE void operator delete(void* pointer, [[maybe_unused]] size_t size) noexcept { VX_FREE(pointer); }
+//
+/////VX_INLINE void* operator new[](size_t size) { return VX_ALLOC(size); }
+//VX_INLINE void operator delete[](void* pointer) noexcept { VX_FREE(pointer); }
+//VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] size_t size) noexcept { VX_FREE(pointer); }
+//
+//VX_INLINE void* operator new(size_t size, std::align_val_t alignment) { return VX_ALIGN_ALLOC(size, static_cast<size_t>(alignment)); }
+//VX_INLINE void operator delete(void* pointer, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
+//VX_INLINE void operator delete(void* pointer, size_t size, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
+//
+//
+//VX_INLINE void* operator new[](size_t size, std::align_val_t alignment) noexcept { return VX_ALIGN_ALLOC(size, static_cast<size_t>(alignment)); }
+//VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] size_t size, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
+//VX_INLINE void operator delete[](void* pointer, [[maybe_unused]] std::align_val_t align) noexcept { VX_ALIGN_FREE(pointer); }
 
 
 #else

@@ -219,7 +219,7 @@ namespace vx {
 		VX_ASSERT(!sbB.w.IsNaN(), "ang_velB is nan");
 	}
 
-	void ConstraintSolver::SolverVelocityLinear1DRows(Linear1DRow* rows, size_t begin_offset, size_t count, SolverBody* bodies)
+	void ConstraintSolver::SolverVelocityLinear1DRows(Linear1DRow* rows, size_t /*begin_offset*/, size_t count, SolverBody* bodies)
 	{
 		VX_PROFILE_FUNCTION();
 		//for (Linear1DRow** r = rows, **r_end = rows + count; r < r_end; ++r)
@@ -265,7 +265,7 @@ namespace vx {
 		body1.w += impluse * Vec3::LoadFloat3Raw(row.invIrBXn);
 	}
 
-	void ConstraintSolver::WarmStart(Linear1DRow* rows, size_t begin_offset, size_t count, SolverBody* bodies)
+	void ConstraintSolver::WarmStart(Linear1DRow* rows, size_t /*begin_offset*/, size_t count, SolverBody* bodies)
 	{
 		VX_PROFILE_FUNCTION();
 		for (Linear1DRow* r = rows, *r_end = rows + count; r < r_end; ++r)
@@ -299,14 +299,15 @@ namespace vx {
 	{
 		VX_PROFILE_FUNCTION();
 
-		ConstraintSolver::WarmStart(mLinear1DRows, 0, mLinear1DRowsCounts, mBodies.data());
+		ConstraintSolver::WarmStart(mLinear1DRows, 0, static_cast<size_t>(mLinear1DRowsCounts), mBodies.data());
 
-		for (int i = 0; i < iterations; ++i)
-			ConstraintSolver::SolverVelocityLinear1DRows(mLinear1DRows, 0, mLinear1DRowsCounts, mBodies.data());
+		for (size_t i = 0; i < static_cast<size_t>(iterations); ++i)
+			ConstraintSolver::SolverVelocityLinear1DRows(mLinear1DRows, 0, 
+				static_cast<size_t>(mLinear1DRowsCounts), mBodies.data());
 
 		CommitStateConstraint(constraints, count);
 
-		ConstraintSolver::WriteBackBodies(mBodies.data(), mBodies.size(), *ctx.bodyManager);
+		ConstraintSolver::WriteBackBodies(mBodies.data(), static_cast<uint32>(mBodies.size()), *ctx.bodyManager);
 	}
 
 } //namespace vx

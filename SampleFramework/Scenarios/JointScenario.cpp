@@ -156,7 +156,7 @@ void JointScenario::Init(vx::PhysicsWorld* i_world)
 	shape_settings.SetDensity(0.0f);
 	static_bodies_settings.shape = vx::MakeRef<vx::BoxShape>(shape_settings);
 	static_bodies_settings.intialVelocity = vx::Vec3(1.0f);
-	vx::uint32 static_body_idx = mPhysicsWorld->Bodies().size();
+	size_t static_body_idx = mPhysicsWorld->Bodies().size();
 	mPhysicsWorld->CreateBody(static_bodies_settings);
 
 	RopeSetting(rope_constraint_settings);
@@ -287,7 +287,7 @@ void JointScenario::OnUI()
 void JointScenario::CreateLattice()
 {
 	float depth = -4.0f;
-	vx::uint32 first_body = mPhysicsWorld->Bodies().size();
+	size_t first_body = mPhysicsWorld->Bodies().size();
 
 	vx::BodySettings dyn_bodies_settings = vx::BodySettings::DefaultDynamicConstruct();
 

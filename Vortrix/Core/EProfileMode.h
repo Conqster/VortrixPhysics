@@ -5,13 +5,14 @@
 #pragma once
 
 #include "Core.h"
+#include "BitUtils.h"
 
 
 namespace vx
 {
 	namespace Profiler
 	{
-		enum class EProfileMode : uint8_t
+		enum class EProfileMode : uint8
 		{
 			None			= 0,
 			Deterministic	= Bit8(0),

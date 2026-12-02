@@ -148,7 +148,7 @@ void Ext_DrawAnimGraphSubDivision(ImVec2 min, ImVec2 size, ImDrawList* draw_list
 
 
     //origin line
-    float extra = 5.0f;
+    //float extra = 5.0f;
     //draw_list->AddLine(min, ImVec2(min.x, min.y + size.y + extra), IM_COL32(255, 0, 0, 150), 2.0f);
     //draw_list->AddLine(ImVec2(min.x - extra, min.y + size.y), ImVec2(min.x + size.x, min.y + size.y), IM_COL32(0, 255, 0, 150), 2.0f);
 
@@ -158,10 +158,10 @@ void Ext_DrawAnimGraphSubDivision(ImVec2 min, ImVec2 size, ImDrawList* draw_list
         IM_COL32(255, 255, 255, 100), v[0].c_str());
 
     //ImVec2 max = ImVec2(min.x + size.x, min.y + size.y);
-    float text_offset = 10.0f;
+    //float text_offset = 10.0f;
 
-    int subdivision_count = 10;
-    subdivision_count = v.size();
+    //int subdivision_count = 10;
+    size_t subdivision_count = v.size();
     for (size_t i = 1; i < subdivision_count; ++i)
     {
         float ratio = float(i) / subdivision_count;
@@ -236,7 +236,7 @@ void AnimCurveWindowUI(/*AnimCurve& curve,*/ bool* p_open)
 
 		//border 
 		ImVec2 border_max = ImVec2(start_win_property.x + panel_size.x, start_win_property.y + panel_size.y);
-		draw_list->AddRect(start_win_property, border_max, border_colour, 0, 2.0f);
+		draw_list->AddRect(start_win_property, border_max, border_colour, 0.0f, 0, 2.0f);
 
 		ImVec2 inner_border_min = ImVec2(start_win_property.x + graph_padding_offset.x, start_win_property.y + graph_padding_offset.y);
 		ImVec2 inner_border_max = ImVec2(border_max.x - graph_padding_offset.x, border_max.y - graph_padding_offset.y);

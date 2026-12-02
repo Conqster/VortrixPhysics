@@ -14,8 +14,9 @@ namespace vx::Particles
 	{
 	public:
 		Particle() = default;
-		Particle(Vec3 pos, float mass = 1.0f, float gravity_scale = 1.0f, float damping = 0.95) : mPosition(pos), mMass(mass),
-			mDamping(damping) {
+		Particle(Vec3 pos, float mass = 1.0f, float gravity_scale = 1.0f, float damping = 0.95) : 
+			mPosition(pos), mMass(mass),
+			mGravityScale(gravity_scale), mDamping(damping) {
 			mInverseMass = static_cast<float>((mass > 0.0) ? 1.0 / mass : 0.0);
 		}
 		friend class EditorUI;

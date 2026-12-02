@@ -108,7 +108,7 @@ void PointConstraintScenario::Init(vx::PhysicsWorld* i_world)
 	mConstraints.emplace_back(new vx::PointConstraint((&mPhysicsWorld->Bodies().back()) - 1, &mPhysicsWorld->Bodies().back(), point_constraint_setting));
 	
 	//mPhysicsWorld->CreateConstraintsT(pt_joints, 3);
-	mPhysicsWorld->AddConstraints(mConstraints.data(), mConstraints.size());
+	mPhysicsWorld->AddConstraints(mConstraints.data(), static_cast<vx::uint32>(mConstraints.size()));
 
 	/// Ground plane
 	CreateGroundPlane(100.0f);
@@ -156,7 +156,7 @@ void PointConstraintScenario::OnUI()
 		if (!mConstraints.empty())
 		{
 			static int curr_idx = 0;
-			if (EditorUI::SliderInt("Constraint Idx", &curr_idx, 0, mConstraints.size()-1))
+			if (EditorUI::SliderInt("Constraint Idx", &curr_idx, 0, static_cast<int>(mConstraints.size()-1)))
 				curr_idx = vx::Clamp(curr_idx, 0, int(mConstraints.size()-1));
 			ImGui::SameLine();
 			auto* constraint = mConstraints[curr_idx];

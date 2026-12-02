@@ -15,6 +15,8 @@
 #include "Assertion.h"
 #include "StackString.h"
 
+#include "Vortrix/Core/BitUtils.h"
+
 namespace vx {
 
 #pragma region TASK
@@ -605,8 +607,6 @@ namespace vx {
 
 
 		mMainThreadWaitingTask.store(true, std::memory_order_relaxed);
-		//for helping out 
-		Task* task;
 
 		///later while waiting for task 
 		///also support quit break as well
@@ -695,8 +695,9 @@ namespace vx {
 					SignalAvailableTask(avail_task - 1);
 
 
-					Task* task = nullptr;
-					task = mPendingTasks[WrapPowerof2(mThreadTaskHead[mNumWorkerThread].load(), kMaxTaskQueue - 1)].exchange(nullptr);
+					Task* task = mPendingTasks[
+						WrapPowerof2(mThreadTaskHead[mNumWorkerThread].load(), kMaxTaskQueue - 1)
+					].exchange(nullptr);
 
 					//null means no task at slot or other thread pickup 
 					if (task)

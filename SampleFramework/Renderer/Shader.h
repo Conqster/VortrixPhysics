@@ -6,9 +6,10 @@
 
 #include <string>
 #include <unordered_map>
-#include <GL/glew.h>
 
-#include <Vortrix/Maths/VortrixMaths.h>
+#include <Vortrix/Maths/Common.h>
+
+#include "SampleFramework/GfxForwardDeclares.h"
 
 class Shader
 {

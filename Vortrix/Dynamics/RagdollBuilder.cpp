@@ -144,7 +144,7 @@ namespace vx{
 
 		float limb_offset = settings.limbsOffset;
 
-		float upper_arm_thickness = upper_arm->HalfExtents().X();
+		//float upper_arm_thickness = upper_arm->HalfExtents().X();
 		Vec3 head_pos(0.0f, head->HalfExtents().Y() + torso_shape->HalfExtents().Y() + limb_offset, 0.0f);
 		float shoulder_x = torso_shape->HalfExtents().X();// +upper_arm_thickness;
 		float shoulder_y = torso_shape->HalfExtents().Y() * 0.6f;
@@ -349,7 +349,7 @@ vx::PointConstraint(
 		for (auto& b : bodies)
 			b->SetPosition(b->Position() + settings.position);
 
-		uint32 count = mPhysicsWorld->NonContactConstraints().size();
+		uint32 count = static_cast<uint32>(mPhysicsWorld->NonContactConstraints().size());
 		mPhysicsWorld->CreateConstraintsT(joints, 9);
 
 		if(ragdoll)
@@ -395,7 +395,7 @@ vx::PointConstraint(
 
 		float limb_offset = settings.limbsOffset;
 
-		float upper_arm_thickness = upper_arm->HalfExtents().X();
+		//float upper_arm_thickness = upper_arm->HalfExtents().X();
 		Vec3 head_pos(0.0f, head->HalfExtents().Y() + torso_shape->HalfExtents().Y() + limb_offset, 0.0f);
 		float shoulder_x = torso_shape->HalfExtents().X();// +upper_arm_thickness;
 		float shoulder_y = torso_shape->HalfExtents().Y() * 0.6f;
@@ -598,7 +598,7 @@ vx::PointConstraint(
 		//move body upward world frame
 		for (auto& b : bodies)
 			b->SetPosition(b->Position() + settings.position);
-		uint32 count = mPhysicsWorld->NonContactConstraints().size();
+		size_t count = mPhysicsWorld->NonContactConstraints().size();
 		mPhysicsWorld->CreateConstraintsT(joints, 9);
 
 
@@ -656,7 +656,7 @@ vx::PointConstraint(
 		Vec3 chestPos(0, pelvis_half_height + chest_half_height + chest_plevis_offset, 0);
 
 
-		float upper_arm_thickness = upper_arm->HalfExtents().X();
+		//float upper_arm_thickness = upper_arm->HalfExtents().X();
 		Vec3 head_pos = chestPos + Vec3(0.0f, head->HalfExtents().Y() + chest_half_height + limb_offset, 0.0f);
 		float shoulder_pos_x = chest->HalfExtents().X();// +upper_arm_thickness;
 		///pelvis is the origin 
@@ -903,7 +903,7 @@ vx::PointConstraint(
 
 		};
 
-		uint32 count = mPhysicsWorld->NonContactConstraints().size();
+		size_t count = mPhysicsWorld->NonContactConstraints().size();
 		mPhysicsWorld->CreateConstraintsT(joints, 10);
 
 		ragdoll.AddConstraint(mPhysicsWorld->NonContactConstraints()[count + 0], "Neck");

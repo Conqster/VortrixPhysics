@@ -42,7 +42,7 @@ namespace vx {
 		virtual AABB LocalBounds() const override { return mLocalBounds; }
 
 		virtual MassProperties GetMassProperties() const override { return {}; }
-		virtual Float3 ComputeInertiaTensorDiagonal(float mass) const override { return {}; }
+		virtual Float3 ComputeInertiaTensorDiagonal(float) const override { return {}; }
 
 		AABB ComputeLocalBounds();
 

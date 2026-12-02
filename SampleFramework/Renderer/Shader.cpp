@@ -4,6 +4,9 @@
 
 #include <SampleFramework/SampleFramework.h>
 
+#include <GL/glew.h>
+#include "Vortrix/Maths/VortrixMaths.h"
+
 #include "Shader.h"
 #include <fstream>
 
@@ -68,7 +71,8 @@ bool Shader::Create(const std::string_view name, const std::string_view  ver, co
 	if (has_geometry_shader)
 		glDeleteShader(geo_shader);
 
-	glObjectLabel(GL_PROGRAM, mID, mName.size(), mName.c_str());
+	//glObjectLabel(GLenum, GLuint, GLsizei)
+	glObjectLabel(GL_PROGRAM, mID, -1, mName.c_str());
 
 	ReflectUniforms();
 	return true;

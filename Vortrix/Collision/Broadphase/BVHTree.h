@@ -213,7 +213,7 @@ namespace vx
 			size_t sum_depth = 0;
 			size_t leaf_count = 0;
 
-			for (int i = 0; i < mLeafNodeCount; ++i)
+			for (size_t i = 0; i < uint32(mLeafNodeCount); ++i)
 			{
 				size_t d = mNodes[mLeafNodeIDs[i]].depth;
 				max_depth = Max(max_depth, d);
@@ -374,6 +374,5 @@ namespace vx
 
 
 
-	//extern template class BVHTree<AABB>;
-	//extern template struct BVHTree<AABB>::Node;
+	extern template class BVHTree<AABB>;
 }

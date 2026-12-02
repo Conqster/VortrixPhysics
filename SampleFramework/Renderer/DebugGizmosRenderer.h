@@ -8,11 +8,11 @@
 #include "Shader.h"
 
 #include <SampleFramework/SampleFramework.h>
-#include "TextureParemeter.h"
+//#include "TextureParemeter.h"
 
 
 #include <Vortrix/Visuals/Renderers.h>
-
+#include <SampleFramework/GfxForwardDeclares.h>
 
 class UniformBuffer : vx::NonCopyable
 {
@@ -20,38 +20,23 @@ public:
 	UniformBuffer() = default;
 	~UniformBuffer() { Destroy(); }
 
-	void Generate(size_t size, const void* data = nullptr, GLenum usage = GL_DYNAMIC_DRAW)
-	{
-		mSize = size;
-		glCreateBuffers(1, &mID);
-		glNamedBufferData(mID, (GLsizeiptr)mSize, data, usage);
-	}
+	//void Generate(size_t size, const void* data = nullptr, GLenum usage = GL_DYNAMIC_DRAW);
+	void Generate(size_t size, const void* data = nullptr, GLenum usage = internal::kDynDraw);
+
 
 	//bind whole buffer to a slot
-	void Bind(uint32_t block_slot_idx) const
-	{
-		GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, 0, (GLsizeiptr)mSize));
-	}
+	void Bind(uint32_t block_slot_idx) const;
 
 	//binding specifi ranges [must 256-bytes aligned offset]
-	void BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const
-	{
-		GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, offset, (GLsizeiptr)size));
-	}
+	void BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const;
 
 	//Full update
-	void SetBufferData(const void* data) const
-	{
-		glNamedBufferSubData(mID, 0, (GLsizeiptr)mSize, data);
-	}
+	void SetBufferData(const void* data) const;
 
 	//Partial update
-	void SetSubData(const void* data, uint32_t offset, size_t size) const
-	{
-		glNamedBufferSubData(mID, offset, (GLsizeiptr)size, data);
-	}
+	void SetSubData(const void* data, uint32_t offset, size_t size) const;
 
-	void Destroy() { GLCall(glDeleteBuffers(1, &mID)); mID = 0; }
+	void Destroy();
 	size_t GetSize() const { return mSize; }
 
 private:
@@ -66,38 +51,22 @@ public:
 	ShaderStorageBuffer() = default;
 	~ShaderStorageBuffer() { Destroy(); }
 
-	void Generate(size_t size, const void* data = nullptr, GLenum usage = GL_DYNAMIC_DRAW)
-	{
-		mSize = size;
-		glCreateBuffers(1, &mID);
-		glNamedBufferData(mID, (GLsizeiptr)mSize, data, usage);
-	}
+	//void Generate(size_t size, const void* data = nullptr, GLenum usage = GL_DYNAMIC_DRAW);
+	void Generate(size_t size, const void* data = nullptr, GLenum usage = internal::kDynDraw);
 
 	//bind whole buffer to a slot
-	void Bind(uint32_t block_slot_idx) const
-	{
-		GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, 0, (GLsizeiptr)mSize));
-	}
+	void Bind(uint32_t block_slot_idx) const;
 
 	//binding specifi ranges [must 256-bytes aligned offset]
-	void BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const
-	{
-		GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, offset, (GLsizeiptr)size));
-	}
+	void BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const;
 
 	//Full update
-	void SetBufferData(const void* data) const
-	{
-		glNamedBufferSubData(mID, 0, (GLsizeiptr)mSize, data);
-	}
+	void SetBufferData(const void* data) const;
 
 	//Partial update
-	void SetSubData(const void* data, uint32_t offset, size_t size) const
-	{
-		glNamedBufferSubData(mID, offset, (GLsizeiptr)size, data);
-	}
+	void SetSubData(const void* data, uint32_t offset, size_t size) const;
 
-	void Destroy() { GLCall(glDeleteBuffers(1, &mID)); mID = 0; }
+	void Destroy();
 	size_t GetSize() const { return mSize; }
 
 private:
@@ -294,7 +263,7 @@ private:
 	{
 		uint32_t index = 0;
 		uint32_t size = 0;
-		GLenum type = GL_FLOAT;
+		GLenum type = internal::kGLFloat;
 		bool normalised = false;
 		uint32_t offset = 0;
 	};
@@ -317,87 +286,23 @@ private:
 		unsigned int attributeDivisorCount = 0;
 		vx::Ref<Shader> shader;
 
-		void Generate(GLsizei _stride, Ref<Shader> _shader)
-		{
-			stride = _stride;
-			shader = _shader;
+		void Generate(GLsizei _stride, Ref<Shader> _shader);
 
-			glCreateVertexArrays(1, &VAO);
-
-			glCreateBuffers(1, &VBO);
-			glNamedBufferData(VBO, stride * maxVertex, nullptr, GL_DYNAMIC_DRAW);
-		}
-
-		void Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage = GL_DYNAMIC_DRAW/*, Ref<Shader> _shader = {}*/)
-		{
-			stride = _stride;
-			//shader = _shader;
-			maxVertex = vertices_count;
-
-			glCreateVertexArrays(1, &VAO);
-
-			glCreateBuffers(1, &VBO);
-			glNamedBufferData(VBO, stride * maxVertex, data, usage);
-		}
-
-		void BindLayout(const GPUVertexAttribute* attrib, int attrib_count, const GPUVertexAttributeDivisor* attrib_divs, int attrib_div_count)
-		{
-			//also helps to link VAO to VBO
-			glBindVertexArray(VAO);
-			glBindBuffer(GL_ARRAY_BUFFER, VBO);
-
-			for (const GPUVertexAttribute* att = attrib, *att_end = attrib + attrib_count;
-				att < att_end; ++att)
-			{
-				const auto& a = (*att);
-				glEnableVertexAttribArray(a.index);
-				glVertexAttribPointer(a.index, a.size,
-					a.type, a.normalised, stride,
-					(const void*)(uintptr_t)a.offset);
-			}
-
-			for(const GPUVertexAttributeDivisor* att_div = attrib_divs, *att_div_end = attrib_divs + attrib_div_count;
-				att_div < att_div_end; ++att_div)
-				glVertexAttribDivisor((*att_div).index, (*att_div).divisor);
-
-			attributeDivisorCount = attrib_div_count;
-		}
+		void Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage = GL_DYNAMIC_DRAW/*, Ref<Shader> _shader = {}*/);
 
 
-		void Bind() { GLCall(glBindVertexArray(VAO)); }
+		void BindLayout(const GPUVertexAttribute* attrib, int attrib_count, const GPUVertexAttributeDivisor* attrib_divs, int attrib_div_count);
 
-
-
-		VX_INLINE GLenum GetGLPrimitiveMode()
-		{
-			if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
-				return GL_POINTS;
-			else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
-				return GL_LINES;
-			else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Triangles)
-				return GL_TRIANGLES;
-			else if constexpr (VertexPrimitive == EVertexPrimitiveMode::TriangleStrip)
-				return GL_TRIANGLE_STRIP;
-		}
+		void Bind();
+		GLenum GetGLPrimitiveMode();
 
 		VX_INLINE size_t GetVertexCountDivisor() const { return attributeDivisorCount; }
 
-		void DrawArray(int first, size_t count)
-		{
-			glDrawArrays(GetGLPrimitiveMode(), first, GLsizei(count));
-		}
+		void DrawArray(int first, size_t count);
 
-		void DrawArrayInstancedBase(int first, size_t instance_count, size_t primitive_count)
-		{
-			//glDrawArraysInstanced(GetGLPrimitiveMode(), first, GLsizei(instance_count), GLsizei(primitive_count));
-			glDrawArraysInstancedBaseInstance(GetGLPrimitiveMode(), 0, GLsizei(instance_count), GLsizei(primitive_count), first);
-		}
+		void DrawArrayInstancedBase(int first, size_t instance_count, size_t primitive_count);
 
-		void Destroy()
-		{
-			glDeleteBuffers(1, &VBO);
-			glDeleteVertexArrays(1, &VAO);
-		}
+		void Destroy();
 
 	};
 

@@ -160,7 +160,7 @@ void SimpleBasicScenario::Init(vx::PhysicsWorld* i_world)
 		mPhysicsWorld->CreateBody(dyn_bodies_settings);
 
 		dyn_bodies_settings.position = vx::Vec3(0.0f, 5.5f, 0.0f);
-		dyn_bodies_settings.shape = vx::MakeRef<vx::BoxShape>(0.25f, 0.125, 0.25f);
+		dyn_bodies_settings.shape = vx::MakeRef<vx::BoxShape>(0.25f, 0.125f, 0.25f);
 		mPhysicsWorld->CreateBody(dyn_bodies_settings);
 
 

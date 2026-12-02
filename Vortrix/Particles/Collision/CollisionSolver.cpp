@@ -19,7 +19,7 @@ namespace vx
 				ResolveContact(contact, time_step);
 		}
 
-		void ContactSolverManager::ResolveContact(CollisionContactInfo& contact_info, float time_step)
+		void ContactSolverManager::ResolveContact(CollisionContactInfo& contact_info, float /*time_step*/)
 		{
 			if (!contact_info.a)
 				return;
@@ -28,7 +28,7 @@ namespace vx
 			auto& bodyB = contact_info.b;
 
 			const float invA = bodyA->InverseMass();
-			const float invB = ((bodyB) ? bodyB->InverseMass() : 0.0);
+			const float invB = ((bodyB) ? bodyB->InverseMass() : 0.0f);
 
 
 			const float total_inv_mass = invA + invB;

@@ -13,11 +13,19 @@ namespace vx
 	class alignas(8) Vec2
 	{
 	public:
+
+#if defined(VX_SIMD_SSE)
+		using VType = __m128;
+#else
+		/// TO-DO: use Float4 as a container
+		using VType = Float4;
+#endif // defined(USE_SIMD_SSE)
+
 		Vec2() = default;
 		Vec2(float _x, float _y) : x(_x), y(_y){}
 		explicit Vec2(float scalar) : x(scalar), y(scalar){}
 		Vec2(const Vec2& rhs) = default;
-		explicit Vec2(__m128 vec);
+		explicit Vec2(VType vec) { Store(vec); }
 
 		/// @return x component value
 		VX_INLINE float X() const { return x; }
@@ -203,14 +211,16 @@ namespace vx
 		}
 
 
-#ifdef VX_SIMD_SSE
 		/// Store SIMD vector into this Vec2
 		/// Uses lower two lanes
-		VX_INLINE void Store(__m128 v)
+		VX_INLINE void Store(VType v)
 		{
+#ifdef VX_SIMD_SSE
 			_mm_storel_pi(reinterpret_cast<__m64*>(this), v);
-		}
+#else
+			std::memcpy(this, &v, sizeof(*this));
 #endif // VX_SIMD_SSE
+		}
 
 
 		///////NEW NEW 
@@ -244,16 +254,23 @@ namespace vx
 	private:
 
 		/// Get SIMD represenation (x, y, in lowe lanes)
-		VX_INLINE __m128 SimdValue() const;
-		union
-		{
-			struct { float x, y; };
-			//for iterative support
-			float mFloats[2];
-		};
+		VX_INLINE VType Value() const;
+		
+		float x, y;
+		//union
+		//{
+		//	//struct
+		//	//{
+		//	//	float x;
+		//	//	float y;
+		//	//};
+		//	//for iterative support
+		//	//float mFloats[2];
+		//};
 	};
 
-	static_assert(std::is_trivial_v<Vec2>);
+	static_assert(sizeof(Vec2) == 8);
+	static_assert(std::is_trivially_copyable_v<Vec2>);
 
 }
 #include "Vec2.inl"

@@ -21,9 +21,16 @@
 
 #include "Vortrix/SimulationContexts.h"
 
+//
+//namespace vx {
+//	//template class BVHTree<AABB>::Node;
+//}
 
 namespace vx
 {
+	template class BVHTree<AABB>;
+
+
 	template<typename BoundType>
 	void BVHTree<BoundType>::Init(BodyManager* in_body_manager, uint node_limit)
 	{
@@ -546,7 +553,7 @@ namespace vx
 
 
 	template<typename BoundType>
-	void BVHTree<BoundType>::CastRay(const RayCast& ray_cast, WorldRayCastQuery& world_ray_ctx) const
+	void BVHTree<BoundType>::CastRay(const RayCast& /*ray_cast*/, WorldRayCastQuery& world_ray_ctx) const
 	{
 		if (mRootID == kInvalidNode) return;
 		static constexpr int k_max_node_stack = 512;
@@ -555,10 +562,10 @@ namespace vx
 		node_stack[0] = mRootID;
 
 		int top = 1;
-		int stack_count = 0;
+		//int stack_count = 0;
 
-		int count = 0;
-		int max_stack_size = 0;
+		//int count = 0;
+		//int max_stack_size = 0;
 		do
 		{
 			NodeID curr_node_id = node_stack[--top];
@@ -728,7 +735,7 @@ namespace vx
 		std::vector<BuildProxy> build_proxies;
 		build_proxies.reserve(mStats.nodeCount);
 		//collect leave
-		for (int i = 0; i < mLeafNodeCount; ++i)
+		for (size_t i = 0; i < size_t(mLeafNodeCount); ++i)
 		{
 			const auto& n = mNodes[mLeafNodeIDs[i]];
 			build_proxies.push_back({ n.bounds, n.bounds.GetCenter(), n.body });
@@ -1128,12 +1135,6 @@ namespace vx
 	}
 #endif // defined(VX_PROFILE_BROAD)
 } ///namespace vx
-
-
-namespace vx {
-	template class BVHTree<AABB>;
-	template class BVHTree<AABB>::Node;
-}
 
 
 

@@ -10,10 +10,36 @@
 
 #include "Vortrix/Core/StackString.h"
 
+#include "SampleFramework/VxGLPlatform.h"
+
 
 ///for my own sanity 
 using namespace vx;
 
+constexpr GLenum InferGLUsage(BufferMemory memory, BufferFrequency freq)
+{
+	switch (memory)
+	{
+	case BufferMemory::DeviceLocal: return GL_STATIC_DRAW;
+
+	case BufferMemory::HostVisible:
+		return (freq == BufferFrequency::Stream) ? GL_STREAM_DRAW : GL_DYNAMIC_DRAW;
+
+	case BufferMemory::HostCached:
+		return (freq == BufferFrequency::Stream) ? GL_STREAM_READ : GL_DYNAMIC_READ;
+
+	case BufferMemory::HostPersistent:
+		return GL_DYNAMIC_READ;
+	}
+	return GL_DYNAMIC_READ;
+}
+
+
+
+void GraphicsBuffer::CreateBuffers(uint32_t* ids, int count)
+{
+	glCreateBuffers(count, ids);
+}
 
 void GraphicsBuffer::Generate(BufferUsage _type, size_t _size, const void* data, BufferMemory mem, BufferFrequency usage_freq)
 {
@@ -39,7 +65,7 @@ void GraphicsBuffer::Generate(BufferUsage _type, GLsizei data_stride, vx::uint32
 	glNamedBufferData(iD, size, data, InferGLUsage(mem, usage_freq));
 }
 
-void GraphicsBuffer::BindVertexLayout(const VertexAttribute* attrib, int count, const vx::uint32 VAO, uint32_t stride)
+void GraphicsBuffer::BindVertexLayout(const VertexAttribute* attrib, size_t _count, const vx::uint32 VAO, vx::uint32 stride)
 {
 	VX_ASSERT_WARN_VOID(type == BufferUsage::Vertex, "Only vertex buffer support Layout binding");
 
@@ -63,7 +89,7 @@ void GraphicsBuffer::BindVertexLayout(const VertexAttribute* attrib, int count, 
 
 
 
-	for (uint32_t i = 0; i < count; ++i)
+	for (size_t i = 0; i < _count; ++i)
 	{
 		const auto& a = attrib[i];
 		glEnableVertexAttribArray(a.index);
@@ -87,7 +113,7 @@ void GraphicsBuffer::Bind(vx::uint32 slot_point) const
 		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, iD);
 }
 
-void GraphicsBuffer::SegmentBind(size_t size, vx::uint32 slot_point, uint32_t offset) const
+void GraphicsBuffer::SegmentBind(size_t _size, vx::uint32 slot_point, uint32_t offset) const
 {
 
 	if (type != BufferUsage::Uniform)
@@ -95,7 +121,7 @@ void GraphicsBuffer::SegmentBind(size_t size, vx::uint32 slot_point, uint32_t of
 		VX_LOG_WARN("Only uniform buffer support Segment binding");
 		return;
 	}
-	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, slot_point, iD, offset, (GLsizeiptr)size));
+	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, slot_point, iD, offset, static_cast<GLsizeiptr>(_size)));
 }
 
 void GraphicsBuffer::ValidateSize(size_t bytes_needed, const void* data)
@@ -141,6 +167,23 @@ void GraphicsBuffer::Destroy()
 	GLCall(glDeleteBuffers(1, &iD)); iD = 0;
 }
 
+size_t GraphicsBuffer::AlignOffset(size_t offset) const
+{
+	static GLint ubo_alignment = 0;
+	glGetIntegerv(GL_UNIFORM_BUFFER_OFFSET_ALIGNMENT, &ubo_alignment);
+	static GLint ssbo_alignment = 0;
+	glGetIntegerv(GL_SHADER_STORAGE_BUFFER_OFFSET_ALIGNMENT, &ssbo_alignment);
+
+	size_t alignment = 16;
+	if (type == BufferUsage::Uniform)
+		alignment = ubo_alignment;
+	else if (type == BufferUsage::Storage)
+		alignment = ssbo_alignment;
+
+	//round up bitwise math
+	return (offset + alignment - 1) & ~(alignment - 1);
+}
+
 void GraphicsBuffer::AssignGPULabel(const char* name)
 {
 	if (iD)
@@ -163,6 +206,7 @@ void GraphicsBuffer::AssignGPULabel(const char* name)
 			break;
 		}
 
-		glObjectLabel(GL_BUFFER, iD, _name.Length(), _name.Data());
+		glObjectLabel(GL_BUFFER, iD, /*_name.Length()*/-1, _name.Data());
 	}
 }
+

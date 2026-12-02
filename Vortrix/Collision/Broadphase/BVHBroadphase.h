@@ -48,7 +48,7 @@ namespace vx
 		void InsertBody(Body* body) override;
 		void RemoveBody(const BodyID& id) override;
 
-		BVHTree<AABB>::BVHContext GetTreeStat() { return mTree.GetContext(); }
+		typename TreeType::BVHContext GetTreeStat() { return mTree.GetContext(); }
 		void ComputeCollidingPair(const struct PhysicsStepContext& physics_ctx, SimStep& io_sim_step) override;
 
 		void SetBoundThreshold(float v) override
@@ -76,5 +76,5 @@ namespace vx
 		size_t mMaxDirtyNodes = 128;
 	};
 
-
+	extern template class BVHBroadphase<AABB>;
 }

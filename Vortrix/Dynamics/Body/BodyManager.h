@@ -15,7 +15,7 @@
 namespace vx 
 {
 	class Body;
-	class BodySettings;
+	//class BodySettings;
 
 	using BodyVector = std::vector<Body>;
 	
@@ -61,9 +61,9 @@ namespace vx
 
 		VX_INLINE uint32 MaxBodies() const { return mMaxBodies; }
 
-		VX_INLINE uint32 BodyCount() const { return mBodies.size() - mFreedIndices.size(); }
+		VX_INLINE uint32 BodyCount() const { return static_cast<uint32>(mBodies.size() - mFreedIndices.size()); }
 		/// 
-		VX_INLINE uint32 CurrentFreeIndicesCount() const { return mFreedIndices.size(); }
+		VX_INLINE uint32 CurrentFreeIndicesCount() const { return static_cast<uint32>(mFreedIndices.size()); }
 
 		/// mainly only active bodies could go to sleep 
 		void UpdateBodiesActiveState(float dt, const SleepingSettings& sleeping_setting);

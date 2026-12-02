@@ -5,9 +5,7 @@
 #include <SampleFramework/SampleFramework.h>
 #include "ApplicationWindow.h"
 
-#include <GL/glew.h>
-#include <glfw/glfw3.h>
-
+#include "SampleFramework/VxGLPlatform.h"
 
 #include "Vortrix/Core/Profiler.h"
 
@@ -108,9 +106,9 @@ inline constexpr const char* ANSI_GL_DebugCol(GLenum severity)
 
 bool ApplicationWindow::sSupportsBindless = false;
 
-void APIENTRY ErrorMessageCallback(GLenum source, GLenum type, GLuint id,
-	GLenum severity, GLsizei length,
-	const GLchar* message, const void* userParam)
+void APIENTRY ErrorMessageCallback(GLenum source, GLenum type, GLuint /*id*/,
+	GLenum severity, GLsizei /*length*/,
+	const GLchar* message, const void*)
 {
 
 	std::cout << ANSI_GL_DebugCol(severity) << "GL Debug [" << GL_SeverityEnumToText(severity) <<
@@ -147,11 +145,11 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 		int screen_width = GetSystemMetrics(SM_CXSCREEN);
 		int screen_height = GetSystemMetrics(SM_CYSCREEN);
 
-		int hw = float(screen_width) * 0.5f;
-		int hh = float(screen_height) * 0.5f;
+		int hw = static_cast<int>(static_cast<float>(screen_width) * 0.5f);
+		int hh = static_cast<int>(static_cast<float>(screen_height) * 0.5f);
 
-		int win_hw = win_spec.windowSize[0] * 0.5f;
-		int win_hh = win_spec.windowSize[1] * 0.5f;
+		int win_hw = static_cast<int>(static_cast<float>(win_spec.windowSize[0]) * 0.5f);
+		int win_hh = static_cast<int>(static_cast<float>(win_spec.windowSize[1]) * 0.5f);
 
 		win_pos_x = hw - win_hw;
 		win_pos_y = hh - win_hh;
@@ -245,7 +243,7 @@ vx::Vec2 ApplicationWindow::MouseCursorPosition() const
 {
 	double x, y;
 	glfwGetCursorPos(mWindow, &x, &y);
-	return vx::Vec2(x, y);
+	return vx::Vec2(static_cast<float>(x), static_cast<float>(y));
 }
 
 vx::Vec2 ApplicationWindow::ComputePosition() const
@@ -305,18 +303,10 @@ void ApplicationWindow::Destroy() const
 
 
 
-bool ApplicationWindow::CreateDisplayWindow(const char* name, bool full_screen)
+bool ApplicationWindow::CreateDisplayWindow(const char* name, bool /*full_screen*/)
 {
 	mWindow = glfwCreateWindow(mWindowWidth, mWindowHeight, name, nullptr, nullptr);
 
-	int num_monitors;
-	GLFWmonitor** monitors = glfwGetMonitors(&num_monitors);
-
-
-	//glfwGetError
-	//GLenum GlewInitResult = glewInit();
-	//if (GlewInitResult != GLEW_OK)
-		//VX_ERROR("Glew Init failed, ERROR: ", glewGetErrorString(GlewInitResult))
 	const char* err_desc;
 	if (!mWindow)
 	{
@@ -361,7 +351,7 @@ int ApplicationWindow::ComputeWindowCurrentMonitorIdx() const
 	int num_monitors;
 	GLFWmonitor** monitors = glfwGetMonitors(&num_monitors);
 
-	size_t best = -1;
+	int best = -1;
 	int best_overlap = 0;
 
 	for (size_t i = 0; i < (size_t)num_monitors; i++)
@@ -383,7 +373,7 @@ int ApplicationWindow::ComputeWindowCurrentMonitorIdx() const
 		if (overlap > best_overlap)
 		{
 			best_overlap = overlap;
-			best = i;
+			best = static_cast<int>(i);
 		}
 	}
 	return int(best);
@@ -455,7 +445,7 @@ void ApplicationWindow::OnWindowResizeCallback(GLFWwindow* window, int width, in
 		win->mWindowResizeListener(width, height);
 }
 
-void ApplicationWindow::OnWindowPosCallback(GLFWwindow* window, int x, int y)
+void ApplicationWindow::OnWindowPosCallback(GLFWwindow* window, int, int)
 {
 	if (ApplicationWindow* win = (ApplicationWindow*)glfwGetWindowUserPointer(window))
 	{

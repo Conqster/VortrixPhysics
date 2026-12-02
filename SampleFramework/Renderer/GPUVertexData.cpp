@@ -5,6 +5,7 @@
 #include "GPUVertexData.h"
 
 #include "ErrorAssertion.h"
+#include "SampleFramework/VxGLPlatform.h"
 
 RenderableMesh::RenderableMesh(const std::vector<Vertex>& vertices, const std::vector<unsigned int>& indices)
 {

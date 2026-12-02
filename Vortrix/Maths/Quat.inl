@@ -147,24 +147,24 @@ namespace vx
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		return RotateScaledAxisX(1.0f);
 
-		float x = X(), y = Y(), z = Z(), w = W();
+		//float x = X(), y = Y(), z = Z(), w = W();
 
-		float tx = x + x;
-		float ty = y + y;
-		float tz = z + z;
+		//float tx = x + x;
+		//float ty = y + y;
+		//float tz = z + z;
 
-		//float xx = x * tx;
-		float yy = ty * y;
-		float zz = tz * z;
+		////float xx = x * tx;
+		//float yy = ty * y;
+		//float zz = tz * z;
 
-		float xy = tx * y; //ty * x;
-		float zw = tz * w;
+		//float xy = tx * y; //ty * x;
+		//float zw = tz * w;
 
-		float xz = tx * z;
-		float yw = ty * w;
+		//float xz = tx * z;
+		//float yw = ty * w;
 
 
-		return Vec3(1.0f - (yy + zz), xy + zw, xz - yw);
+		//return Vec3(1.0f - (yy + zz), xy + zw, xz - yw);
 	}
 
 	VX_INLINE Vec3 Quat::RotateAxisY() const
@@ -193,7 +193,7 @@ namespace vx
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float tx = X() + X();
 		float ty = Y() + Y();
-		float tz = Z() + Z();
+		//float tz = Z() + Z();
 
 		float xz = tx * Z(); //ty * x;
 		float yw = ty * W();
@@ -257,7 +257,7 @@ namespace vx
 		VX_ASSERT(IsUnitQuat(), "Quaternion is not unit");
 		float tx = X() + X();
 		float ty = Y() + Y();
-		float tz = Z() + Z();
+		//float tz = Z() + Z();
 
 		float xz = tx * Z(); //ty * x;
 		float yw = ty * W();

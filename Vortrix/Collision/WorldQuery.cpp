@@ -132,7 +132,6 @@ namespace vx {
 		// HEMISPHERE TEST
 		//////////////////////////////////////
 		hemisphere_test:
-		float along = d.Dot(Vec3::Up());
 		
 		Vec3 tip_pt = Vec3::Up() * height * ((hit_y > 0) ? 1.0f : -1.0f);
 
@@ -163,9 +162,8 @@ namespace vx {
 	{
 		const BoxShape* box = static_cast<const BoxShape*>(shape);
 
-		float t_min = 0.0f;
 		Float3 axis_min;
-		float t_max = kMaxf;
+
 		Vec3 inv_disp = local_cast.invDisplacement;
 
 		Vec3 _min = box->LocalBounds().mMin;

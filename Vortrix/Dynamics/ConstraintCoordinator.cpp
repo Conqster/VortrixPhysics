@@ -21,7 +21,7 @@ namespace vx{
 		mConstraints.reserve(mConstraints.size() + count);
 		for (Constraint** c = constraints, **c_end = constraints + count; c < c_end; ++c)
 		{
-			(*c)->mConstraintIdx = mConstraints.size();
+			(*c)->mConstraintIdx = static_cast<Constraint::Idx>(mConstraints.size());
 
 			uint32 pred_1d_rows, pred_3d_rows;
 			(*c)->GetRowCounts(pred_1d_rows, pred_3d_rows);
@@ -61,7 +61,7 @@ namespace vx{
 	{
 		VX_PROFILE_FUNCTION();
 		//for now just all constraint might need position correction 
-		uint32 req_position_correction = mConstraints.size();
+		uint32 req_position_correction = static_cast<uint32>(mConstraints.size());
 		solver.PrepareSolver(mTotalPredicted1DRow, req_position_correction, ctx);
 
 

@@ -143,7 +143,7 @@ namespace Util
 		{
 			vx::Vec3 pos[] = { v0, v1, v2 };
 
-			float h_half = vx::Abs(offset.Y());
+			//float h_half = vx::Abs(offset.Y());
 
 			_Vertex v[3];
 			for (int i = 0; i < 3; i++)
@@ -255,7 +255,7 @@ namespace Util
 
 	static inline RenderableMesh CreateCapsule(float height, float radius, int sphere_depth)
 	{
-		int cylinder_segments = 4 * vx::Pow(2, sphere_depth);
+		int cylinder_segments = 4 * int(vx::Pow(2, sphere_depth));
 		std::vector<Vertex> vertices_data;
 		int triangle_count = 0;
 

@@ -27,7 +27,7 @@ void InputSystem::EventHandler::FlushFrameInputs()
 }
 
 
-void InputSystem::EventHandler::KeyboardInputCallback(GLFWwindow* window, int key, int scancode, int action, int mods)
+void InputSystem::EventHandler::KeyboardInputCallback(GLFWwindow* /*window*/, int key, int /*scancode*/, int action, int /*mods*/)
 {
 	if (key >= 0 && key < NUM_KEYS && action >= 0 && action < NUM_ACTIONS)
 	{
@@ -41,7 +41,7 @@ void InputSystem::EventHandler::KeyboardInputCallback(GLFWwindow* window, int ke
 	}
 }
 
-void InputSystem::EventHandler::MouseCursorInputCallback(GLFWwindow* window, double x_pos, double y_pos)
+void InputSystem::EventHandler::MouseCursorInputCallback(GLFWwindow* /*window*/, double x_pos, double y_pos)
 {
 	//first call update
 	static float prev[2]{ float(x_pos), float(y_pos) };
@@ -54,7 +54,7 @@ void InputSystem::EventHandler::MouseCursorInputCallback(GLFWwindow* window, dou
 	prev[1] = float(y_pos);
 }
 
-void InputSystem::EventHandler::MouseButtonInputCallback(GLFWwindow* window, int button, int action, int mods)
+void InputSystem::EventHandler::MouseButtonInputCallback(GLFWwindow* /*window*/, int button, int action, int /*mods*/)
 {
 	//if (button >= 0 && button < NUM_BUTTONS && action >= 0 && action < NUM_ACTIONS)
 	if (button >= 0 && button < NUM_KEYS && action >= 0 && action < NUM_ACTIONS)
@@ -64,11 +64,11 @@ void InputSystem::EventHandler::MouseButtonInputCallback(GLFWwindow* window, int
 	}
 }
 
-void InputSystem::EventHandler::MouseScrollInputCallback(GLFWwindow* window, double x_offset, double y_offset)
+void InputSystem::EventHandler::MouseScrollInputCallback(GLFWwindow* /*window*/, double x_offset, double y_offset)
 {
 	EventHandler& instance = Instance();
-	instance.mScroll[0] += x_offset;
-	instance.mScroll[1] += y_offset;
+	instance.mScroll[0] += static_cast<float>(x_offset);
+	instance.mScroll[1] += static_cast<float>(y_offset);
 }
 
 

@@ -26,11 +26,11 @@ namespace vx
 
 	public:
 
-		void Init(BodyManager* in_body_manager, const BroadphaseInitInfo& info) override{}
+		void Init(BodyManager* /*in_body_manager*/, const BroadphaseInitInfo& /*info*/) override{}
 
 
-		void InsertBody(Body* body) override {}
-		void RemoveBody(const BodyID& id) override {}
+		void InsertBody(Body* /*body*/) override {}
+		void RemoveBody(const BodyID& /*id*/) override {}
 		void ComputeCollidingPair(const PhysicsStepContext& physics_ctx, SimStep& io_sim_step) override
 		{
 			VX_PROFILE_FUNCTION();
@@ -66,7 +66,7 @@ namespace vx
 				}
 			}
 
-			mLastStep = physics_ctx.mStepIndex;
+			mLastStep = static_cast<uint32>(physics_ctx.mStepIndex);
 		}
 
 		void DebugDraw(DebugGizmosRenderer* debug_renderer, const DrawSettings& settings) override

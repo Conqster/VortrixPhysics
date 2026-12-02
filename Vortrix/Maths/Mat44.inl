@@ -417,14 +417,6 @@ namespace vx
 	VX_INLINE float Mat44::Determinant3x3() const
 	{
 		return GetAxisX().ScalarTriple(GetAxisY(), GetAxisZ());
-		/// using geomteric form
-		/// scalar triple
-		//return GetAxisX().Dot(GetAxisY().Cross(GetAxisZ()));
-		// 
-		//scalar equivalent Dot(x, Cross(Y, Z)
-		return mFloats[0] * (mFloats[5] * mFloats[10] - mFloats[6] * mFloats[9]) -
-			mFloats[4] * (mFloats[1] * mFloats[10] - mFloats[2] * mFloats[9]) +
-			mFloats[8] * (mFloats[1] * mFloats[6] - mFloats[2] * mFloats[5]);
 	}
 
 	VX_INLINE int Mat44::GetBasisHandness() const
@@ -497,13 +489,13 @@ namespace vx
 		Vec3 y = GetAxisY();
 		Vec3 z = GetAxisZ();
 
-		if (Abs(x.LengthSq() - 1.0f) > tolerance)return false;
-		if (Abs(y.LengthSq() - 1.0f) > tolerance)return false;
-		if (Abs(z.LengthSq() - 1.0f) > tolerance)return false;
+		if (vx::Abs(x.LengthSq() - 1.0f) > tolerance)return false;
+		if (vx::Abs(y.LengthSq() - 1.0f) > tolerance)return false;
+		if (vx::Abs(z.LengthSq() - 1.0f) > tolerance)return false;
 
-		if (Abs(x.Dot(y)) > tolerance)return false;
-		if (Abs(x.Dot(z)) > tolerance)return false;
-		if (Abs(y.Dot(z)) > tolerance)return false;
+		if (vx::Abs(x.Dot(y)) > tolerance)return false;
+		if (vx::Abs(x.Dot(z)) > tolerance)return false;
+		if (vx::Abs(y.Dot(z)) > tolerance)return false;
 
 		return true;
 #endif // VX_SIMD_SSE

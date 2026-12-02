@@ -19,7 +19,7 @@
 #define VX_PROFILING 1
 #if VX_PROFILING
 	#if defined(TRACY_ENABLE)
-		#define VX_USE_TRACY 0
+		#define VX_USE_TRACY 1
 	#endif // defined(TRACY_ENABLE)
 #endif // VX_PROFILING
 
@@ -39,7 +39,7 @@
 
 
 //#define VX_DEBUG_ALLOCATOR
-#define VX_DEBUG_ISLAND_SPLITTER 1
+#define VX_DEBUG_ISLAND_SPLITTER 0
 
 ///Detect machine compiler 
 //#if defined(_MSC_VER)
@@ -122,8 +122,21 @@
 
 
 #if defined(_MSC_VER)
-	#define VX_PACK_PUSH(n) __pragma(pack(push, n))
-	#define VX_PACK_POP __pragma(pack(pop))
+	#define VX_PRAGMA __pragma
+
+	#define VX_PACK_PUSH(n)		VX_PRAGMA(pack(push, n))
+	#define VX_PACK_POP			VX_PRAGMA(pack(pop))
+
+
+#define VX_SUPPRESS_WARNING_PUSH(x) \
+		VX_PRAGMA(warning (push)) \
+		VX_PRAGMA(warning (disable : x))
+
+#define VX_SUPPRESS_WARNING(x)		VX_PRAGMA(warning (disable : x))
+
+#define VX_SUPPRESS_WARNING_POP		VX_PRAGMA(warning (pop))
+
+
 #elif defined(__GNUC__) || defined(__clang__)
 	#define VX_PACK_PUSH(n) _Pragma(VX_STRINGIFY(pack(push, n)))
 	#define VX_PACK_POP _Pragma("pack(pop)")
@@ -213,69 +226,6 @@ namespace vx
 	}
 
 
-
-	template<typename T>
-	constexpr T WrapPowerof2(const T& value, const T& end) { return value & end; }
-
-	template<typename T>
-	constexpr bool IsPowerof2(T value) { return value > 0 && (value & (value - 1)) == 0; }
-
-	/// rounding about the power of 2 
-	/// See https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
-	/// https://codeforces.com/blog/entry/138850
-	template<typename T>
-	constexpr T RoundUpPowerof2(T value) 
-	{ 
-		value--;
-		value |= value >> 1;
-		value |= value >> 2;
-		value |= value >> 4;
-		value |= value >> 8;
-		value |= value >> 16;
-		return ++value;
-	}
-	/// rounding about the power of 2 
-	/// See https://graphics.stanford.edu/%7Eseander/bithacks.html#RoundUpPowerOf2
-	/// https://codeforces.com/blog/entry/138850
-	template<typename T>
-	constexpr T RoundDownPowerof2(T value)
-	{
-		value |= value >> 1;
-		value |= value >> 2;
-		value |= value >> 4;
-		value |= value >> 8;
-		value |= value >> 16;
-		return (value >> 1) + 1;
-	}
-
-
-	template<typename T>
-	inline constexpr T Bit(unsigned x)
-	{
-		constexpr uint32 k_bit_size = sizeof(T) * 8;
-		_ASSERT(x < k_bit_size);
-		return T(1) << x;
-	}
-
-
-	inline constexpr uint32 Bit32(unsigned x) { return Bit<uint32>(x); }
-	inline constexpr uint16 Bit16(unsigned x) { return Bit<uint16>(x); }
-	inline constexpr uint8 Bit8(unsigned x) { return Bit<uint8>(x); }
-
-	inline unsigned int ScanTrailingZeros(uint32 inValue)
-	{
-		if (inValue == 0) //convention; all 32 bits are zero
-			return 32;
-
-		unsigned long result;
-		_BitScanForward(&result, inValue);
-		return static_cast<unsigned int>(result);
-	}
-
-
-	//template<typename T>
-	//inline constexpr T Clamp(T value, T min_val, T max_val)  {  return std::min(std::max(value, min_val), max_val); }
-
 	//TODO(Conqster): later use a build system CMAKE for PROJECT_SOURCE_DIR rather than in code
 //#define PROJECT_SOURCE_DIR "C:\\Users\\okeja\\Desktop\\Personal Projects\\PhysicsEngineRendering\\"
 
@@ -306,7 +256,6 @@ namespace vx
 	static void InsertSort(T* arr, int left, int right, CompareT compare)
 	{
 		int first = left;
-		int last = right;
 
 		if (left != right)
 		{

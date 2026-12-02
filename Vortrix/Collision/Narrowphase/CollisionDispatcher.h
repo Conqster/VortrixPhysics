@@ -57,8 +57,8 @@ namespace vx {
 	private:
 		CollisionFn mDispatchTable[int(EShapeType::Count)][int(EShapeType::Count)];
 
-		static bool UnsupportedPair(const Shape* a, const Vec3& p0, const Quat& q0, 
-			const Shape* b, const Vec3& p1, const Quat& q1,
+		static bool UnsupportedPair(const Shape* a, const Vec3&, const Quat&, 
+			const Shape* b, const Vec3&, const Quat&,
 			ContactManifold&) 
 		{ 
 			VX_LOG_WARN("Unsupported Dispatch Pairs {", a->ShapeTypeName(), "-", b->ShapeTypeName(), "}!!!"); 

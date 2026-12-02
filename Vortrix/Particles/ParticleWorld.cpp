@@ -73,10 +73,10 @@ namespace vx::Particles
 
 		float y = 5.0f;
 
-		Particle* anchor = world->CreateParticle(Vec3(-2.5f, y, 0.0f), 0.0f);//anchor
+		//Particle* anchor = world->CreateParticle(Vec3(-2.5f, y, 0.0f), 0.0f);//anchor
 		auto p0 = world->CreateParticle(Vec3(-1.0f, y, 0.0f), 3.0f);
 
-		SpringConstraint* p2p_spring_solver = world->CreateSpringConstraint(anchor, p0);
+		//SpringConstraint* p2p_spring_solver = world->CreateSpringConstraint(anchor, p0);
 
 		auto prev_particle = p0;
 		Particle* test_particle = nullptr;
@@ -167,10 +167,10 @@ namespace vx::Particles
 		//Collision detection & resolution 
 		std::vector<Collision::CollisionContactInfo> world_contact_infos;
 		//reserve a size dynamically based on the number of particles
-		unsigned int contact_counts = mParticles.size() * 2;
+		size_t contact_counts = mParticles.size() * 2;
 		world_contact_infos.reserve(contact_counts);
-		unsigned int detection_count = mGroundContact.Intersections(world_contact_infos, contact_counts);
-		detection_count = mParticle2ParticleContact.Intersections(world_contact_infos, contact_counts);
+		unsigned int detection_count = mGroundContact.Intersections(world_contact_infos, static_cast<float>(contact_counts));
+		detection_count = mParticle2ParticleContact.Intersections(world_contact_infos, static_cast<float>(contact_counts));
 		//Resolve detections
 		mContactSolverManager.ResolveContacts(world_contact_infos, time_step);
 

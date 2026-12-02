@@ -93,12 +93,14 @@ class Renderer;
 namespace vx
 {
 	class Body;
-	class BodySettings;
+	//class BodySettings;
 	class Broadphase;
 
 	class TaskCoordinator;
 
-	class AABB;
+	class ScratchAllocator;
+
+	//class AABB;
 	template<typename T>
 	class BVHBroadphase;
 
@@ -117,7 +119,7 @@ namespace vx
 		static void CreateSimpleWorld(PhysicsWorld* io_world);
 
 		static void GenerateWorldDefaultConfig(int& o_max_bodies, int& o_max_body_pairs, int& o_max_contact_constraint);
-		void Init(float max_bodies, float max_body_pairs, float max_contact_constraint);
+		void Init(int max_bodies, int max_body_pairs, int max_contact_constraint);
 
 		const PhysicsWorldSettings* Settings() const { return mSettings; }
 		PhysicsWorldSettings* Settings() { return mSettings; }
@@ -169,6 +171,11 @@ namespace vx
 		uint32 NumActiveBodies() const { return mBodyManager.NumActiveBodies(); }
 
 		void ActivateBodies(const BodyID* body_ids, uint32 count) { mBodyManager.ActivateBodies(body_ids, count); }
+		void ActivateBody(const BodyID& body_id)
+		{
+			VX_ASSERT_WARN_VOID(body_id.IsValid());
+			ActivateBodies(&body_id, 1);
+		}
 
 		///interface bodies; add mutex later
 		void ApplyImpulse(const BodyID body_id, const Vec3& impulse)

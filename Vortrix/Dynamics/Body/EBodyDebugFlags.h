@@ -5,6 +5,7 @@
 #pragma once
 
 #include "Vortrix/Core/Core.h"
+#include "Vortrix/Core/BitUtils.h"
 
 namespace vx
 {

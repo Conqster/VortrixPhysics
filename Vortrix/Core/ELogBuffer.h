@@ -6,13 +6,14 @@
 
 
 #include "Core.h"
+#include "BitUtils.h"
 
 namespace vx
 {
 	//write to either / both the 
 	//console buffer sink 
 	//a file output 
-	enum class ELogBuffer : uint8_t
+	enum class ELogBuffer : uint8
 	{
 		None	= 0,
 		Console = Bit8(0),

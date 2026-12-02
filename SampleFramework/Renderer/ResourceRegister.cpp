@@ -6,6 +6,8 @@
 
 #include "Texture.h"
 
+template class ResourceRegistry<Texture>;
+
 template<typename AssetType>
 void ResourceRegistry<AssetType>::Unregister(AssetType* assets)
 {
@@ -20,7 +22,7 @@ void ResourceRegistry<AssetType>::Unregister(AssetType* assets)
 
 
 	Idx idx = assets->mRegisterIdx;
-	Idx idx_end = mAssets.size() - 1;
+	Idx idx_end = Idx(mAssets.size() - 1);
 
 	//swap 
 	if (idx < idx_end)

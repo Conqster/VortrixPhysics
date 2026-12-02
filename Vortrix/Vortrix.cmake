@@ -23,6 +23,7 @@ else()
 	add_library(Vortrix STATIC ${VX_PHY_FILES})
 endif()
 
+target_compile_options(Vortrix PRIVATE ${VX_WARNING_FLAGS})
 
 #target instruction extension
 if(USE_AVX2)

@@ -5,7 +5,7 @@
 #pragma once
 
 #include <string>
-#include "TextureParemeter.h"
+#include "TextureParameter.h"
 
 #include "SampleFramework/Display/ApplicationWindow.h"
 
@@ -119,13 +119,7 @@ public:
 	void Unbind() const;
 
 	uint32 ID() const { return mID; }
-	void GenerateBindless()
-	{
-		VX_ASSERT_WARN_VOID(ApplicationWindow::SupportsBindless() && mID !=0 , "Texture is null or does not support bindless");
-
-		mBindlessHandle = glGetTextureHandleARB(mID);
-		glMakeTextureHandleResidentARB(mBindlessHandle);
-	}
+	void GenerateBindless();
 
 	uint64_t BindlessHandle()
 	{
@@ -207,35 +201,13 @@ struct BindlessTextureSampler : vx::NonCopyable
 		mHandle = BindlessTextureSampler::Generate(texture, sampler);
 	}
 
-	uint64_t static Generate(const Texture& texture, const Sampler& sampler)
-	{
-		VX_ASSERT_WARN_RETURN(ApplicationWindow::SupportsBindless(), 0, "Bindless Texture not supported"); 
-		VX_ASSERT_WARN_RETURN(texture.IsValid() && sampler.IsValid(), 0, "GL Bindless texture sampler not generate; texture or sampler not valid");
-
-		
-		uint64_t handle = glGetTextureSamplerHandleARB(texture.ID(), sampler.ID());
-		if (glIsTextureHandleResidentARB(handle))
-		{
-			VX_LOG_WARN("Bindless Textsure sample was already created for contexxt; Texture: ",
-				texture.ID(), ", Sampler: ", sampler.ID());
-			return handle;
-		}
-		GLCall(glMakeTextureHandleResidentARB(handle));
-		return handle;
-	}
+	uint64_t static Generate(const Texture& texture, const Sampler& sampler);
 
 	operator uint64_t() const { return mHandle; }
 
 	~BindlessTextureSampler() { Destroy(); }
 
-	void Destroy()
-	{
-		if (mHandle != 0)
-		{
-			glMakeTextureHandleNonResidentARB(mHandle);
-			mHandle = 0;
-		}
-	}
+	void Destroy();
 };
 
 class TextureFactory

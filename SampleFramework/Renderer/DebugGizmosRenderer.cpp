@@ -17,6 +17,78 @@
 
 #include "Vortrix/Core/Colours.h"
 
+#include <SampleFramework/VxGLPlatform.h>
+
+
+static_assert(internal::kDynDraw == GL_DYNAMIC_DRAW, "Verify GL loader dynamic draw = our dynamic draw");
+static_assert(internal::kGLFloat == GL_FLOAT, "Verify GL loader dynamic draw = our dynamic draw");
+
+void UniformBuffer::Generate(size_t size, const void* data, GLenum usage)
+{
+
+	mSize = size;
+	glCreateBuffers(1, &mID);
+	glNamedBufferData(mID, (GLsizeiptr)mSize, data, usage);
+}
+
+void UniformBuffer::Bind(uint32_t block_slot_idx) const
+{
+	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, 0, (GLsizeiptr)mSize));
+}
+
+void UniformBuffer::BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const
+{
+	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, offset, (GLsizeiptr)size));
+}
+
+void UniformBuffer::SetBufferData(const void* data) const
+{
+	glNamedBufferSubData(mID, 0, (GLsizeiptr)mSize, data);
+}
+
+void UniformBuffer::SetSubData(const void* data, uint32_t offset, size_t size) const
+{
+	glNamedBufferSubData(mID, offset, (GLsizeiptr)size, data);
+}
+
+void UniformBuffer::Destroy()
+{
+	GLCall(glDeleteBuffers(1, &mID)); mID = 0;
+}
+
+void ShaderStorageBuffer::Generate(size_t size, const void* data, GLenum usage)
+{
+	mSize = size;
+	glCreateBuffers(1, &mID);
+	glNamedBufferData(mID, (GLsizeiptr)mSize, data, usage);
+}
+
+void ShaderStorageBuffer::Bind(uint32_t block_slot_idx) const
+{
+	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, 0, (GLsizeiptr)mSize));
+}
+
+void ShaderStorageBuffer::BindRange(uint32_t block_slot_idx, uint32_t offset, size_t size) const
+{
+	GLCall(glBindBufferRange(GL_UNIFORM_BUFFER, block_slot_idx, mID, offset, (GLsizeiptr)size));
+}
+
+void ShaderStorageBuffer::SetBufferData(const void* data) const
+{
+	glNamedBufferSubData(mID, 0, (GLsizeiptr)mSize, data);
+}
+
+void ShaderStorageBuffer::SetSubData(const void* data, uint32_t offset, size_t size) const
+{
+	glNamedBufferSubData(mID, offset, (GLsizeiptr)size, data);
+}
+
+void ShaderStorageBuffer::Destroy()
+{
+	GLCall(glDeleteBuffers(1, &mID)); 
+	mID = 0;
+}
+
 bool DebugGizmosRendererImpl::Init(ApplicationWindow* window)
 {
 	mActiveWindow = window;
@@ -74,13 +146,13 @@ bool DebugGizmosRendererImpl::Init(ApplicationWindow* window)
 
 	mLineVertexGrp.BindLayout(
 		line_vertex_attributes.data(), 
-		line_vertex_attributes.size(), 
+		static_cast<int>(line_vertex_attributes.size()), 
 		line_vertex_attribute_divisors.data(),
-		line_vertex_attribute_divisors.size());
+		static_cast<int>(line_vertex_attribute_divisors.size()));
 
 	mTriVertexGrp.BindLayout(
 		tri_vertex_attributes.data(),
-		tri_vertex_attributes.size(),
+		static_cast<int>(tri_vertex_attributes.size()),
 		nullptr, 0);
 
 
@@ -199,7 +271,7 @@ void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius,
 
 }
 
-void DebugGizmosRendererImpl::DrawArrow(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Vec3& base_axis, float width, float height, vx::Colour col)
+void DebugGizmosRendererImpl::DrawArrow(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Vec3& /*base_axis*/, float width, float height, vx::Colour col)
 {
 	if (!this)
 	{
@@ -208,26 +280,26 @@ void DebugGizmosRendererImpl::DrawArrow(const vx::Vec3& v0, const vx::Vec3& v1, 
 	}
 
 	DrawArrowCone(v0, v1, width, height, width, 12, col);
-	//DrawCone(v0, v1, width, 12, col);
-	return;
-	//line 
-	DrawLine(v0, v1, col);
+	////DrawCone(v0, v1, width, 12, col);
+	//return;
+	////line 
+	//DrawLine(v0, v1, col);
 
-	VX_ASSERT_WARN(base_axis.IsNormalised(), "Base axis needs to be normalised");
+	//VX_ASSERT_WARN(base_axis.IsNormalised(), "Base axis needs to be normalised");
 
-	vx::Vec3 dir = (v0 - v1).Normalised();
+	//vx::Vec3 dir = (v0 - v1).Normalised();
 
-	vx::Vec3 n0 = dir.Cross(base_axis).Normalised();
+	//vx::Vec3 n0 = dir.Cross(base_axis).Normalised();
 
-	//arrow head base
-	vx::Vec3 base = v0 - (dir * height);
+	////arrow head base
+	//vx::Vec3 base = v0 - (dir * height);
 
-	//local points	
-	DrawLine(v0, base + n0 * width, col);
-	DrawLine(v0, base - n0 * width, col);
+	////local points	
+	//DrawLine(v0, base + n0 * width, col);
+	//DrawLine(v0, base - n0 * width, col);
 
-	//DrawLine(base + n0 * width, base - n0 * width, col);
-	DrawLine(v0 + n0 * width, v0 - n0 * width, col);
+	////DrawLine(base + n0 * width, base - n0 * width, col);
+	//DrawLine(v0 + n0 * width, v0 - n0 * width, col);
 }
 
 void DebugGizmosRendererImpl::DrawCone(const vx::Vec3& apex, const vx::Vec3& base_center, float radius, int segments, vx::Colour col)
@@ -268,7 +340,7 @@ void DebugGizmosRendererImpl::DrawCone(const vx::Vec3& apex, const vx::Vec3& bas
 	}
 }
 
-void DebugGizmosRendererImpl::DrawArrowCone(const vx::Vec3& start, const vx::Vec3& end, float shaft_radius, float head_height, float head_radius, int cone_segment, vx::Colour col)
+void DebugGizmosRendererImpl::DrawArrowCone(const vx::Vec3& start, const vx::Vec3& end, float /*shaft_radius*/, float head_height, float head_radius, int cone_segment, vx::Colour col)
 {
 	//shadft
 	DrawLine(start, end, col);
@@ -627,12 +699,13 @@ bool DebugGizmosRendererImpl::InternalExecuteDraw(const DrawCommand& cmd)
 		//use main attachment size
 		auto main_att = cmd.renderTarget->GetAttachment(0);
 		VX_ASSERT(main_att != nullptr);
-		view_resolution = vx::Vec2(main_att->Width(), main_att->Height());
+		view_resolution = vx::Vec2(static_cast<float>(main_att->Width()),
+			static_cast<float>(main_att->Height()));
 	}
 	else
 	{
 		VX_ASSERT(mActiveWindow != nullptr);
-		view_resolution = vx::Vec2(mActiveWindow->Width(), mActiveWindow->Height());
+		view_resolution = vx::Vec2(static_cast<float>(mActiveWindow->Width()), static_cast<float>(mActiveWindow->Height()));
 		GLCall(glBindFramebuffer(GL_FRAMEBUFFER, 0));
 	}
 
@@ -699,3 +772,89 @@ bool DebugGizmosRendererImpl::Flush(IRenderTarget* render_target)
 	return true;
 }
 
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _stride, Ref<Shader> _shader)
+{
+	stride = _stride;
+	shader = _shader;
+
+	glCreateVertexArrays(1, &VAO);
+
+	glCreateBuffers(1, &VBO);
+	glNamedBufferData(VBO, stride * maxVertex, nullptr, GL_DYNAMIC_DRAW);
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage)
+{
+	stride = _stride;
+	//shader = _shader;
+	maxVertex = vertices_count;
+
+	glCreateVertexArrays(1, &VAO);
+
+	glCreateBuffers(1, &VBO);
+	glNamedBufferData(VBO, stride * maxVertex, data, usage);
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::BindLayout(const GPUVertexAttribute* attrib, int attrib_count, const GPUVertexAttributeDivisor* attrib_divs, int attrib_div_count)
+{
+	//also helps to link VAO to VBO
+	glBindVertexArray(VAO);
+	glBindBuffer(GL_ARRAY_BUFFER, VBO);
+
+	for (const GPUVertexAttribute* att = attrib, *att_end = attrib + attrib_count;
+		att < att_end; ++att)
+	{
+		const auto& a = (*att);
+		glEnableVertexAttribArray(a.index);
+		glVertexAttribPointer(a.index, a.size,
+			a.type, a.normalised, stride,
+			(const void*)(uintptr_t)a.offset);
+	}
+
+	for (const GPUVertexAttributeDivisor* att_div = attrib_divs, *att_div_end = attrib_divs + attrib_div_count;
+		att_div < att_div_end; ++att_div)
+		glVertexAttribDivisor((*att_div).index, (*att_div).divisor);
+
+	attributeDivisorCount = attrib_div_count;
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Bind()
+{
+	GLCall(glBindVertexArray(VAO));
+}
+
+template<DebugGizmosRendererImpl:: EVertexPrimitiveMode VertexPrimitive >
+GLenum DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::GetGLPrimitiveMode()
+{
+	if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
+		return GL_POINTS;
+	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
+		return GL_LINES;
+	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Triangles)
+		return GL_TRIANGLES;
+	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::TriangleStrip)
+		return GL_TRIANGLE_STRIP;
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::DrawArray(int first, size_t count)
+{
+	glDrawArrays(GetGLPrimitiveMode(), first, GLsizei(count));
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::DrawArrayInstancedBase(int first, size_t instance_count, size_t primitive_count)
+{
+	glDrawArraysInstancedBaseInstance(GetGLPrimitiveMode(), 0, GLsizei(instance_count), GLsizei(primitive_count), first);
+}
+
+template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Destroy()
+{
+	glDeleteBuffers(1, &VBO);
+	glDeleteVertexArrays(1, &VAO);
+}

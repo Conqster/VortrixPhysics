@@ -122,24 +122,16 @@ public:
 
 
 
-	void EnableWireframe()
-	{
-		glPolygonMode(GL_FRONT, GL_LINE);
-		glPolygonMode(GL_BACK, GL_LINE);
-	}
+	void EnableWireframe();
 
-	void DisableWireframe()
-	{
-		glPolygonMode(GL_FRONT, GL_FILL);
-		glPolygonMode(GL_BACK, GL_FILL);
-	}
+	void DisableWireframe();
 
-	void DisableDepth()const { GLCall(glDisable(GL_DEPTH_TEST)); }
-	void EnableDepth()const { GLCall(glEnable(GL_DEPTH_TEST)); }
-	void DepthWriteMask(bool flag) const { GLCall(glDepthMask(GLboolean(flag))); }
+	void DisableDepth()const;
+	void EnableDepth()const;
+	void DepthWriteMask(bool flag) const;
 
 
-	void OnResize(uint32_t w, uint32_t h)
+	void OnResize(uint32_t /*w*/, uint32_t /*h*/)
 	{
 		//static size
 		//mTestRt.Resize(w, h);
@@ -234,85 +226,24 @@ private:
 		uint32_t count = 0;
 
 		void GenerateVertexBuffer(uint32_t _stride, uint32_t vertice_count, const void* data,
-			BufferMemory mem = BufferMemory::HostVisible, BufferFrequency usage_freq = BufferFrequency::Dynamic)
-		{
-			stride = _stride;
-			count = vertice_count;
+			BufferMemory mem = BufferMemory::HostVisible, BufferFrequency usage_freq = BufferFrequency::Dynamic);
 
-			glBindVertexArray(0);
-			glCreateVertexArrays(1, &VAO);
-			glBindVertexArray(VAO);
-			vertexBuffer.Generate(BufferUsage::Vertex, stride, count, data, mem, usage_freq);
-			glBindVertexArray(0);
+		void Generate(const VertexPrimitiveCreateInfo& create_info);
+
+		void BindLayout(const VertexAttribute* attrib, size_t _count)
+		{
+			vertexBuffer.BindVertexLayout(attrib, _count, VAO, stride);
 		}
 
-		void Generate(const VertexPrimitiveCreateInfo& create_info)
-		{
-			stride = create_info.stride;
-			count = create_info.verticesCount;
-
-			glBindVertexArray(0);
-			glCreateVertexArrays(1, &VAO);
-			glBindVertexArray(VAO);
-
-			if(create_info.vertexBufferData)
-				vertexBuffer.Generate(BufferUsage::Vertex, create_info.verticesTypeSizeHack, count, create_info.vertexBufferData, create_info.memeory, create_info.usage_freq);
-
-			if(create_info.indexBufferData)
-				indexBuffer.Generate(BufferUsage::Index, create_info.indicesTypeSizeHack, create_info.indicesCount, create_info.indexBufferData, create_info.memeory, create_info.usage_freq);
-
-			glBindVertexArray(0);
-		}
-
-		void BindLayout(const VertexAttribute* attrib, int count)
-		{
-			vertexBuffer.BindVertexLayout(attrib, count, VAO, stride);
-		}
-
-		void BindArray() { GLCall(glBindVertexArray(VAO)); }
+		void BindArray();
 		void BindBuffer() { vertexBuffer.Bind(0); }
 
-		void DrawInstances(size_t instance_count)
-		{
-			BindArray();
-			if (indexBuffer.IsValid())
-			{
-				indexBuffer.Bind(0);
-				glDrawElementsInstanced(GL_TRIANGLES, indexBuffer.count, GL_UNSIGNED_INT, (void*)0, instance_count);
-			}
-			else
-				glDrawArraysInstanced(GL_TRIANGLES, 0, count, instance_count);
-		}
+		void DrawInstances(size_t instance_count);
+		void DrawWireFrameInstanced(size_t instance_count);
 
-		void DrawWireFrameInstanced(size_t instance_count)
-		{
-			BindArray();
-			if (indexBuffer.IsValid())
-			{
-				indexBuffer.Bind(0);
-				glDrawElementsInstanced(GL_LINES, indexBuffer.count, GL_UNSIGNED_INT, (void*)0, instance_count);
-			}
-			else
-				glDrawArraysInstanced(GL_LINES, 0, count, instance_count);
-		}
-
-		void Draw()
-		{
-			BindArray();
-			if (indexBuffer.IsValid())
-			{
-				indexBuffer.Bind(0);
-				glDrawElements(GL_TRIANGLES, indexBuffer.count, GL_UNSIGNED_INT, (void*)0);
-			}
-			else
-				glDrawArrays(GL_TRIANGLES, 0, count);
-		}
+		void Draw();
 		
-		void Destroy()
-		{
-			vertexBuffer.Destroy();
-			glDeleteVertexArrays(1, &VAO);
-		}
+		void Destroy();
 	};
 
 
@@ -330,21 +261,7 @@ private:
 			return vx::MakeRef<Geometry>(mBatch);
 		}
 
-		void AssignGPULabel(const char* name)
-		{
-			//int count = name.size() + 4;
-			if (mBatch->VAO)
-			{
-				vx::StackString<32> _name;
-				_name << name << " VAO";
-				glObjectLabel(GL_VERTEX_ARRAY, mBatch->VAO, _name.Length(), _name.Data());
-			}
-			if (mBatch->vertexBuffer.IsValid())
-				mBatch->vertexBuffer.AssignGPULabel(name);
-			if (mBatch->indexBuffer.IsValid())
-				mBatch->indexBuffer.AssignGPULabel(name);
-
-		}
+		void AssignGPULabel(const char* name);
 
 	private:
 		VertexBatch mBatch = {};
@@ -399,7 +316,7 @@ private:
 			ci.verticesTypeSizeHack = sizeof(Vertex);
 			ci.vertexBufferData = vertices;
 
-			ci.indicesCount = indices_count;
+			ci.indicesCount = (uint32)indices_count;
 			ci.indicesTypeSizeHack = sizeof(uint32_t);
 			ci.indexBufferData = indices;
 
@@ -531,115 +448,7 @@ private:
 		}
 	}
 
-	void GenerateSphereGeometry()
-	{
-		std::vector<Vertex> vertices;
-		std::vector<unsigned int> indices;
-
-		uint32_t sector_count = 36;
-		uint32_t span_count = 18;
-
-		//vextex position
-		float x, y, z, w;
-		//vectex texture coord
-		float u, v;
-
-		float sector_angle;
-		float span_angle;
-
-		//TO-DO: for now use float, double will be too redundant to use 
-		float sector_step = (float)(vx::kTau / sector_count);  // 0 - 360(2pi)/count =>  angle btw each steps
-		float span_step = (float)(vx::kPi / span_count);		  // 0 - 180(pi)/count => angle btw each step
-
-		//float radius = 1.0f;
-		float radius = 0.5f;
-
-		//compute & store vertices
-		for (unsigned int i = 0; i <= span_count; i++)
-		{
-			// 180 degree(pi) to 0 degree //0 degree to 180 degree(pi)
-			span_angle = (float)vx::kPi - i * span_step;
-
-			//parametric equation for sphere
-			// x = center_x + r * sin(theta) * cos(phi)    
-			// y = center_y + r * sin(thata) * sin(phi)
-			// z = center_z + r * cos(theta)
-			// where 
-			//		theta = span_angle range 0 to pi(180 degrees)
-			//		phi = sector_angle range 0 to 2pi(360 degrees)
-			//RETERIVED: https://en.m.wikipedia.org/wiki/Sphere
-			//			In their case z is up axis
-
-
-			w = radius * vx::Sin(span_angle);
-			y = radius * vx::Cos(span_angle);
-
-			//add (sector_count + 1) vertices per stack
-			//first and last vertices have same position, but different tex coords 
-			for (unsigned int j = 0; j <= sector_count; ++j)
-			{
-				//from from 0 >> current step * step angle >> 360 
-				sector_angle = j * sector_step;
-
-				//vectex position (x, y, z)
-				x = w * vx::Cos(sector_angle);			//r * cos(u) * cos(v)
-				z = w * vx::Sin(sector_angle);			//r * cos(u) * sin(v)
-
-				//vertex texture coord range between [0, 1]
-				u = (float)j / sector_count;
-				v = (float)i / span_count;
-
-				Vertex vertex
-				{
-					vx::Float3(x,y, z),
-					vx::Float3(x,y, z),
-					vx::Vec2(u,v),
-					vx::Colour(x,y, z)
-				};
-				vertices.push_back(vertex);
-			}
-		}
-
-
-		//compute & store indices
-		unsigned int k1, k2;
-		for (unsigned int i = 0; i < span_count; ++i)
-		{
-			k1 = i * (sector_count + 1);		//beginning of current stack
-			k2 = k1 + sector_count + 1;			//beginning of next stack
-
-			for (unsigned int j = 0; j < sector_count; ++j, ++k1, ++k2)
-			{
-				//2 triangles per sector excluding first and last stacks
-				//k1 => k2 => k1+1
-				if (i != 0)
-				{
-					indices.push_back(k1);
-					indices.push_back(k2);
-					indices.push_back(k1 + 1);
-				}
-
-				//k1+1 => k2 => k2+ 1
-				if (i != (span_count - 1))
-				{
-					indices.push_back(k1 + 1);
-					indices.push_back(k2);
-					indices.push_back(k2 + 1);
-				}
-
-			}
-		}
-
-		mSphereGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), 
-			vertices.size(), 
-			indices.data(), 
-			indices.size()));
-
-		glObjectLabel(GL_VERTEX_ARRAY, mSphereGeometry->GetBatch()->VAO, 10, "Sphere VAO");
-		glObjectLabel(GL_BUFFER, mSphereGeometry->GetBatch()->vertexBuffer.iD, 10, "Sphere VBO");
-		glObjectLabel(GL_BUFFER, mSphereGeometry->GetBatch()->indexBuffer.iD, 10, "Sphere EBO");
-
-	}
+	void GenerateSphereGeometry();
 
 
 
@@ -666,7 +475,7 @@ private:
 
 					//vx::Vec3 dir = { cubeX, cubeY, 1.0f };
 					vx::Vec3 dir = (normal * 1.0f) + (tang * fx) + (bitan * fy);
-					dir *= vx::Vec3(signX, signY, signZ);
+					dir *= vx::Vec3((float)signX, (float)signY, (float)signZ);
 					//vx::Vec3 dir = vx::Vec3((float)signX * fx, (float)signY * fy, (float)signZ);
 					dir.Normalise();
 
@@ -806,7 +615,7 @@ private:
 		{
 			const vx::Vec3 pos[] = { v0, v1, v2 };
 
-			float h_half = vx::Abs(offset.Y());
+			//float h_half = vx::Abs(offset.Y());
 			Vertex v[3];
 			for (int i = 0; i < 3; i++)
 			{
@@ -916,7 +725,7 @@ private:
 		}
 
 
-		mSphereGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), vertices.size(), indices.data(), indices.size()));
+		mSphereGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), (int)vertices.size(), indices.data(), indices.size()));
 
 		///assign debug labels 
 		mSphereGeometry->AssignGPULabel("Sphere");
@@ -925,7 +734,7 @@ private:
 
 	void CreateCapsuleGeometry(float radius = 0.5f, float cylinder_halfheight = 0.5f, int subdivision_level = 3)
 	{
-		int capsule_seg = 4 * vx::Pow(2, subdivision_level);
+		int capsule_seg = 4 * int(vx::Pow(2, subdivision_level));
 		int sphere_depth = subdivision_level;
 		float cylinder_height = cylinder_halfheight * 2.0f;
 
@@ -1013,7 +822,7 @@ private:
 			vertices.insert(vertices.end(), quad, quad + 6);
 		}
 
-		mCapsuleGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), vertices.size(), nullptr, 0));
+		mCapsuleGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), (int)vertices.size(), nullptr, 0));
 
 		///assign debug labels 
 		mCapsuleGeometry->AssignGPULabel("Capsule");
@@ -1093,7 +902,7 @@ private:
 
 
 
-		return vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), vertices.size(), indices.data(), indices.size()));
+		return vx::MakeRef<Geometry>(CreateTriangleBatch(vertices.data(), (int)vertices.size(), indices.data(), indices.size()));
 	}
 
 	void GenerateBoxGeometry()
@@ -1160,7 +969,7 @@ private:
 		}
 
 
-		mBoxGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(tri_list.data(), tri_list.size()));
+		mBoxGeometry = vx::MakeRef<Geometry>(CreateTriangleBatch(tri_list.data(), (int)tri_list.size()));
 
 		mCheckersTexSamplerBindless = vx::MakeRef<BindlessTextureSampler>(*mCheckersTexture, *mLinearRepeatSampler);
 		mBrickTexSamplerBindless = vx::MakeRef<BindlessTextureSampler>(*mBrickTexture, *mLinearRepeatSampler);

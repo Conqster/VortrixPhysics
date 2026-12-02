@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: 2025 Jagunmolu (Conqster)
 // SPDX-License-Identifier: MIT
 
+
 #include "ContactConstraintSolver.h"
 
 #include "Vortrix/Dynamics/Body/Body.h"
@@ -19,11 +20,13 @@
 #include "Vortrix/PhysicsWorld.h"
 #include "Vortrix/Core/Colours.h"
 
+#include "Vortrix/Core/BitUtils.h"
+
 namespace vx {
 
 
 	void ContactConstraintSolver::ContactPointConstraint::SetupAxesVelocityConstraints(const Body& body0, const Body& body1, 
-		const Vec3& world_pos0, const Vec3& world_pos1, const Vec3& normal, float e, float mu, const ContactConstraintAxesSetting& settings)
+		const Vec3& world_pos0, const Vec3& world_pos1, const Vec3& _normal, float e, float mu, const ContactConstraintAxesSetting& settings)
 	{
 		/// only accounting dynamic bodies 
 		bool body0_nonstatic = !body0.IsStatic();
@@ -46,7 +49,7 @@ namespace vx {
 
 
 		Vec3 gravity_dt = settings.gravity * settings.timeStep;
-		float gravity_dt_along_nor = gravity_dt.Dot(normal);
+		//float gravity_dt_along_nor = gravity_dt.Dot(_normal);
 		//float gravity_dt_along_nor;
 
 		/// normal axis properties
@@ -58,7 +61,7 @@ namespace vx {
 			{
 				rel_vel = -body0.GetPointVelocityRelCOM(r0);
 
-				Vec3 r0_X_n = r0.Cross(normal);
+				Vec3 r0_X_n = r0.Cross(_normal);
 				r0_X_n.Store(this->normal.r0XAxis);
 
 				Vec3 inv_Ir0_n = body0.ComputeInvInteriaWorld().Multiply3x3(r0_X_n);
@@ -74,7 +77,7 @@ namespace vx {
 			{
 				rel_vel += body1.GetPointVelocityRelCOM(r1);
 
-				Vec3 r1_X_n = r1.Cross(normal);
+				Vec3 r1_X_n = r1.Cross(_normal);
 				r1_X_n.Store(this->normal.r1XAxis);
 
 				Vec3 inv_Ir1_n = body1.ComputeInvInteriaWorld().Multiply3x3(r1_X_n);
@@ -87,14 +90,14 @@ namespace vx {
 			if (inv_effective_mass > 0)
 				this->normal.effMass = 1.0f / inv_effective_mass;
 
-			normal.Store(this->normal.axis);
+			_normal.Store(this->normal.axis);
 
 
-			float penetration = (world_pos0 - world_pos1).Dot(normal);
+			//float penetration = (world_pos0 - world_pos1).Dot(_normal);
 
 			float restitution_bias = 0.0f;
 			//relative velocity along normal
-			float rel_velN = rel_vel.Dot(normal);
+			float rel_velN = rel_vel.Dot(_normal);
 			//restitution_bias = Max(0.0f, -penetration / settings.timeStep);
 			if (e > 0 && rel_velN < -settings.restitutionThreshold)
 				restitution_bias = e * rel_velN;// *penetration;
@@ -107,13 +110,13 @@ namespace vx {
 		if (mu > 0)
 		{
 			Vec3 tangent_axis[2];
-			GetTangentBasis(normal, &rel_vel, tangent_axis[0], tangent_axis[1]);
+			GetTangentBasis(_normal, &rel_vel, tangent_axis[0], tangent_axis[1]);
 
 #if VX_DEBUG_DRAW
 			if(settings.debug_renderer && settings.debugDrawAxes)
 			{
 				settings.debug_renderer->DrawArrowCone(p,
-					p + normal,
+					p + _normal,
 					0.05f, 0.1, 0.05f, 3, Colour::sGreen);
 
 				settings.debug_renderer->DrawArrowCone(p,
@@ -328,7 +331,7 @@ namespace vx {
 		//mStats.numContactConstraints++;
 
 		uint32 constraint_idx = mNumConstraints.fetch_add(1, std::memory_order_relaxed);
-		VX_ASSERT_WARN_VOID(constraint_idx < mMaxConstraints, "Max frame contact constraint attianed returning");
+		VX_ASSERT_WARN_VOID(constraint_idx < uint32(mMaxConstraints), "Max frame contact constraint attianed returning");
 		ContactConstraint& constraint = mConstraints[constraint_idx];
 		mStats.numContactConstraints++; //need to fix
 
@@ -417,7 +420,7 @@ namespace vx {
 
 		//transfer points 
 		mStats.actualPointCounts = cache_pt_count;
-		for (int i = 0; i < num_contact_pts; ++i)
+		for (size_t i = 0; i < size_t(num_contact_pts); ++i)
 		{
 			const ManifoldPoint& mp = manifold.Points()[i];
 
@@ -434,8 +437,8 @@ namespace vx {
 			for (const CacheContactPoint* cache_pt = cache_pt_start;
 				cache_pt < (cache_pt_start + cache_pt_count); cache_pt++)
 			{
-				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01)) &&
-					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01)))
+				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01f)) &&
+					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01f)))
 				{
 					point_constraint.normal.totalLambda = cache_pt->totalNormalLambda;
 					point_constraint.lateralTangent[0].totalLambda = cache_pt->totalTangentLambda[0];
@@ -623,7 +626,7 @@ namespace vx {
 		//create constraint
 //allocate mem
 		uint32 constraint_idx = mNumConstraints.fetch_add(1, std::memory_order_relaxed);
-		VX_ASSERT_WARN_VOID(constraint_idx < mMaxConstraints, "Max frame contact constraint attianed returning");
+		VX_ASSERT_WARN_VOID(constraint_idx < uint32(mMaxConstraints), "Max frame contact constraint attianed returning");
 		ContactConstraint& constraint = mConstraints[constraint_idx];
 		mStats.numContactConstraints++; //need to fix
 
@@ -706,7 +709,7 @@ namespace vx {
 
 		//transfer points 
 		mStats.actualPointCounts = cache_pt_count;
-		for (int i = 0; i < num_contact_pts; ++i)
+		for (size_t i = 0; i < size_t(num_contact_pts); ++i)
 		{
 			const ManifoldPoint& mp = manifold.Points()[i];
 
@@ -723,8 +726,8 @@ namespace vx {
 			for (const CacheContactPoint* cache_pt = cache_pt_start;
 				cache_pt < (cache_pt_start + cache_pt_count); cache_pt++)
 			{
-				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01)) &&
-					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01)))
+				if (p0_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint0), Sqr(0.01f)) &&
+					p1_ls.IsApprox(Vec3::LoadFloat3Raw(cache_pt->localPoint1), Sqr(0.01f)))
 				{
 					point_constraint.normal.totalLambda = cache_pt->totalNormalLambda;
 					point_constraint.lateralTangent[0].totalLambda = cache_pt->totalTangentLambda[0];
@@ -800,19 +803,19 @@ namespace vx {
 			bool dyn_a = (bodyA->IsDynamic());
 			bool dyn_b = (bodyB->IsDynamic());
 
-			Vec3 n = Vec3::LoadFloat3Raw(constraint_info.normal);
+			Vec3 n = Vec3::LoadFloat3Raw(constraint_info._normal);
 			n.Normalise();
 			//contact basis
 
 
 			Vec3 tangents[2];
-			for (int i = 0; i < constraint_info.numConstraintPoints; ++i)
+			for (int j = 0; j < constraint_info.numConstraintPoints; ++j)
 			{
-				auto& pt = constraint_info.contactPoints[i];
+				auto& pt = constraint_info.contactPoints[j];
 
 				tangents[0] = Vec3::LoadFloat3Raw(pt.lateralTangent[0].axis);
 				tangents[1] = Vec3::LoadFloat3Raw(pt.lateralTangent[1].axis);
-				Vec3 impluse = (n * pt.normal.totalLambda) +
+				Vec3 impluse = (n * pt._normal.totalLambda) +
 					(tangents[0] * pt.lateralTangent[0].totalLambda) +
 					(tangents[1] * pt.lateralTangent[1].totalLambda);
 
@@ -827,7 +830,7 @@ namespace vx {
 	}
 
 
-	void ContactConstraintSolver::DebugDraw(DebugGizmosRenderer* debug_renderer, const ConstraintSolver* constraint_solver, const BodyManager* body_manager, const DrawSettings& settings) const
+	void ContactConstraintSolver::DebugDraw(DebugGizmosRenderer* debug_renderer, const ConstraintSolver* constraint_solver, const BodyManager* body_manager, [[maybe_unused]] const DrawSettings& settings) const
 	{
 		VX_PROFILE_FUNCTION();
 #if !CONTACT_USE_SOLVERBODY
@@ -846,24 +849,24 @@ namespace vx {
 			//Vec3 half_extent(mSettings.drawContactPointSize * 0.5f);
 
 			//Draw bodies bound particapting 
-			if (settings.drawCollidingPairRefAndInc)
+			if (mConstraintAxesSettings.drawCollidingPairRefAndInc)
 			{
 				AABB aabb = constraint.body0->ComputeAABBWorld();
-				debug_renderer->DrawAABB(aabb.mMin, aabb.mMax, settings.collidingPairRefColour, false);
+				debug_renderer->DrawAABB(aabb.mMin, aabb.mMax, mConstraintAxesSettings.collidingPairRefColour, false);
 				aabb = constraint.body1->ComputeAABBWorld();
-				debug_renderer->DrawAABB(aabb.mMin, aabb.mMax, settings.collidingPairIncColour, false);
+				debug_renderer->DrawAABB(aabb.mMin, aabb.mMax, mConstraintAxesSettings.collidingPairIncColour, false);
 			}
 
-			if (!settings.drawContacts)return;
+			if (!mConstraintAxesSettings.drawContacts)return;
 
-			Vec3 n = Vec3::LoadFloat3Raw(constraint.normal);
+			Vec3 n = Vec3::LoadFloat3Raw(constraint._normal);
 
 			Mat44 transform0 = constraint.body0->ComputeWorldTransform();
 			Mat44 transform1 = constraint.body1->ComputeWorldTransform();
 			//for (const auto& [pointA, peneration, pointB] : manifold.points)
-			for (int i = 0; i < constraint.numConstraintPoints; ++i)
+			for (int j = 0; j < constraint.numConstraintPoints; ++j)
 			{
-				auto& contact_point = constraint.contactPoints[i];
+				auto& contact_point = constraint.contactPoints[j];
 				Vec3 pointA = transform0.Transform(Vec3::LoadFloat3Raw(contact_point.cacheLocalPoint->localPoint0));
 				Vec3 pointB = transform1.Transform(Vec3::LoadFloat3Raw(contact_point.cacheLocalPoint->localPoint1));
 
@@ -878,38 +881,38 @@ namespace vx {
 				//Vec3 max = point + half_extent;
 
 				//debug_renderer->DrawAABB(min.AsGLM(), max.AsGLM(), ColourToGLM(mSettings.drawContactPointColour));
-				Colour col = settings.drawContactPointColour;
+				Colour col = mConstraintAxesSettings.drawContactPointColour;
 				//glm::vec3 col = ColourToGLM(mSettings.drawContactPointColour);
 
 				/// point A
 				debug_renderer->DrawLine(
-					(pointA - Vec3(settings.drawContactPointSize, 0.0f, 0.0f)),
-					(pointA + Vec3(settings.drawContactPointSize, 0.0f, 0.0f)),
+					(pointA - Vec3(mConstraintAxesSettings.drawContactPointSize, 0.0f, 0.0f)),
+					(pointA + Vec3(mConstraintAxesSettings.drawContactPointSize, 0.0f, 0.0f)),
 					col);
 				debug_renderer->DrawLine(
-					(pointA - Vec3(0.0f, settings.drawContactPointSize, 0.0f)),
-					(pointA + Vec3(0.0f, settings.drawContactPointSize, 0.0f)),
+					(pointA - Vec3(0.0f, mConstraintAxesSettings.drawContactPointSize, 0.0f)),
+					(pointA + Vec3(0.0f, mConstraintAxesSettings.drawContactPointSize, 0.0f)),
 					col);
 
 				col = Colour::sMagenta;
 				/// point B
 				debug_renderer->DrawLine(
-					(pointB - Vec3(settings.drawContactPointSize, 0.0f, 0.0f)),
-					(pointB + Vec3(settings.drawContactPointSize, 0.0f, 0.0f)),
+					(pointB - Vec3(mConstraintAxesSettings.drawContactPointSize, 0.0f, 0.0f)),
+					(pointB + Vec3(mConstraintAxesSettings.drawContactPointSize, 0.0f, 0.0f)),
 					col);
 				debug_renderer->DrawLine(
-					(pointB - Vec3(0.0f, settings.drawContactPointSize, 0.0f)),
-					(pointB + Vec3(0.0f, settings.drawContactPointSize, 0.0f)),
+					(pointB - Vec3(0.0f, mConstraintAxesSettings.drawContactPointSize, 0.0f)),
+					(pointB + Vec3(0.0f, mConstraintAxesSettings.drawContactPointSize, 0.0f)),
 					col);
 
-				if (settings.drawContactsNormals)
+				if (mConstraintAxesSettings.drawContactsNormals)
 				{
 					float depth = penetration;
 					if (ManifoldPoint::kUseNewManifoldPt)
 						//depth = (pointB - point).Length();
 						depth = (pointA - pointB).Length();
-					const float size = (settings.drawContactsNormalsWithPeneration) ? depth * settings.drawContactNormalSize :
-						settings.drawContactNormalSize;
+					const float size = (mConstraintAxesSettings.drawContactsNormalsWithPeneration) ? depth * mConstraintAxesSettings.drawContactNormalSize :
+						mConstraintAxesSettings.drawContactNormalSize;
 
 					//debug_renderer->DrawLine(point.AsGLM(), end.AsGLM(), ColourToGLM(mSettings.drawContactNormalsColour));
 					//debug_renderer->DrawLine(point, end, mSettings.drawContactNormalsColour);
@@ -920,7 +923,7 @@ namespace vx {
 
 					const Vec3 end = pt0 + n * size;
 
-					debug_renderer->DrawArrowCone(pt0, end, 0.02f, 0.05f, 0.02f, 3, settings.drawContactNormalsColour);
+					debug_renderer->DrawArrowCone(pt0, end, 0.02f, 0.05f, 0.02f, 3, mConstraintAxesSettings.drawContactNormalsColour);
 					//This line need to match or almost match he above
 					debug_renderer->DrawLine(pt1, pt0, vx::Colour::sTurquoise);
 				}
@@ -963,9 +966,9 @@ auto draw_contact_manifold = [&](const ContactConstraint& constraint) {
 	Mat44 transform0 = body0->ComputeWorldTransform();
 	Mat44 transform1 = body1->ComputeWorldTransform();
 	//for (const auto& [pointA, peneration, pointB] : manifold.points)
-	for (int i = 0; i < constraint.NumConstraintPoints(); ++i)
+	for (size_t i = 0; i < size_t(constraint.NumConstraintPoints()); ++i)
 	{
-		auto& contact_point = constraint.PointConstraint(i);
+		auto& contact_point = constraint.PointConstraint(uint32(i));
 		Vec3 pointA = transform0.Transform(Vec3::LoadFloat3Raw(contact_point.cacheLocalPoint->localPoint0));
 		Vec3 pointB = transform1.Transform(Vec3::LoadFloat3Raw(contact_point.cacheLocalPoint->localPoint1));
 
@@ -1131,7 +1134,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 		VX_ASSERT_WARN_VOID(dyn_a || dyn_b, "not possible one of the bodies need to be non static");
 
-		Vec3 n = Vec3::LoadFloat3Raw(constraint.normal);
+		Vec3 n = Vec3::LoadFloat3Raw(constraint._normal);
 
 		float correction_limit = 0.01;
 		{
@@ -1151,9 +1154,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 		//effective mass 
 		float total_inv_mass = constraint.invMass0 + constraint.invMass1;
 
-		for (int i = 0; i < constraint.numConstraintPoints; ++i)
+		for (int j = 0; j < constraint.numConstraintPoints; ++j)
 		{
-			auto& contact_point = constraint.contactPoints[i];
+			auto& contact_point = constraint.contactPoints[j];
 
 			///New contact point in world as bodies position might have been corrected
 			const Vec3 p0 = transform0.Transform(Vec3::LoadFloat3Raw(contact_point.cacheLocalPoint->localPoint0));
@@ -1313,9 +1316,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 		}
 
 
-		for (int i = 0; i < constraint_info.NumConstraintPoints(); ++i)
+		for (size_t i = 0; i < size_t(constraint_info.NumConstraintPoints()); ++i)
 		{
-			auto& pt = constraint_info.PointConstraint(i);
+			auto& pt = constraint_info.PointConstraint(uint32(i));
 
 			////////////////////////////
 			////// Solve tangential axis
@@ -1326,9 +1329,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 			{
 				float max_friction = constraint_info.FrictionCoeff() * prev_nor_axis_total_lambda;
 
-				for (int i = 0; i < 2; ++i)
+				for (size_t j = 0; j < 2; ++j)
 				{
-					ContactPointConstraint::ConstraintAxis& axis_contraint = pt.lateralTangent[i];
+					ContactPointConstraint::ConstraintAxis& axis_contraint = pt.lateralTangent[j];
 					const Vec3& axis = Vec3::LoadFloat3Raw(axis_contraint.axis);// = tangents[i];
 
 					float jv;
@@ -1465,8 +1468,8 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 		{
 			auto& constraint_info = mConstraints[contact_idx];//constraint info
 
-			SolverBodyIndex& body0 = constraint_info.BodyA();
-			SolverBodyIndex& body1 = constraint_info.BodyB();
+			const SolverBodyIndex body0 = constraint_info.BodyA();
+			const SolverBodyIndex body1 = constraint_info.BodyB();
 
 			if (!body0.IsValid() || !body1.IsValid() || constraint_info.NumConstraintPoints() < 0)
 			{
@@ -1493,8 +1496,8 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 			auto& constraint_info = mConstraints[(*idx)];//constraint info
 
-			SolverBodyIndex& body0 = constraint_info.BodyA();
-			SolverBodyIndex& body1 = constraint_info.BodyB();
+			const SolverBodyIndex body0 = constraint_info.BodyA();
+			const SolverBodyIndex body1 = constraint_info.BodyB();
 
 			if (!body0.IsValid() || !body1.IsValid() || constraint_info.NumConstraintPoints() < 0)
 			{
@@ -1513,7 +1516,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 		}
 	}
 
-	void ContactConstraintSolver::SolvePositionCorrection(const ContactConstraint& constraint, Body* bodyA, Body* bodyB, float total_inv_mass, float baumgarte, float slop, float min_limit, float max_limit, float limit_scale)
+	void ContactConstraintSolver::SolvePositionCorrection(const ContactConstraint& constraint, Body* bodyA, Body* bodyB, float total_inv_mass, float baumgarte, float /*slop*/, float min_limit, float max_limit, float limit_scale)
 	{
 		bool dyn_a = bodyA->IsDynamic();
 		bool dyn_b = bodyB->IsDynamic();
@@ -1536,7 +1539,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 		Mat44 transform1 = bodyB->ComputeWorldTransform();
 
 
-		for (int i = 0; i < constraint.NumConstraintPoints(); ++i)
+		for (uint32 i = 0; i < uint32(constraint.NumConstraintPoints()); ++i)
 		{
 			auto& contact_point = constraint.PointConstraint(i);
 
@@ -1613,8 +1616,8 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 
 
-			SolverBodyIndex& body0 = constraint.BodyA();
-			SolverBodyIndex& body1 = constraint.BodyB();
+			const SolverBodyIndex body0 = constraint.BodyA();
+			const SolverBodyIndex body1 = constraint.BodyB();
 
 			if (!body0.Value() && !body1.Value())
 			{
@@ -1641,7 +1644,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 	{
 		VX_PROFILE_FUNCTION();
 
-		for (int i = 0; i < phy_settings.velocityIterations; ++i)
+		for (int j = 0; j < phy_settings.velocityIterations; ++j)
 		{
 
 			//curr_manifold_idx = -1;
@@ -1665,7 +1668,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 				bool dyn_a = (bodyA->IsDynamic());
 				bool dyn_b = (bodyB->IsDynamic());
 
-				Vec3 n = Vec3::LoadFloat3Raw(constraint_info.normal);
+				Vec3 n = Vec3::LoadFloat3Raw(constraint_info._normal);
 				n.Normalise();
 				//contact basis
 				Vec3 tangents[2];
@@ -1699,9 +1702,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 
 				//for (auto& pt : contact_info.points)
-				for (int i = 0; i < constraint_info.numConstraintPoints; ++i)
+				for (int j = 0; j < constraint_info.numConstraintPoints; ++j)
 				{
-					auto& pt = constraint_info.contactPoints[i];
+					auto& pt = constraint_info.contactPoints[j];
 
 					tangents[0] = Vec3::LoadFloat3Raw(pt.lateralTangent[0].axis);
 					tangents[1] = Vec3::LoadFloat3Raw(pt.lateralTangent[1].axis);
@@ -1717,7 +1720,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 					//////////////////////////
 					//// Solve normal/penetration axis
 					//////////////////////////
-					ContactPointConstraint::ConstraintAxis& nor_axis_contraint = pt.normal;
+					ContactPointConstraint::ConstraintAxis& nor_axis_contraint = pt._normal;
 					// 
 					{
 						/// curreny relative velocity (J * v) 
@@ -1773,9 +1776,9 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 					{
 						float max_friction = constraint_info.friction * nor_axis_contraint.totalLambda;
 
-						for (int i = 0; i < 2; ++i)
+						for (int j = 0; j < 2; ++j)
 						{
-							ContactPointConstraint::ConstraintAxis& axis_contraint = pt.lateralTangent[i];
+							ContactPointConstraint::ConstraintAxis& axis_contraint = pt.lateralTangent[j];
 							const Vec3& axis = Vec3::LoadFloat3Raw(axis_contraint.axis);// = tangents[i];
 
 							float jv;
@@ -1874,7 +1877,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 
 
-	void ContactConstraintSolver::OnDebugDraw(DebugGizmosRenderer* debug_renderer, const DrawSettings& draw_settings)
+	void ContactConstraintSolver::OnDebugDraw(DebugGizmosRenderer* /*debug_renderer*/, const DrawSettings& draw_settings)
 	{
 		if (!draw_settings.drawContactConstraintSolverTBNs)
 			return;
@@ -1908,15 +1911,15 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 						scale = draw_settings.drawContactConstraintSolverTBNsScale;
 				}
 
-				settings.debug_renderer->DrawArrowCone(p,
+				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (normal * scale),
 					0.05f, 0.1, 0.05f, 3, Colour::sGreen);
 
-				settings.debug_renderer->DrawArrowCone(p,
+				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (t0 * scale),
 						0.05f, 0.1, 0.05f, 3, Colour::sBlue);
 
-				settings.debug_renderer->DrawArrowCone(p,
+				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (t1 * scale),
 					0.05f, 0.1, 0.05f, 3, Colour::sRed);
 			}

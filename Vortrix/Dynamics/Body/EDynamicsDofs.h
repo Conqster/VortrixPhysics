@@ -3,8 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include "Vortrix/Core/Core.h"
 #include "Vortrix/Maths/Vec3.h"
+#include "Vortrix/Core/BitUtils.h"
+#include "Vortrix/Core/Core.h"
 
 namespace vx {
 

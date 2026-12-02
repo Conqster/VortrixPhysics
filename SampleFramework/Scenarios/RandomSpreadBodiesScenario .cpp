@@ -13,7 +13,7 @@ void RandomSpreadBoxBodiesScenario::Init(vx::PhysicsWorld* i_world)
 
 	const float max_range = 190.0f * 0.7f;
 
-	int stack_count = 3;
+	//int stack_count = 3;
 
 	float min_height = 1.0f;
 	float half_size = 0.5f;

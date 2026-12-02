@@ -118,11 +118,11 @@ namespace vx {
 		StackString& operator << (const T& value)
 		{
 			char tmp[64];
-			int len = 0;
+			size_t len = 0;
 			if constexpr (std::is_integral_v<T>)
-				len = snprintf(tmp, sizeof(tmp), "%lld", (long long)value);
+				len = size_t(snprintf(tmp, sizeof(tmp), "%lld", (long long)value));
 			else if constexpr (std::is_floating_point_v<T>)
-				len = snprintf(tmp, sizeof(tmp), "%g", (double)value);
+				len = size_t(snprintf(tmp, sizeof(tmp), "%g", (double)value));
 			else if constexpr (Has_ToChar<T>::value)
 				len = ToChar(value, tmp, sizeof(tmp));
 			else

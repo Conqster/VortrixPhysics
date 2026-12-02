@@ -30,6 +30,9 @@ namespace vx {
 	public:
 
 		Constraint(Body* bodyA, Body* bodyB) : mBodyA(bodyA), mBodyB(bodyB) {}
+
+		virtual ~Constraint() = default;
+
 		virtual EConstraintType Type() const = 0;
 		virtual const char* TypeName() const = 0;
 

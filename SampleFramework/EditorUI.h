@@ -27,7 +27,7 @@ namespace vx{
 	class PhysicsWorld;
 	class BodyManager;
 	class Body;
-	class BodyDebug;
+	//class BodyDebug;
 	enum class EMotionType : uint8;
 
 	class Constraint;
@@ -117,10 +117,10 @@ public:
 
 	/// intermidate values
 	vx::Vec2 mFrameWorkableScreenSize = vx::Vec2(0);
+	vx::Vec2 mFramePrimaryPanelSize = vx::Vec2(0.0f);
+	vx::Vec2 mFramePrimaryPanelPos = vx::Vec2(0.0f);
 	float mFrameMenuItemY = 25.0f;
 	bool mBeginPrimaryPanel = false;
-	vx::Vec2 mFramePrimaryPanelSize = vx::Vec2(0);
-	vx::Vec2 mFramePrimaryPanelPos = vx::Vec2(0);
 
 	void Initialise(GLFWwindow* glfw_win);
 	void BeginNewFrame(float screen_width, float screen_height);

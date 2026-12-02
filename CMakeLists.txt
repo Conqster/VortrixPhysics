@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.18)
 
 #generate project
-project(VortrixPhysics VERSION 0.1.0 LANGUAGES CXX)
+project(VortrixPhysics VERSION 0.1.1 LANGUAGES CXX)
 
 message(STATUS "CMake C++ compiler: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "CMake C++ compiler ver: ${CMAKE_CXX_COMPILER_VERSION}")
@@ -47,21 +47,10 @@ if(MSVC)
 
 	#/EHsc for std::vector
 	#Base flags
-	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /nologo /Zc:inline /fp:fast /fp:except- /Gm- /GR- /EHsc")
+	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /MP /nologo /Zc:inline /fp:fast /fp:except- /Gm- /GR- /EHsc")
 	
 	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zc:sizedDealloc") 
 
-	
-	if(ENABLE_ALL_WARNINGS)
-		#  a lot i do not know, about compiler warning 
-		#could not use flags /Wall /WX
-		#as it break when treating all warnings as Error 
-		#
-		#in future need to look into suppressing some complier warning 
-		#for now keep all warning and as warnings
-		#set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Wall /WX") 
-		set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Wall") 
-	endif()
 	
 	#if(GENERATE_DEBUG_SYMBOLS)
 	#	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zi")
@@ -81,7 +70,7 @@ if(MSVC)
 	#common optimisation block
 	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} /O2 /Oi /Ot")
 	
-	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /MP /nologo /Wall /MP /GS /fp:fast /fp:except- /Gm- /RTC1" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /nologo /GS /fp:fast /fp:except- /Gm- /RTC1" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_DEBUG "/DEBUG:FULL " CACHE STRING "" FORCE)
 		 
 	#Development (Release speed + uProf/VTune profiling)
@@ -100,6 +89,20 @@ if(MSVC)
 	set(CMAKE_CXX_FLAGS_RELEASEASAN "${PHYSICS_OPTS} /fsanitize=address /Zi" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_RELEASEASAN  "/DEBUG" CACHE STRING "" FORCE)
 
+	if(ENABLE_ALL_WARNINGS)
+		#  a lot i do not know, about compiler warning 
+		#could not use flags /Wall or /WX
+		#as it break when treating all warnings as Error 
+		#
+		#in future need to look into suppressing some complier warning 
+		#for now keep all warning and as warnings
+		#set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Wall /WX") 
+		#set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Wall") 
+		set(VX_WARNING_FLAGS 
+			/W4
+			$<$<OR:$<CONFIG:DEBUG>,$<CONFIG:Development>>:/WX>
+			)
+	endif()
 endif()
 
 
@@ -132,7 +135,6 @@ add_compile_definitions(
 	$<$<CONFIG:ReleaseASan>:VX_BUILD_STR="REL_ASAN">
 	)
 	
-
 
 
 set_target_properties(${VX_TARGET_SAMPLE_EXE} PROPERTIES 

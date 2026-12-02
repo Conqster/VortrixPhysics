@@ -4,8 +4,8 @@
 
 #include "EditorUI.h"
 
-#include <GL/glew.h>
-#include <glfw/glfw3.h>
+#include "VxGLPlatform.h"
+
 
 #include <external/imgui/imgui.h>
 #include <external/imgui/imgui_impl_glfw.h>
@@ -160,8 +160,10 @@ void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::
 	}
 	break;
 	case EPanelScreenAnchor::BottomRight:
+	{
 		vx::Vec2 disp = vx::Vec2(frame_screen_width, frame_screen_height - mFrameMenuItemY) - (vx::Vec2(screen_padding) + panel_size);
 		pos_offset = disp;
+	}
 		break;
 	case EPanelScreenAnchor::Center:
 	{
@@ -420,11 +422,13 @@ void EditorUI::DrawParticlesOverlayItems(std::vector<vx::Particles::Particle>& p
 	/// the 4 bytes could be used for flags etc
 struct BodyEulerAngle
 {
+	VX_SUPPRESS_WARNING_PUSH(4201)
 	union
 	{
 		struct { float pitch, yaw, roll; };
 		float angles[3];
 	};
+	VX_SUPPRESS_WARNING_POP
 
 	bool localSpace = true;
 	bool bDirty = false;
@@ -614,7 +618,10 @@ void EditorUI::DrawBodyOverlayDetailsImpl(vx::Body& body, vx::BodyManager* body_
 	}
 
 	if (needs_activation)
-		body_manager->ActivateBodies(&body.ID(), 1);
+	{
+		const vx::BodyID body_id = body.ID();
+		body_manager->ActivateBodies(&body_id, 1);
+	}
 }
 
 void EditorUI::DrawBodyOverlayDetails(vx::BodyID& body_id, vx::PhysicsWorld* physics_world)

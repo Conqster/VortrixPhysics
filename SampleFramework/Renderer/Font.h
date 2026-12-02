@@ -69,12 +69,12 @@ private:
 
 	struct Character
 	{
+		vx::Vec2 UV0;
+		vx::Vec2 UV1;
+
 		int width, height;
 		int bearingX, bearingY;
 		int advance;
-
-		vx::Vec2 UV0;
-		vx::Vec2 UV1;
 	};
 	Character mChars[kCharCount];
 

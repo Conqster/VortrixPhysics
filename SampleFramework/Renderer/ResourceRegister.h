@@ -32,7 +32,7 @@ public:
 	{
 		mAssets.push_back(asset);
 		mAssetsName.push_back({});
-		return (mAssets.size() - 1);
+		return static_cast<Idx>(mAssets.size() - 1);
 	}
 
 	void Unregister(AssetType* assets);
@@ -53,4 +53,4 @@ private:
 
 
 using TextureRegistry = ResourceRegistry<Texture>;
-template class ResourceRegistry<Texture>;
+extern template class ResourceRegistry<Texture>;

@@ -28,7 +28,7 @@ namespace vx {
 
 	class Ragdoll;
 	class RagdollBuilder;
-	class RagdollSettings;
+	struct RagdollSettings;
 }
 class Camera;
 class ApplicationWindow;
@@ -55,7 +55,7 @@ public:
 
 	virtual const char* Info() = 0;
 
-	virtual void PrePhysicsStep(float dt) {}
+	virtual void PrePhysicsStep(float /*dt*/) {}
 
 	/// PostPhysicsInteract() need to run before PostPhysicsStep(float dt) if interaction is needed for post physics step
 	virtual void PostPhysicsStep(float dt);

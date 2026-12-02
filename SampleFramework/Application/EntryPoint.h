@@ -8,8 +8,8 @@
 #include <SampleFramework/SampleFramework.h>
 
 
-static void CustomAssertHandler(const char* expr, const char* message,
-	const unsigned int lvl, const char* file, unsigned int line, const char* func)
+[[maybe_unused]] static void CustomAssertHandler(const char* expr, const char* message,
+	const unsigned int /*lvl*/, const char* file, unsigned int line, const char* func)
 {
 	VX_LOG_ERROR("Assertion Failed (",
 		expr, ") in Function: ", func, "\nMessage: ",
@@ -78,7 +78,8 @@ int main(int argc, char** argv)
 			//parse window size
 			const char* info = arg + 11;
 			int x, y;
-			if (sscanf(info, "%d,%d", &x, &y) == 2)
+			//if (sscanf(info, "%d,%d", &x, &y) == 2)
+			if (sscanf_s(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowSize[0] = x;
 				app_spec.windowSize[1] = y;
@@ -94,7 +95,7 @@ int main(int argc, char** argv)
 			//parse window size
 			const char* info = arg + 10;
 			int x, y;
-			if (sscanf(info, "%d,%d", &x, &y) == 2)
+			if (sscanf_s(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowPos[0] = x;
 				app_spec.windowPos[1] = y;

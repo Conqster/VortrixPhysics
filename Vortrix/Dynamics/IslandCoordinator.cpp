@@ -5,6 +5,7 @@
 #include "IslandCoordinator.h"
 
 #include "Vortrix/Core/Atomics.h"
+#include "Vortrix/Core/BitUtils.h"
 #include "ConstraintSolver/ContactConstraintSolver.h"
 
 
@@ -837,7 +838,7 @@ namespace vx {
 		uint64 curr_bin_next = mCurrBinNext.load(std::memory_order_acquire);
 
 		uint32 curr_bin_idx = GetCurrBin(curr_bin_next);
-		uint32 next_batch = GetNextBatch(curr_bin_next);
+		//uint32 next_batch = GetNextBatch(curr_bin_next);
 
 		uint32 total_processed = mTotalBatchProcessed.fetch_add(process_constraint, std::memory_order_acq_rel) + process_constraint;
 		//VX_ASSERT(total_processed <= mTotalBatchProcessed.load(std::memory_order_acquire));
@@ -854,6 +855,12 @@ namespace vx {
 		//const bool finished_curr_bin = total_processed >= next_batch &&
 		//							next_batch >= bin_range.TotalConstraintCount();
 		const bool finished_curr_bin = (total_processed == bin_range.TotalConstraintCount());
+
+		///for debugging 
+		if (finished_curr_bin)
+		{
+			VX_PROFILE_SCOPE("Finish currnet bin last batch curre iteration (potential non parallel)");
+		}
 
 
 		VX_ASSERT(total_processed <= bin_range.TotalConstraintCount());
@@ -1041,6 +1048,7 @@ namespace vx {
 				//VX_ASSERT(constraint_offset_count == (island_contact_range.Valid() ? island_contact_range.Size() : 0));
 				//VX_ASSERT(island_contact_range.Size() == 2);
 				return EStatus::RetrievedBatch;
+
 			}
 			break;
 			}
@@ -1295,9 +1303,9 @@ namespace vx {
 				int full_batches = int(contact_bin.size()) / int(kBatchSize);
 				int remainder = contact_bin.size() % kBatchSize;
 
-				int total_batches = full_batches + (remainder > 0 ? 1 : 0);
+				//int total_batches = full_batches + (remainder > 0 ? 1 : 0);
 
-				uint32 max_multiple = (contact_bin.size() / kBatchSize) * kBatchSize;
+				uint32 max_multiple = static_cast<uint32>((contact_bin.size() / kBatchSize) * kBatchSize);
 
 				if (full_batches > 0)
 				{
@@ -1334,9 +1342,9 @@ namespace vx {
 				int full_batches = int(non_contact_bin.size()) / int(kBatchSize);
 				int remainder = non_contact_bin.size() % kBatchSize;
 
-				int total_batches = full_batches + (remainder > 0 ? 1 : 0);
+				//int total_batches = full_batches + (remainder > 0 ? 1 : 0);
 
-				uint32 max_multiple = (non_contact_bin.size() / kBatchSize) * kBatchSize;
+				uint32 max_multiple = static_cast<uint32>((non_contact_bin.size() / kBatchSize) * kBatchSize);
 
 				if (full_batches > 0)
 				{
@@ -1379,12 +1387,12 @@ namespace vx {
 
 			//// validate that bodies does not appaer multiple 
 			/// times within bins.
-			auto& curr_island_split_bins = mIslandSplitBins2[island_idx];
+			auto& _curr_island_split_bins = mIslandSplitBins2[island_idx];
 			// add contact constraint and non contact constraint to the constraint indices 
 			///contact + non contact
-			for (uint32 i = 0; i < curr_island_split_bins.mNumActiveBins; ++i)
+			for (uint32 j = 0; j < _curr_island_split_bins.mNumActiveBins; ++j)
 			{
-				const BinConstraintsOffsetRange& bin = curr_island_split_bins.mBins[i];
+				const BinConstraintsOffsetRange& bin = _curr_island_split_bins.mBins[j];
 
 				std::unordered_set<int> found_participating_bodies;
 
@@ -1443,7 +1451,7 @@ namespace vx {
 			
 			//write range into bin
 			if(curr_bin_range.TotalConstraintCount() > 0)
-				curr_island_split_bins.mBins[curr_island_split_bins.mNumActiveBins++] = curr_bin_range;
+				_curr_island_split_bins.mBins[_curr_island_split_bins.mNumActiveBins++] = curr_bin_range;
 		}
 
 
@@ -1540,11 +1548,17 @@ namespace vx {
 		if (constraint_offset_range.NumContactConstraint() < 0)
 			return IslandRange<uint32>(nullptr, nullptr);
 
-
+#if VX_DEBUG_ISLAND_SPLITTER
 		return IslandRange<uint32>(
 			mConstraintIndices.data() + constraint_offset_range.contactStart,
 			mConstraintIndices.data() + constraint_offset_range.contactEnd
 		);
+#else
+		return IslandRange<uint32>(
+			mConstraintIndices + constraint_offset_range.contactStart,
+			mConstraintIndices + constraint_offset_range.contactEnd
+		);
+#endif //VX_DEBUG_ISLAND_SPLITTER
 	}
 
 	IslandCoordinator::IslandRange<uint32> IslandCoordinator::Splitter::NonContactConstraintIndicesIslandRange(uint32 island_idx, uint32 bin) const
@@ -1566,11 +1580,17 @@ namespace vx {
 		if (constraint_offset_range.NumNonContactConstraint() < 0)
 			return IslandRange<uint32>(nullptr, nullptr);
 
-
+#if VX_DEBUG_ISLAND_SPLITTER
 		return IslandRange<uint32>(
 			mConstraintIndices.data() + constraint_offset_range.nonContactStart,
 			mConstraintIndices.data() + constraint_offset_range.nonContactEnd
 		);
+#else
+		return IslandRange<uint32>(
+			mConstraintIndices + constraint_offset_range.nonContactStart,
+			mConstraintIndices + constraint_offset_range.nonContactEnd
+		);
+#endif //VX_DEBUG_ISLAND_SPLITTER
 	}
 
 } ///namespace vx 

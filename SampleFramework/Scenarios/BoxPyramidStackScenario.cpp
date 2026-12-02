@@ -48,7 +48,7 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	pyramid1D.GetSize = [&](int layer)
 		{
 			vx::Vec3& c = pyramid1D.count;
-			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
+			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, static_cast<float>(layer));
 		};
 	CreateStructure(body_setting, pyramid1D, vx::Quat::Identity());
 	pyramid1D.count = vx::Vec3(1, 10, 20);
@@ -57,16 +57,16 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	pyramid1D.GetSize = [&](int layer)
 		{
 			vx::Vec3& c = pyramid1D.count;
-			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
+			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, static_cast<float>(layer));
 		};
 	CreateStructure(body_setting, pyramid1D, vx::Quat::Identity());
 	pyramid1D.count = vx::Vec3(1, 15, 30);
 	pyramid1D.halfExtent = vx::Vec3(0.7f, 0.5f, 1.0f) * 2.0f;
 	pyramid1D.basePos = vx::Vec3(-20.0f, 1.0f, 0.0f);
-		pyramid1D.GetSize = [&](int layer)
+	pyramid1D.GetSize = [&](int layer)
 		{
 			vx::Vec3& c = pyramid1D.count;
-			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
+			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, static_cast<float>(layer));
 		};
 	vx::BodySettings _body_settings = body_setting;
 	_body_settings.shape = vx::MakeRef<vx::BoxShape>(pyramid1D.halfExtent);
@@ -94,7 +94,7 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	ziggurat.GetSize = [&](int layer)
 		{
 			const vx::Vec3& c = ziggurat.count;
-			int step = layer * 0.5f;
+			float step = static_cast<float>(layer * 0.5f);
 			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);
 		};
 	CreateStructure(body_setting, ziggurat, vx::Quat::Identity());
@@ -109,7 +109,7 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	pyramid.GetSize = [&](int layer)
 	{
 		vx::Vec3& c = pyramid.count;
-		return vx::Vec2(c.X(), c.Z()) - vx::Vec2(layer, layer);
+		return vx::Vec2(c.X(), c.Z()) - vx::Vec2(static_cast<float>(layer), static_cast<float>(layer));
 	};
 	CreateStructure(body_setting, pyramid, vx::Quat::Identity());
 
@@ -121,12 +121,12 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	ramp.GetSize = [&](int layer)
 	{
 		vx::Vec3& c = ramp.count;
-		return vx::Vec2(c.X(), c.Z()) - vx::Vec2(layer, 0);
-	};
+		return vx::Vec2(c.X(), c.Z()) - vx::Vec2(static_cast<float>(layer), 0);
+		};
 	ramp.GetOffset = [&](int layer)
-	{
-		return vx::Vec3(layer * 0.5f, 0, 0);
-	};
+		{
+			return vx::Vec3(layer * 0.5f, 0, 0);
+		};
 	body_setting.motionType = vx::EMotionType::Static;
 	CreateStructure(body_setting, ramp, vx::Quat::Identity());
 
@@ -137,11 +137,11 @@ void BoxPyramidStackScenario::Init(vx::PhysicsWorld* i_world)
 	ramp1.GetSize = [&](int layer)
 		{
 			vx::Vec3& c = ramp1.count;
-			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(layer, 0);
+			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(static_cast<float>(layer), 0);
 		};
 	ramp1.GetOffset = [&](int layer)
 		{
-			return vx::Vec3(layer * 0.5f, 0, 0);
+			return vx::Vec3(static_cast<float>(layer) * 0.5f, 0, 0);
 		};
 	body_setting.motionType = vx::EMotionType::Dynamic;
 	CreateStructure(body_setting, ramp1, vx::Quat::Identity());

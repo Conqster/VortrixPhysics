@@ -32,7 +32,7 @@ public:
 	vx::Vec3 ScreenToWorld(const vx::Vec3 screen_pos, vx::uint32 width, vx::uint32 height)
 	{
 		vx::Vec3 m2x2y = (screen_pos * vx::Vec3(2.0f, 2.0f, 1.0f)) / 
-						vx::Vec3(width, height, 1.0f);
+						vx::Vec3(float(width), float(height), 1.0f);
 
 		//NDC 
 		float x = m2x2y.X() - 1.0f;

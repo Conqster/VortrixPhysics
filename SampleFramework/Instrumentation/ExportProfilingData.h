@@ -88,7 +88,7 @@ public:
 
 	void WriteNote(const std::string& file_name, const std::string& note)
 	{
-		VX_ASSERT_WARN_RETURN(!file_name.empty() && !note.empty());
+		VX_ASSERT_WARN_VOID(!file_name.empty() && !note.empty());
 		std::ofstream file(RelativeDir() + "/" + file_name + ".txt");
 		file << note;
 	}
@@ -194,7 +194,7 @@ static void ExportProfilingDataToCSV(const std::string& file_name, std::uint32_t
 
 
 
-static void ExportSortedLoadBalancingToCSV(const std::string& file_name, const char* scene_name, const vx::VelocitySolveProfile& profile, uint32 max_concurrency)
+static void ExportSortedLoadBalancingToCSV(const std::string& file_name, const char* /*scene_name*/, const vx::VelocitySolveProfile& profile, uint32 max_concurrency)
 {
 
 	if (profile.sampleCount == 0)

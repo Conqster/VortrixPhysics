@@ -259,7 +259,7 @@ namespace vx{
 	}
 
 
-	void DistanceConstraint::SolvePositionConstraint(float dt, float baumgarte)
+	void DistanceConstraint::SolvePositionConstraint(float /*dt*/, float baumgarte)
 	{
 		///check policy
 		if (!mSpring.Active())
@@ -304,7 +304,7 @@ namespace vx{
 			//split rest length based on mass contribution 
 			float total_mass = mA + mB;
 			//distribute force if total mass is not too small else split
-			float ratio = (total_mass > kEpsilon) ? (mB / total_mass) : 0.5;
+			float ratio = (total_mass > kEpsilon) ? (mB / total_mass) : 0.5f;
 
 
 			Vec3 rA = mBodyA->Orientation().Rotate(mLocalAnchorA);

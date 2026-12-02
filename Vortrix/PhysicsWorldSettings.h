@@ -10,6 +10,7 @@
 
 
 #include "Vortrix/Core/Colours.h"
+#include "Vortrix/Core/BitUtils.h"
 
 
 namespace vx
@@ -145,6 +146,7 @@ namespace vx
 
 	struct SolverSettings
 	{
+		Vec2 positionCorrectionGlobalLimits{ 0.01f, 4.0f };
 		int velocityIterations = 9;
 
 		bool enable = true;
@@ -159,7 +161,6 @@ namespace vx
 		//allow bodies to sink into each other
 		float positionCorrectionSlop = 0.02f;// 0.01f;
 		float baumgarte = 0.2f;// 0.2f;
-		Vec2 positionCorrectionGlobalLimits = Vec2(0.01, 4.0f);
 		float positionCorrectionBodyLimitScale = 0.8f;
 
 		ECombineMode frictionCombineMode = ECombineMode::SquareRoot;

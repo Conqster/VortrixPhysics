@@ -388,9 +388,9 @@ namespace vx
 		return _mm_min_ps(lhs.mValue, rhs.mValue);
 #else
 		return Vec3(
-			Min(lhs.mFloats[0], rhs.mFloats[0]),
-			Min(lhs.mFloats[1], rhs.mFloats[1]),
-			Min(lhs.mFloats[2], rhs.mFloats[2]));
+			vx::Min(lhs.mFloats[0], rhs.mFloats[0]),
+			vx::Min(lhs.mFloats[1], rhs.mFloats[1]),
+			vx::Min(lhs.mFloats[2], rhs.mFloats[2]));
 #endif // VX_SIMD_SSE
 	}
 
@@ -400,9 +400,9 @@ namespace vx
 		return _mm_max_ps(lhs.mValue, rhs.mValue);
 #else
 		return Vec3(
-			Max(lhs.mFloats[0], rhs.mFloats[0]),
-			Max(lhs.mFloats[1], rhs.mFloats[1]),
-			Max(lhs.mFloats[2], rhs.mFloats[2]));
+			vx::Max(lhs.mFloats[0], rhs.mFloats[0]),
+			vx::Max(lhs.mFloats[1], rhs.mFloats[1]),
+			vx::Max(lhs.mFloats[2], rhs.mFloats[2]));
 #endif // VX_SIMD_SSE
 
 	}
@@ -724,14 +724,14 @@ namespace vx
 #else
 		//scalar optimisationm 
 		// one div then 2 mul (over 2 div) 
-		if (Abs(X()) < Abs(Y()))
+		if (vx::Abs(X()) < vx::Abs(Y()))
 		{ 
-			float inv = 1.0f / Sqrt(Y() * Y() + Z() * Z());
+			float inv = 1.0f / vx::Sqrt(Y() * Y() + Z() * Z());
 			return Vec3(0.0f, -Z() * inv, Y() * inv);
 		}
 		else
 		{
-			float inv = 1.0f / Sqrt(X() * X() + Z() * Z());
+			float inv = 1.0f / vx::Sqrt(X() * X() + Z() * Z());
 			return Vec3(-Z() * inv, 0.0f, X() * inv);
 		}
 #endif // VX_SIMD_SSE
@@ -765,9 +765,9 @@ namespace vx
 		return simd::Lerp(lhs.mValue, rhs.mValue, t);
 #else
 		return Vec3(
-			Lerp(lhs.X(), rhs.X(), t),
-			Lerp(lhs.Y(), rhs.Y(), t),
-			Lerp(lhs.Z(), rhs.Z(), t));
+			vx::Lerp(lhs.X(), rhs.X(), t),
+			vx::Lerp(lhs.Y(), rhs.Y(), t),
+			vx::Lerp(lhs.Z(), rhs.Z(), t));
 #endif // VX_SIMD_SSE
 
 	}
@@ -777,7 +777,7 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		return Vec3(_mm_sqrt_ps(mValue));
 #else
-		return Vec3(Sqrt(mFloats[0]), Sqrt(mFloats[1]), Sqrt(mFloats[2]));
+		return Vec3(vx::Sqrt(mFloats[0]), vx::Sqrt(mFloats[1]), vx::Sqrt(mFloats[2]));
 #endif // VX_SIMD_SSE
 	}
 
@@ -786,9 +786,9 @@ namespace vx
 #ifdef VX_SIMD_SSE
 		mValue = _mm_sqrt_ps(mValue);
 #else
-		mFloats[0] = Sqrt(mFloats[0]);
-		mFloats[1] = Sqrt(mFloats[1]);
-		mFloats[2] = Sqrt(mFloats[2]);
+		mFloats[0] = vx::Sqrt(mFloats[0]);
+		mFloats[1] = vx::Sqrt(mFloats[1]);
+		mFloats[2] = vx::Sqrt(mFloats[2]);
 #endif // VX_SIMD_SSE
 
 		return *this;

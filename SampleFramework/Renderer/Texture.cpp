@@ -9,6 +9,8 @@
 
 #include "ErrorAssertion.h"
 
+#include "SampleFramework/VxGLPlatform.h"
+
 
 template<PixelType Type>
 void* TextureLoader::LoadData(const char* path, int* o_width, int* o_height, int* o_channel, bool flip, int desired_channels)
@@ -136,7 +138,7 @@ bool Texture::CreateRenderTarget(const TextureCreateInfo& params)
 
 bool Texture::CreateRenderTargets(Texture textures[], const std::vector<TextureCreateInfo>& params)
 {
-	uint32 textures_count = params.size();
+	uint32 textures_count = uint32(params.size());
 
 	//unsigned int gpu_texture_ids[textures_count];
 	std::vector<unsigned int> gpu_texture_ids(textures_count, 0);
@@ -243,6 +245,13 @@ void Texture::Unbind() const
 {
 	GLCall(glBindTexture(GL_TEXTURE_2D, 0));
 }
+void Texture::GenerateBindless()
+{
+	VX_ASSERT_WARN_VOID(ApplicationWindow::SupportsBindless() && mID != 0, "Texture is null or does not support bindless");
+
+	mBindlessHandle = glGetTextureHandleARB(mID);
+	glMakeTextureHandleResidentARB(mBindlessHandle);
+}
 
 void Texture::Destroy()
 {
@@ -265,7 +274,8 @@ void Texture::Destroy()
 void Texture::ApplyGPUDebugName(const std::string& name)
 {
 	if (!name.empty() && mID != 0)
-		glObjectLabel(GL_TEXTURE, mID, name.size(), name.c_str());
+		//glObjectLabel(GL_TEXTURE, mID, name.size(), name.c_str());
+		glObjectLabel(GL_TEXTURE, mID, -1, name.c_str());
 }
 
 
@@ -310,4 +320,30 @@ void Sampler::Unbind()
 void Sampler::Destroy()
 {
 	glDeleteSamplers(1, &mID);
+}
+
+uint64_t BindlessTextureSampler::Generate(const Texture& texture, const Sampler& sampler)
+{
+	VX_ASSERT_WARN_RETURN(ApplicationWindow::SupportsBindless(), 0, "Bindless Texture not supported");
+	VX_ASSERT_WARN_RETURN(texture.IsValid() && sampler.IsValid(), 0, "GL Bindless texture sampler not generate; texture or sampler not valid");
+
+
+	uint64_t handle = glGetTextureSamplerHandleARB(texture.ID(), sampler.ID());
+	if (glIsTextureHandleResidentARB(handle))
+	{
+		VX_LOG_WARN("Bindless Textsure sample was already created for contexxt; Texture: ",
+			texture.ID(), ", Sampler: ", sampler.ID());
+		return handle;
+	}
+	GLCall(glMakeTextureHandleResidentARB(handle));
+	return handle;
+}
+
+void BindlessTextureSampler::Destroy()
+{
+	if (mHandle != 0)
+	{
+		glMakeTextureHandleNonResidentARB(mHandle);
+		mHandle = 0;
+	}
 }

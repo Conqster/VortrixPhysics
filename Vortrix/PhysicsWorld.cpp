@@ -205,7 +205,7 @@ namespace vx
 			io_world->CreateBody(dyn_bodies_settings);
 
 			dyn_bodies_settings.position = Vec3(0.0f, 5.5f, 0.0f);
-			dyn_bodies_settings.shape = MakeRef<BoxShape>(0.25f, 0.125, 0.25f);
+			dyn_bodies_settings.shape = MakeRef<BoxShape>(0.25f, 0.125f, 0.25f);
 			io_world->CreateBody(dyn_bodies_settings);
 
 
@@ -236,24 +236,24 @@ namespace vx
 		o_max_contact_constraint = avg_contact_per_body * o_max_bodies;
 	}
 
-	void PhysicsWorld::Init(float max_bodies, float max_body_pairs, float max_contact_constraint)
+	void PhysicsWorld::Init(int max_bodies, int max_body_pairs, int max_contact_constraint)
 	{
 		VX_PROFILE_FUNCTION();
 		//heavily using point to data in vector in Broadphase 
 		//at the moment so let reseve 
-		mBodyManager.Init(max_bodies);
+		mBodyManager.Init(static_cast<uint32>(Max(max_bodies, 0)));
 		mContext.bodyManager = &mBodyManager;
 		mContext.mStepIndex = 0;
 
 		BroadphaseInitInfo broad_init;
-		broad_init.maxDirtyBodies = mBodyManager.MaxBodies() * 0.6f;
+		broad_init.maxDirtyBodies = uint32(mBodyManager.MaxBodies() * 0.6f);
 		mBroadphase = new BVHBroadphase<AABB>();
 		mBroadphase->SetBoundThreshold(mSettings->collision.boundsMargin);
 		mBroadphase->Init(&mBodyManager, broad_init);
 
-		mSettings->collision.maxPairs = max_body_pairs;
+		mSettings->collision.maxPairs = static_cast<uint32>(Max(max_body_pairs, 0));
 
-		mContactConstraintSolver.Init(max_contact_constraint);
+		mContactConstraintSolver.Init(static_cast<uint32>(Max(max_contact_constraint, 0)));
 		mContactConstraintSolver.SetPhysicsContext(&mContext);
 
 		mContactConstraintSolver.SetRestitutionCombineMode(mSettings->solver.restitutionCombineMode);
@@ -574,7 +574,7 @@ namespace vx
 #if CONTACT_USE_SOLVERBODY
 
 			Linear1DRow* constraint_solver_rows = mConstraintSolver->GetLinearRowPtr();
-			uint32 constraint_solver_row_count = mConstraintSolver->LinearRowCount();
+			size_t constraint_solver_row_count = mConstraintSolver->LinearRowCount();
 			SolverBody* solver_bodies = mConstraintSolver->GetBodiesPtr();
 
 			/// perform warm starts
@@ -647,6 +647,7 @@ namespace vx
 									case vx::IslandCoordinator::Splitter::EStatus::RetrievedBatch:
 									{
 										VX_PROFILE_SCOPE("Solving Large Island Batch");
+
 										worked = true;
 
 										///// perform warm starts
@@ -702,8 +703,8 @@ namespace vx
 											if (island_noncontact_range.Valid())
 											{
 												ConstraintSolver::CommitStateConstraint(island_noncontact_range.begin, island_noncontact_range.Size(),
-													io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
-													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size());
+													io_physics_ctx->constraintSolver->GetLinearRowPtr(), uint32(io_physics_ctx->constraintSolver->LinearRowCount()),
+													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), uint32(io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size()));
 											}
 
 											if (io_physics_ctx->enableContact && island_contact_range.Valid())
@@ -768,7 +769,7 @@ namespace vx
 										//}
 
 
-										for (int i = 0; i < velocity_iteration_count; ++i)
+										for (size_t i = 0; i < size_t(velocity_iteration_count); ++i)
 										{
 											if (constraint_island_indices_range.Valid())
 											{
@@ -791,8 +792,8 @@ namespace vx
 											if (constraint_island_indices_range.Valid())
 											{
 												ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
-													io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
-													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size());
+													io_physics_ctx->constraintSolver->GetLinearRowPtr(), uint32(io_physics_ctx->constraintSolver->LinearRowCount()),
+													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), uint32(io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size()));
 											}
 
 											if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
@@ -816,6 +817,7 @@ namespace vx
 
 								if (!worked)
 								{
+									VX_PROFILE_SCOPE("Yeilding no work done");
 									std::this_thread::yield();
 								}
 							}
@@ -956,10 +958,10 @@ namespace vx
 						0.0;
 
 
-					const double step_efficiency_workers =
-						(max_step_rows > 0) ?
-						double(total_step_rows) / (double(total_step_workers) * double(max_step_rows)) :
-						0.0;
+					//const double step_efficiency_workers =
+					//	(max_step_rows > 0) ?
+					//	double(total_step_rows) / (double(total_step_workers) * double(max_step_rows)) :
+					//	0.0;
 
 
 					mVelocitySolveProfile.totalLoadBalanceEff += step_efficiency;
@@ -1091,7 +1093,7 @@ namespace vx
 
 
 			//write back bodies 
-			ConstraintSolver::WriteBackBodies(mConstraintSolver->GetBodiesPtr(), mConstraintSolver->GetBodiesCount(), mBodyManager);
+			ConstraintSolver::WriteBackBodies(mConstraintSolver->GetBodiesPtr(), uint32(mConstraintSolver->GetBodiesCount()), mBodyManager);
 
 #else
 			mContactConstraintSolver.SolveVelocityConstraint(mSettings.solver);
@@ -1115,18 +1117,6 @@ namespace vx
 		{
 			VX_PROFILE_SCOPE("Integrate bodies velocities and clear accumulated force");
 
-			//uint32 num_active_bodies = NumActiveBodies();
-			//BodyID* active_bodies = ActiveBodies();
-
-			//for (int i = 0; i < num_active_bodies; ++i)
-			//{
-			//	Body& body = mBodyManager.GetBody(active_bodies[i]);
-			//	body.IntegrateVelocity(dt);
-
-			//	//simulation debugger
-			//	mBodyManager.UpdateBodyVelocitySimStat(body);
-			//}
-
 			uint32 num_velocity_interreation_tasks = Min(int((NumActiveBodies() + (SimStep::kVelocityIntergrationTaskBatch - 1)) / SimStep::kVelocityIntergrationTaskBatch), int(mTaskCoordinator->MaxConcurrency()));
 
 			std::atomic<uint32> next_active_body_idx = 0;
@@ -1148,6 +1138,7 @@ namespace vx
 
 							uint32 active_body_end = Min(num_active_bodies, active_body_begin + SimStep::kVelocityIntergrationTaskBatch);
 
+							VX_PROFILE_SCOPE("Processing Batches Body Intergrate Velocity");
 							for (uint32 i = active_body_begin; i < active_body_end; ++i)
 							{
 								Body& body = step_ctx->bodyManager->GetBody(active_bodies[i]);
@@ -1181,7 +1172,7 @@ namespace vx
 			/// linear_row_count += constraint_row_count. 
 			/// the issue with this is it uses more memory 
 			/// 
-			float baumgarte = mSettings->solver.baumgarte;
+			//float baumgarte = mSettings->solver.baumgarte;
 //			Constraint** solve_constraint_position = mConstraintSolver->GetConstraintResolvePositionQueuePtr();
 //			uint32 num_position_constraint = mConstraintSolver->ConstraintResolvePositionQueueCount();
 //			for (int i = 0; i < mSettings->solver.positionIterations; ++i)
@@ -1235,7 +1226,7 @@ namespace vx
 							IslandCoordinator::IslandRange<uint32> contact_island_indices_range = physics_ctx->mIslandCoordinator->ContactConstraintIndicesIslandRange(_island_idx);
 
 
-							for (int j = 0; j < position_iterations; ++j)
+							for (size_t j = 0; j < size_t(position_iterations); ++j)
 							{
 
 								/// non contact constraint 
@@ -1274,16 +1265,16 @@ namespace vx
 
 										ContactConstraintSolver::ContactConstraint* constraint = physics_ctx->mPhysicsWorld->mContactConstraintSolver.GetContactConstraint(*contact_idx);
 
-										SolverBodyIndex& body0 = constraint->BodyA();
-										SolverBodyIndex& body1 = constraint->BodyB();
+										const SolverBodyIndex& _body0 = constraint->BodyA();
+										const SolverBodyIndex& body1 = constraint->BodyB();
 
-										if (!body0.Value() && !body1.Value())
+										if (!_body0.Value() && !body1.Value())
 										{
 											VX_LOG_WARN("either bodies needs to be valid");
 											continue;
 										}
 
-										SolverBody& sbA = solver_bodies[body0.Value()];
+										SolverBody& sbA = solver_bodies[_body0.Value()];
 										SolverBody& sbB = solver_bodies[body1.Value()];
 
 
@@ -1389,7 +1380,7 @@ namespace vx
 
 		mContactConstraintSolver.OnDraw(draw_renderer, *mSettings->drawSettings);
 
-		const bool draw_bodies_with_tex = false;
+		//const bool draw_bodies_with_tex = false;
 
 		using Draw_Func = void(PhysicsWorld::*)(const Body&, Renderer*, const RenderSettings&, const Colour&);
 		static const Draw_Func draw_table[4] =
@@ -1521,7 +1512,7 @@ namespace vx
 						}
 
 						if (count > 0)
-							accumulated_colour /= count;
+							accumulated_colour /= static_cast<float>(count);
 
 						c = vx::Colour(accumulated_colour);
 					}
@@ -1584,13 +1575,13 @@ namespace vx
 			for (const auto& box_box_sat : sBoxVsBoxSATDebugInstances)
 			{
 				//sample location 
-				Vec3 c = vx::Vec3::LoadFloat3Raw(box_box_sat.manifoldCenter);
+				Vec3 manifold_center = vx::Vec3::LoadFloat3Raw(box_box_sat.manifoldCenter);
 				//debug_renderer->DrawWireSphereDiscs(c, 0.1, vx::Colour::sMagenta);
 
 
 				//Draw best axis 
 				Vec3 best_axis = Vec3::LoadFloat3Raw(box_box_sat.best_axis);
-				debug_renderer->DrawLine(c - best_axis * 2, c + best_axis * 2, vx::Colour::sGreen);
+				debug_renderer->DrawLine(manifold_center - best_axis * 2, manifold_center + best_axis * 2, vx::Colour::sGreen);
 
 				vx::Vec2 plane_half_extent = box_box_sat.planeSize;
 				//vx::Vec3 size_scaled_t0 = vx::Vec3::LoadFloat3Raw(box_box_sat.planeTangent) * plane_half_extent[0] * 2;
@@ -1610,10 +1601,10 @@ namespace vx
 					vx::Vec3 size_scaled_t1 = bitangentN * plane_half_extent[1] * 2;
 
 					//time to draw contact plane
-					vx::Vec3 vert0 = c + size_scaled_t0 + size_scaled_t1;
-					vx::Vec3 vert1 = c + size_scaled_t0 - size_scaled_t1;
-					vx::Vec3 vert2 = c - size_scaled_t0 - size_scaled_t1;
-					vx::Vec3 vert3 = c - size_scaled_t0 + size_scaled_t1;
+					vx::Vec3 vert0 = manifold_center + size_scaled_t0 + size_scaled_t1;
+					vx::Vec3 vert1 = manifold_center + size_scaled_t0 - size_scaled_t1;
+					vx::Vec3 vert2 = manifold_center - size_scaled_t0 - size_scaled_t1;
+					vx::Vec3 vert3 = manifold_center - size_scaled_t0 + size_scaled_t1;
 
 					//draw triangles
 					/// plane colour changes base on face contact / edge to edge
@@ -1634,7 +1625,7 @@ namespace vx
 
 
 				//draw contact normal 
-				debug_renderer->DrawArrowCone(c, c + vx::Vec3::LoadFloat3Raw(box_box_sat.contactNormal) * 2, 0.05, 0.1, 0.05, 3, vx::Colour::sYellow);
+				debug_renderer->DrawArrowCone(manifold_center, manifold_center + vx::Vec3::LoadFloat3Raw(box_box_sat.contactNormal) * 2, 0.05, 0.1, 0.05, 3, vx::Colour::sYellow);
 
 
 				///draw all generated points
@@ -1684,17 +1675,17 @@ namespace vx
 				if (!body.IsIDValid())
 					continue;
 
-				Colour c = ((mBodyManager.GetBodySimStats(body).phase & EBodySimphaseFlags::IsColliding) == EBodySimphaseFlags::IsColliding) ?
+				Colour shape_wire_col = ((mBodyManager.GetBodySimStats(body).phase & EBodySimphaseFlags::IsColliding) == EBodySimphaseFlags::IsColliding) ?
 						draw_settings.contactWireColour : draw_settings.shapeColliderWireColour;
 				if (draw_settings.drawAABB)
 				{
 					AABB bounds = body.GetAABBWorld();
-					debug_renderer->DrawAABB(bounds.mMin, bounds.mMax, c);
+					debug_renderer->DrawAABB(bounds.mMin, bounds.mMax, shape_wire_col);
 				}
 				if (draw_settings.drawOBB)
 				{
 					OBB obb = OBB(body.GetShape()->LocalBounds(), body.Orientation());
-					debug_renderer->DrawBox(obb.ComputeCorners(body.Position()), c);
+					debug_renderer->DrawBox(obb.ComputeCorners(body.Position()), shape_wire_col);
 				}
 
 
@@ -1738,7 +1729,7 @@ namespace vx
 
 				if (draw_settings.drawShapeOrientedBoundCorners)
 				{
-					Colour col = draw_settings.drawShapeCornersColour;
+					Colour corner_col = draw_settings.drawShapeCornersColour;
 					Quat q = body.Orientation();
 
 					OBB obb = OBB(body.GetShape()->LocalBounds(), q);
@@ -1748,7 +1739,7 @@ namespace vx
 					Vec3 axis_z = q.RotateAxisZ();
 					Vec3 center = body.Position();
 
-					auto& corners = obb.ComputeCorners(center);
+					const auto corners = obb.ComputeCorners(center);
 					///debug_renderer->DrawBox(corners, Colour::sMagenta);
 
 					for (const auto& c : corners)
@@ -1756,11 +1747,11 @@ namespace vx
 						debug_renderer->DrawLine( 
 							(c - Vec3(draw_settings.drawContactPointSize, 0.0f, 0.0f)),
 							(c + Vec3(draw_settings.drawContactPointSize, 0.0f, 0.0f)),
-							col);
+							corner_col);
 						debug_renderer->DrawLine(
 							(c - Vec3(0.0f, draw_settings.drawContactPointSize, 0.0f)),
 							(c + Vec3(0.0f, draw_settings.drawContactPointSize, 0.0f)),
-							col);
+							corner_col);
 
 					}
 				}
@@ -1903,7 +1894,7 @@ namespace vx
 		auto flags = mBodyManager.GetBodySimStats(body).phase;
 
 		const bool is_colliding = Contains(flags, EBodySimphaseFlags::IsColliding);
-		const bool touching_static = Contains(flags, EBodySimphaseFlags::IsTouchingStatic);
+		//const bool touching_static = Contains(flags, EBodySimphaseFlags::IsTouchingStatic);
 		const bool in_narrow = Contains(flags, EBodySimphaseFlags::InNarrowphase);
 		const bool in_broad = Contains(flags, EBodySimphaseFlags::InBroadphase);
 

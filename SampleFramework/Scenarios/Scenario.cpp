@@ -49,8 +49,8 @@ void Scenario::CreateRagdoll(const vx::RagdollSettings& settings, vx::Ragdoll* o
 	serial_ragdoll.splitTorso = settings.splitTorso;
 	serial_ragdoll.shapesType = settings.mShapesType;
 
-	serial_ragdoll.firstBodyOffsetInScene = mRagdollBodies.size(); //size before insert
-	serial_ragdoll.limbsCount = ragdoll.mBodyIDs.size();
+	serial_ragdoll.firstBodyOffsetInScene = int(mRagdollBodies.size()); //size before insert
+	serial_ragdoll.limbsCount = vx::uint32(ragdoll.mBodyIDs.size());
 	mRagdollSettings.push_back(serial_ragdoll);
 
 
@@ -84,8 +84,8 @@ void Scenario::CreateRagdoll(SerialisedRagdollSettings settings, vx::Ragdoll* o_
 
 
 
-	settings.firstBodyOffsetInScene = mRagdollBodies.size(); //size before insert
-	settings.limbsCount = ragdoll.mBodyIDs.size();
+	settings.firstBodyOffsetInScene = int(mRagdollBodies.size()); //size before insert
+	settings.limbsCount = vx::uint32(ragdoll.mBodyIDs.size());
 	mRagdollSettings.push_back(settings);
 
 
@@ -93,7 +93,7 @@ void Scenario::CreateRagdoll(SerialisedRagdollSettings settings, vx::Ragdoll* o_
 	mRagdollConstraints.insert(mRagdollConstraints.end(), ragdoll.mConstraints.begin(), ragdoll.mConstraints.end());
 }
 
-void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::DistanceConstraint* o_constraint)
+void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::DistanceConstraint* /*o_constraint*/)
 {
 	VX_ASSERT_WARN_VOID((mPhysicsWorld != nullptr), "Attempting to create distance constraint with no physics world");
 	VX_ASSERT_WARN_VOID(app_constraint.body_a.IsValid() && app_constraint.body_b.IsValid(), "Attempting to create distance constraint with invalid body(ies)");
@@ -114,7 +114,8 @@ void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::D
 		constraint_settings.frequency = app_constraint.freq;
 		constraint_settings.dampingRatio = app_constraint.damping;
 
-		mPhysicsWorld->CreateConstraintsT(&vx::DistanceConstraint(bodyA, bodyB, constraint_settings), 1);
+		vx::DistanceConstraint constraint(bodyA, bodyB, constraint_settings);
+		mPhysicsWorld->CreateConstraintsT(&constraint, 1);
 		break;
 	}
 	case vx::EConstraintType::Point:
@@ -126,7 +127,8 @@ void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::D
 		constraint_settings.enableVelocityBias = app_constraint.enableVelocityBias;
 		constraint_settings.errorTreshold = app_constraint.errorTreshold;
 
-		mPhysicsWorld->CreateConstraintsT(&vx::PointConstraint(bodyA, bodyB, constraint_settings), 1);
+		vx::PointConstraint constraint(bodyA, bodyB, constraint_settings);
+		mPhysicsWorld->CreateConstraintsT(&constraint, 1);
 		break;
 	}
 	default:
@@ -174,8 +176,8 @@ bool Scenario::BlockedMouseCastRay()
 
 void Scenario::MouseClickCheck(float dt)
 {
-	bool last_frame_active = (mMouseEvent == EClickEvent::Down ||
-		mMouseEvent == EClickEvent::Down);
+	//bool last_frame_active = (mMouseEvent == EClickEvent::Down ||
+	//	mMouseEvent == EClickEvent::Down);
 
 	bool clicked = Input::GetMousePressed(IKeyCode::Mouse0);
 	bool released = Input::GetMouse(IKeyCode::Mouse0);
@@ -271,7 +273,8 @@ void Scenario::MouseCastRay(bool physics_simulated)
 		if (physics_simulated && !mBody.IsValid() && mMouseEvent != EClickEvent::None)
 		{
 			if (body.IsSleeping())
-				mPhysicsWorld->ActivateBodies(&body.ID(), 1);
+				//mPhysicsWorld->ActivateBodies(&body.ID(), 1);
+				mPhysicsWorld->ActivateBody(body.ID());
 				//mPhysicsWorld->ApplyImpulse(body.ID(), -ray_cast.direction * 5.0f);
 
 			mBody = hit.body;
@@ -346,7 +349,7 @@ void Scenario::OnClose()
 	mRagdollBuilder.reset();
 }
 
-void Scenario::PostPhysicsStep(float dt)
+void Scenario::PostPhysicsStep(float /*dt*/)
 {
 
 
@@ -377,7 +380,7 @@ void Scenario::PostPhysicsStep(float dt)
 			{
 				processor.Sort();
 				vx::RaycastResult result = processor.Result();
-				for (int i = 0; i < result.hitCount; ++i)
+				for (size_t i = 0; i < size_t(result.hitCount); ++i)
 				{
 					vx::RaycastHit hit = processor.Hits()[i];
 					if (hit.body != mBody)
@@ -394,7 +397,7 @@ void Scenario::PostPhysicsStep(float dt)
 		}
 		else if (mBody.IsValid() && mMouseDragConstraint && (mMouseEvent == EClickEvent::Up || mMouseEvent == EClickEvent::None))
 		{
-			vx::Body& body = mPhysicsWorld->GetBodyManager().GetBody(mBody);
+			//vx::Body& body = mPhysicsWorld->GetBodyManager().GetBody(mBody);
 			//might just release key jolt body 
 			//body.ApplyImpulse(vx::Vec3(0.0f, 1.0f, 0.0f) * 10.0f * (1.0f/body.InverseMass()));
 			//body.WakeUp(vx::Vec3(0.0f, 1.0f, 0.0f) * 1000.0f);
@@ -458,7 +461,7 @@ void Scenario::PostPhysicsStep(float dt)
 			{
 				processor.Sort();
 				vx::RaycastResult result = processor.Result();
-				for (int i = 0; i < result.hitCount; ++i)
+				for (size_t i = 0; i < size_t(result.hitCount); ++i)
 				{
 					vx::RaycastHit hit = processor.Hits()[i];
 					if (hit.body != mBody)
@@ -480,7 +483,8 @@ void Scenario::PostPhysicsStep(float dt)
 			//might just release key jolt body 
 			//body.ApplyImpulse(vx::Vec3(0.0f, 1.0f, 0.0f) * 10.0f * (1.0f/body.InverseMass()));
 			//body.WakeUp(vx::Vec3(0.0f, 1.0f, 0.0f) * 1000.0f);
-			mPhysicsWorld->ActivateBodies(&body.ID(), 1);
+			//mPhysicsWorld->ActivateBodies(&body.ID(), 1);
+			mPhysicsWorld->ActivateBody(body.ID());
 			body.ApplyImpulse(vx::Vec3(0.0f, 1.0f, 0.0f) * 1000.0f);
 			mBody = vx::BodyID();
 		}
@@ -512,9 +516,9 @@ void Scenario::CreateGroundPlane(float half_size, const vx::Vec3& pos)
 void Scenario::CreateBoxStack(const vx::BodySettings& body_settings, 
 	const vx::Vec3& counts, const vx::Vec3& half_extent, const vx::Vec3& base_pos)
 {
-	int countX = counts.X();
-	int countY = counts.Y();
-	int countZ = counts.Z();
+	int countX = vx::Max(0, (int)counts.X());
+	int countY = vx::Max(0, (int)counts.Y());
+	int countZ = vx::Max(0, (int)counts.Z());
 
 	vx::Vec3 box_size = 2 * half_extent;
 
@@ -677,7 +681,7 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 	/// layer 0 - 0.0
 	/// layer 1 - 90.0
 	/// layer 2 - 0.0
-	pattern.Orientation = [](int y, int i, int count)
+	pattern.Orientation = []([[maybe_unused]]int y, int i, int count)
 	{
 		//return vx::Quat::Identity();
 		float t = (count <= 1) ? 0.5f : float(i) / float(count - 1);
@@ -695,23 +699,14 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 		//return (y % 2 == 0) ? vx::Quat::Identity() : vx::Quat::FromAxisAngle(vx::Vec3::Up(), vx::DegToRad(90.0f));  
 	};
 
-	pattern.Position = [](vx::Vec3& base, float height_offset, int y, int i, int count)
+	pattern.Position = [](vx::Vec3& base, float /*height_offset*/, int y, int i, int /*count*/)
 		{
-
-			float t = (count <= 1) ? 0.5f : float(i) / float(count - 1);
+			//float t = (count <= 1) ? 0.5f : float(i) / float(count - 1);
 			float radius = 3.5f;
 			float angle = i * ((2.0f * 1.5f) / radius);
 			float x = vx::Cos(angle) * radius;
 			float z = vx::Sin(angle) * radius;
 			return base + vx::Vec3(x, y * 1.5f, z); 
-
-
-
-			//rotate y 
-			//angle = vx::DegToRad(angle);
-			//angle = vx::DegToRad(60.0f * i);
-
-			//return (y % 2 == 0) ? vx::Quat::Identity() : vx::Quat::FromAxisAngle(vx::Vec3::Up(), vx::DegToRad(90.0f));
 		};
 
 	pattern.Axis = [](int y) {return (y % 2 == 0) ? vx::Axis::X : vx::Axis::Z; };
@@ -720,20 +715,20 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 		{
 			return ((y % 2) == 1) ? vx::Vec3(1.0f, 0.0f, 0.0f) : vx::Vec3(0.0f, 0.0f, 1.0f);
 
-			vx::Vec3 base = vx::Vec3(1, 0, 0);
-			//float angle = (y % 2 == 0) ? 30.0f : 120.0f;
-			float angle = (y % 2 == 0) ? 0.0f : 90.0f;
+			//vx::Vec3 base = vx::Vec3(1, 0, 0);
+			////float angle = (y % 2 == 0) ? 30.0f : 120.0f;
+			//float angle = (y % 2 == 0) ? 0.0f : 90.0f;
 
-			//rotate y 
-			angle = vx::DegToRad(angle);
-			float c = vx::Cos(angle);
-			float s = vx::Sin(angle);
+			////rotate y 
+			//angle = vx::DegToRad(angle);
+			//float c = vx::Cos(angle);
+			//float s = vx::Sin(angle);
 
-			vx::Vec3 rot = base;
-			rot[0] = base.X() * c + base.Z() * s;
-			rot[2] = -base.X() * s + base.Z() * c;
+			//vx::Vec3 rot = base;
+			//rot[0] = base.X() * c + base.Z() * s;
+			//rot[2] = -base.X() * s + base.Z() * c;
 
-			return rot;
+			//return rot;
 		};
 
 	return pattern;
@@ -743,9 +738,9 @@ Scenario::InterleavePattern Scenario::InterleavePattern::JengaPattern()
 
 void Scenario::CreateInterleavedStructure(vx::BodySettings body_setting, const Footprint& fp, int layers, vx::Vec3 base_pos, const InterleavePattern& pattern, float gap)
 {
-	float spacingX = fp.x + gap;
+	//float spacingX = fp.x + gap;
 	float spacingY = fp.y + gap;
-	float spacingZ = fp.z + gap;
+	//float spacingZ = fp.z + gap;
 
 
 	//body_setting.shape = zShape; assign body so structure creation does not set/modify shape 
@@ -791,7 +786,7 @@ void Scenario::CreateInterleavedStructure(vx::BodySettings body_setting, const F
 
 		float yPos = base_pos.Y() + y * spacingY;
 
-		vx::Axis axis = pattern.Axis(y);
+		//vx::Axis axis = pattern.Axis(y);
 
 		//body_setting.orientation = (axis == vx::Axis::Z) ? oriented_axisZ : vx::Quat::Identity();
 		for (int i = 0; i < layer_count; ++i)
@@ -800,7 +795,7 @@ void Scenario::CreateInterleavedStructure(vx::BodySettings body_setting, const F
 
 			pos[1] = yPos;
 
-			float offset = (i - 1);
+			float offset = (float)(i - 1);
 
 			vx::Vec3 dir = pattern.Direction(y);
 			pos += dir * offset;
@@ -835,7 +830,7 @@ void Scenario::CreateStructure(const vx::BodySettings& body_settings, const Stru
 	for (int y = 0; y < countY; ++y)
 	{
 		//apply rule 
-		vx::Vec2 currXZ = cfg.GetSize ? cfg.GetSize(y) : vx::Vec2(width, depth);
+		vx::Vec2 currXZ = cfg.GetSize ? cfg.GetSize(y) : vx::Vec2((float)width, (float)depth);
 		width = int(currXZ.X());
 		depth = int(currXZ.Y());
 
@@ -880,7 +875,7 @@ void Scenario::SampleStructure(std::vector<vx::Vec3>& positions, const vx::Quat&
 	for (int y = 0; y < countY; ++y)
 	{
 		//apply rule 
-		vx::Vec2 currXZ = cfg.GetSize ? cfg.GetSize(y) : vx::Vec2(width, depth);
+		vx::Vec2 currXZ = cfg.GetSize ? cfg.GetSize(y) : vx::Vec2((float)width, (float)depth);
 		width = int(currXZ.X());
 		depth = int(currXZ.Y());
 

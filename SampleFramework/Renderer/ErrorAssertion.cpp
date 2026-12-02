@@ -5,6 +5,10 @@
 #include "ErrorAssertion.h"
 #include <iostream>
 
+
+#include <GL/glew.h>
+
+
 void GLClearError(const char* file, int line)
 {
 	while (glGetError() != GL_NO_ERROR)

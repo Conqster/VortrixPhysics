@@ -202,7 +202,7 @@ namespace vx {
 		/// while waiting 
 		/// might what to use wisely; if created task = Max but main thread is not 
 		/// available to process last task as group.
-		uint32 MaxConcurrency() const override { return mWorkers.size() + 1; } 
+		uint32 MaxConcurrency() const override { return uint32(mWorkers.size()) + 1; } 
 
 		void Quit() override
 		{
@@ -286,21 +286,21 @@ namespace vx {
 
 
 		/// pending tasks
-		static constexpr uint32_t kMaxTaskQueue = 1024; //need to be power of 2 to support wrapping
+		static constexpr uint32 kMaxTaskQueue = 1024; //need to be power of 2 to support wrapping
 #if LOCKFREE_CAS_QUEUE
 
 		std::array<std::atomic<Task*>, kMaxTaskQueue> mPendingTasks;
-		std::atomic<uint32_t> mPendingTasksTail = 0;
-		std::atomic<uint32_t> mAvailableTaskCount = 0;
+		std::atomic<uint32> mPendingTasksTail = 0;
+		std::atomic<uint32> mAvailableTaskCount = 0;
 
 		/// mainly used to access the Main thread task head
 		/// num of worker threads excluding main thread 
-		uint32_t mNumWorkerThread = 0;
+		uint32 mNumWorkerThread = 0;
 		/// num of active worker thread 
 		/// == mNumWorkerThread + MainThread, when main thread is waiting and processing task
-		uint32_t mNumActiveWorkerThread = 0;
+		uint32 mNumActiveWorkerThread = 0;
 
-		std::atomic<uint32_t> mThreadTaskHead[kMaxThreads + 1]; //extra space to main thread, during task waiting
+		std::atomic<uint32> mThreadTaskHead[kMaxThreads + 1]; //extra space to main thread, during task waiting
 		static_assert(std::is_integral_v<std::remove_reference_t<decltype(mThreadTaskHead[0])>::value_type>);
 		static_assert(sizeof(mThreadTaskHead[0]) == 4);
 
@@ -308,13 +308,13 @@ namespace vx {
 		/// to ensure task gravitates around thread scan window
 		/// reduncing threads from wasting clock cyles scanning empty 
 		/// mem region
-		uint32_t ComputeMinThreadHead()
+		uint32 ComputeMinThreadHead()
 		{
 			///just to check if main thread is participating
 			//uint32_t workers = (mMainThreadWaitingTask) ? mWorkers.size() + 1 : mWorkers.size();
-			uint32_t workers = mNumActiveWorkerThread;
-			uint32_t temp = mThreadTaskHead[0];
-			for (int i = 1; i < workers; ++i) //+1 as the main thread uses the slot to last work thread
+			uint32 workers = mNumActiveWorkerThread;
+			uint32 temp = mThreadTaskHead[0];
+			for (uint32 i = 1; i < workers; ++i) //+1 as the main thread uses the slot to last work thread
 				temp = std::min(temp, mThreadTaskHead[i].load());
 			return temp;
 		}

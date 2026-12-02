@@ -51,7 +51,7 @@ namespace vx
 		//colour channels 
 		uint8 r = (rgba & 0x000000FF);
 		uint8 g = (rgba & 0x0000FF00) >> 8;
-		uint8 b = (rgba & 0x00FF0000) >> 16;
+		uint8 b = static_cast<uint8>((rgba & 0x00FF0000) >> 16);
 
 		return Vec3(static_cast<float>(r), static_cast<float>(g), static_cast<float>(b)) / 255.0f;
 	}
@@ -61,7 +61,7 @@ namespace vx
 		//colour channels 
 		uint8 r = (rgba & 0x000000FF);
 		uint8 g = (rgba & 0x0000FF00) >> 8;
-		uint8 b = (rgba & 0x00FF0000) >> 16;
+		uint8 b = static_cast<uint8>((rgba & 0x00FF0000) >> 16);
 		uint8 a = (rgba & 0xFF000000) >> 24;
 
 		return Vec4(static_cast<float>(r), static_cast<float>(g), static_cast<float>(b), static_cast<float>(a)) / 255.0f;
@@ -79,6 +79,7 @@ namespace vx
 
 	struct [[nodiscard]] Colour
 	{
+		VX_SUPPRESS_WARNING_PUSH(4201) /// nonstandard extension: nameless struct/union
 		union {
 			uint32 value;
 			struct {
@@ -89,7 +90,7 @@ namespace vx
 				uint8 a; //Most significant byte 
 			};
 		};
-
+		VX_SUPPRESS_WARNING_POP
 
 		explicit Colour() : value(0) {}
 		explicit Colour(float _v) : value(PackRGBA(_v, _v, _v, 1.0f)) {}

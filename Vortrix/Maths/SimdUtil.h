@@ -23,7 +23,11 @@ namespace vx::simd {
 			-1, -1, -1, -1,
 			-1, -1, -1, -1,
 			-1, -1, -1, -1,
-			idx * 4 + 3, idx * 4 + 2, idx * 4 + 1, idx * 4
+
+			char(idx * 4 + 3), 
+			char(idx * 4 + 2), 
+			char(idx * 4 + 1),
+			char(idx * 4)
 		);
 
 		__m128 shuf = _mm_castsi128_ps(_mm_shuffle_epi8(_mm_castps_si128(v), mask));

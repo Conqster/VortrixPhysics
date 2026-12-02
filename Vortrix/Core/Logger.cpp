@@ -34,7 +34,7 @@ namespace vx
 			localtime_s(&time_info, &t);
 
 			char time_buff[16];
-			int count = std::strftime(time_buff, sizeof(time_buff), "%H:%M:%S", &time_info);
+			size_t count = std::strftime(time_buff, sizeof(time_buff), "%H:%M:%S", &time_info);
 
 			output.Append(time_buff, count);
 			output.Append("] [", 4);

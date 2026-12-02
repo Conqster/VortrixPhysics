@@ -257,7 +257,11 @@ namespace vx
 		}
 
 	private:
-		union
+		/// for scalar path using Float4 as VType
+		/// its alignment is 4bytes 
+		/// using alignas (16) to force it to be an alignment 
+		/// of 16 bytes for vector 
+		union alignas(16)
 		{
 			float mFloats[4];
 			///__m128 mValue;
