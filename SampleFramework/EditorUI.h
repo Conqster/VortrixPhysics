@@ -27,7 +27,7 @@ namespace vx{
 	class PhysicsWorld;
 	class BodyManager;
 	class Body;
-	//class BodyDebug;
+
 	enum class EMotionType : uint8;
 
 	class Constraint;
@@ -80,7 +80,7 @@ public:
 	};
 
 
-	enum class EPanelScreenAnchor : vx::uint8
+	enum class PanelScreenAnchor : vx::uint8
 	{
 		TopLeft,
 		BottomLeft,
@@ -93,23 +93,23 @@ public:
 
 	void ResolvePanelPosSize(float target_width, float target_height,
 		vx::Vec2& o_pos, vx::Vec2& o_size,
-		EPanelScreenAnchor screen_anchor = EPanelScreenAnchor::TopLeft,
+		PanelScreenAnchor screen_anchor = PanelScreenAnchor::TopLeft,
 		vx::Vec2 max_ratio_screen = vx::Vec2(1.0f / 4));
 
 	static bool BeginPanel(const char* name, bool* p_open, ImGuiWindowFlags flags = 0);
 	bool BeginPanel(const char* name, bool* p_open, float target_width, float target_height,
-		EPanelScreenAnchor screen_anchor = EPanelScreenAnchor::TopLeft,
+		PanelScreenAnchor screen_anchor = PanelScreenAnchor::TopLeft,
 		vx::Vec2 max_ratio_screen = vx::Vec2(1.0f / 4),
 		ImGuiWindowFlags flags = 0);
 	static void EndPanel();
 
 	bool BeginPrimaryPanel(const char* name, bool* p_open, float target_width, float target_height,
-		EPanelScreenAnchor screen_anchor = EPanelScreenAnchor::TopLeft,
+		PanelScreenAnchor screen_anchor = PanelScreenAnchor::TopLeft,
 		vx::Vec2 max_ratio_screen = vx::Vec2(1.0f / 4),
 		ImGuiWindowFlags flags = 0);
 
 	bool BeginPanel_Cond(const char* name, bool* p_open, float target_width, float target_height,
-		EPanelScreenAnchor screen_anchor = EPanelScreenAnchor::TopLeft,
+		PanelScreenAnchor screen_anchor = PanelScreenAnchor::TopLeft,
 		vx::Vec2 max_ratio_screen = vx::Vec2(1.0f / 4),
 		ImGuiWindowFlags flags = 0, ImGuiCond cond = 0);
 	 void EndPrimaryPanel();
@@ -169,8 +169,8 @@ private:
 	static bool InternalCombo(const char* label, int* current_item, const char* items_separated_by_zeros, int height_in_items = -1);
 	
 
-	static void DrawBodyFlags(vx::EBodySimphaseFlags flags);
-	static bool DrawAllowedDofFlags(vx::EDynamicsDofs& flags);
+	static void DrawBodyFlags(vx::BodySimphaseFlags flags);
+	static bool DrawAllowedDofFlags(vx::DynamicsDofs& flags);
 
 	template<vx::EMotionType Type>
 	//void DrawBodyOverlayDetailsImpl(vx::Body& body, vx::BodyDebug& body_debug_info);

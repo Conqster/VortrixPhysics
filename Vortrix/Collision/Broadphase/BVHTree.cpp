@@ -503,8 +503,8 @@ namespace vx
 				{
 					if(mBodyManager)
 					{
-						mBodyManager->GetBodySimStats(*b0).phase |= EBodySimphaseFlags::InBroadphase;
-						mBodyManager->GetBodySimStats(*b1).phase |= EBodySimphaseFlags::InBroadphase;
+						mBodyManager->GetBodySimStats(*b0).phase |= BodySimphaseFlags::InBroadphase;
+						mBodyManager->GetBodySimStats(*b1).phase |= BodySimphaseFlags::InBroadphase;
 					}
        					VX_ASSERT(io_sim_step.broadphasePairCount < physics_ctx.mSettings->collision.maxPairs);
 					io_sim_step.broadphasePair[io_sim_step.broadphasePairCount++] = BroadphasePair(b0, b1);

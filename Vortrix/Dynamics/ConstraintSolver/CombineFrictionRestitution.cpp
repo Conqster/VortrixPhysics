@@ -9,7 +9,7 @@
 namespace vx {
 
 
-	float CombinedCoefficient::GetFriction(ECombineMode Mode, const Body& body0, const Body& body1)
+	float CombinedCoefficient::GetFriction(CombineMode Mode, const Body& body0, const Body& body1)
 	{
 		const float f0 = body0.FrictionCoeff();
 		const float f1 = body1.FrictionCoeff();
@@ -18,11 +18,11 @@ namespace vx {
 
 		switch (Mode)
 		{
-		case vx::ECombineMode::Multiply: return f0 * f1;
-		case vx::ECombineMode::SquareRoot: return Sqrt(f0 * f1);
-		case vx::ECombineMode::Average: return (f0 + f1) * 0.5f;
-		case vx::ECombineMode::Minimum: return Min(f0, f1);
-		case vx::ECombineMode::Maximum: return Max(f0, f1);
+		case vx::CombineMode::Multiply: return f0 * f1;
+		case vx::CombineMode::SquareRoot: return Sqrt(f0 * f1);
+		case vx::CombineMode::Average: return (f0 + f1) * 0.5f;
+		case vx::CombineMode::Minimum: return Min(f0, f1);
+		case vx::CombineMode::Maximum: return Max(f0, f1);
 
 		default:
 			VX_LOG_WARN("Custom Friction Combine coeffient not supported yet; defaulting to Average");
@@ -30,7 +30,7 @@ namespace vx {
 		}
 	}
 
-	float CombinedCoefficient::GetRestitution(ECombineMode Mode, const Body& body0, const Body& body1)
+	float CombinedCoefficient::GetRestitution(CombineMode Mode, const Body& body0, const Body& body1)
 	{
 		const float r0 = body0.RestitutionCoeff();
 		const float r1 = body1.RestitutionCoeff();
@@ -39,11 +39,11 @@ namespace vx {
 
 		switch (Mode)
 		{
-		case vx::ECombineMode::Multiply: return r0 * r1;
-		case vx::ECombineMode::SquareRoot: return Sqrt(r0 * r1);
-		case vx::ECombineMode::Average: return (r0 + r1) * 0.5f;
-		case vx::ECombineMode::Minimum: return Min(r0, r1);
-		case vx::ECombineMode::Maximum: return Max(r0, r1);
+		case vx::CombineMode::Multiply: return r0 * r1;
+		case vx::CombineMode::SquareRoot: return Sqrt(r0 * r1);
+		case vx::CombineMode::Average: return (r0 + r1) * 0.5f;
+		case vx::CombineMode::Minimum: return Min(r0, r1);
+		case vx::CombineMode::Maximum: return Max(r0, r1);
 
 		default:
 			VX_LOG_WARN("Custom Restitution Combine coeffient not supported yet; defaulting to Average");

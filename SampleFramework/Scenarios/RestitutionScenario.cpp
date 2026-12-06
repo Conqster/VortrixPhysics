@@ -42,7 +42,7 @@ void RestitutionScenario::Init(vx::PhysicsWorld* i_world)
 
 	//this ensures that ground r = 1, then multiply 0.0f, 0.1, 0.2 yield 0.0, 0.1, 0.2....
 	phys_solver_settings.velocityIterations = 15;
-	mPhysicsWorld->SetRestitutionCombineMode(vx::ECombineMode::Multiply);
+	mPhysicsWorld->SetRestitutionCombineMode(vx::CombineMode::Multiply);
 
 	///cam 
 	/// -16.92, 11.09, 10.015
@@ -111,7 +111,7 @@ RestitutionScenario::~RestitutionScenario()
 	//	mCacheData.velocityIterations = phys_solver_settings.velocityIterations;
 
 	//	//this ensures that ground r = 1, then multiply 0.0f, 0.1, 0.2 yield 0.0, 0.1, 0.2....
-	//	phys_solver_settings.restitutionCombineMode = vx::ECombineMode::Multiply;
+	//	phys_solver_settings.restitutionCombineMode = vx::CombineMode::Multiply;
 	//	phys_solver_settings.velocityIterations = 10.0f;
 	//	mPhysicsWorld->mSolverSettingDirty = true;
 	//}

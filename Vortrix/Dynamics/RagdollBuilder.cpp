@@ -28,7 +28,7 @@ namespace vx{
 
 	void RagdollBuilder::GenerateBoxSingleTorsoShapeParts()
 	{
-		VX_ASSERT(!HasLimbShape(ERagdollLimbsShape::Box_Head));
+		VX_ASSERT(!HasLimbShape(RagdollLimbsShape::Box_Head));
 		//vx::BoxShapeSettings head_settings(0.22f);
 		//vx::BoxShapeSettings torso_settings(Vec3(0.35f, 0.5f, 0.18f));
 		//vx::BoxShapeSettings upper_arm_settings(Vec3(0.1f, 0.45f, 0.1f));
@@ -68,17 +68,17 @@ namespace vx{
 		RefConst<Shape> upper_leg = vx::MakeRef<vx::BoxShape>(upper_leg_settings);
 		RefConst<Shape> lower_leg = vx::MakeRef<vx::BoxShape>(lower_leg_settings);
 
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Head)] = head;
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Torso)] = torso;
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Left_UpperArm)] = upper_arm;
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Left_LowerArm)] = lower_arm;
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Left_UpperLeg)] = upper_leg;
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Left_LowerLeg)] = lower_leg;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Head)] = head;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Torso)] = torso;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Left_UpperArm)] = upper_arm;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Left_LowerArm)] = lower_arm;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Left_UpperLeg)] = upper_leg;
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Left_LowerLeg)] = lower_leg;
 	}
 
 	void RagdollBuilder::GenerateBoxChestPelvis()
 	{
-		VX_ASSERT(!HasLimbShape(ERagdollLimbsShape::Box_Chest));
+		VX_ASSERT(!HasLimbShape(RagdollLimbsShape::Box_Chest));
 		//vx::BoxShapeSettings chest_settings(Vec3(0.38f, 0.35f, 0.20f));
 		//vx::BoxShapeSettings pelvis_settings(Vec3(0.30f, 0.20f, 0.18f));
 
@@ -90,14 +90,14 @@ namespace vx{
 		chest_settings.SetDensity(each_density);
 		pelvis_settings.SetDensity(each_density);
 
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Chest)] = vx::MakeRef<vx::BoxShape>(chest_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Box_Plevis)] = vx::MakeRef<vx::BoxShape>(pelvis_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Chest)] = vx::MakeRef<vx::BoxShape>(chest_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Box_Plevis)] = vx::MakeRef<vx::BoxShape>(pelvis_settings);
 	}
 
 
 	void RagdollBuilder::GenerateCapsuleSingleTorsoShapeParts()
 	{
-		VX_ASSERT(!HasLimbShape(ERagdollLimbsShape::Capsule_Head));
+		VX_ASSERT(!HasLimbShape(RagdollLimbsShape::Capsule_Head));
 
 		vx::CapsuleShapeSettings head_settings(0.10f, 0.075f);
 		//vx::CapsuleShapeSettings torso_settings(0.25f, 0.1f);
@@ -119,26 +119,26 @@ namespace vx{
 		upper_leg_settings.SetDensity(each_density);
 		lower_leg_settings.SetDensity(each_density);
 
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Head)] = vx::MakeRef<vx::CapsuleShape>(head_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Torso)] = vx::MakeRef<vx::CapsuleShape>(torso_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Left_UpperArm)] = vx::MakeRef<vx::CapsuleShape>(upper_arm_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Left_LowerArm)] = vx::MakeRef<vx::CapsuleShape>(lower_arm_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Left_UpperLeg)] = vx::MakeRef<vx::CapsuleShape>(upper_leg_settings);
-		mCacheLimbShapes[size_t(ERagdollLimbsShape::Capsule_Left_LowerLeg)] = vx::MakeRef<vx::CapsuleShape>(lower_leg_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Head)] = vx::MakeRef<vx::CapsuleShape>(head_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Torso)] = vx::MakeRef<vx::CapsuleShape>(torso_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Left_UpperArm)] = vx::MakeRef<vx::CapsuleShape>(upper_arm_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Left_LowerArm)] = vx::MakeRef<vx::CapsuleShape>(lower_arm_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Left_UpperLeg)] = vx::MakeRef<vx::CapsuleShape>(upper_leg_settings);
+		mCacheLimbShapes[size_t(RagdollLimbsShape::Capsule_Left_LowerLeg)] = vx::MakeRef<vx::CapsuleShape>(lower_leg_settings);
 	}
 
 	void RagdollBuilder::BuildBoxLimbsSingleTorso(const RagdollSettings& settings, Ragdoll* ragdoll)
 	{
-		if (!HasLimbShape(ERagdollLimbsShape::Complete_Box_Set))
+		if (!HasLimbShape(RagdollLimbsShape::Complete_Box_Set))
 			GenerateBoxSingleTorsoShapeParts();
 
 
-		RefConst<Shape> head = GetLimbShapePart(ERagdollLimbsShape::Box_Head);
-		RefConst<Shape> torso_shape = GetLimbShapePart(ERagdollLimbsShape::Box_Torso);
-		RefConst<Shape> upper_arm = GetLimbShapePart(ERagdollLimbsShape::Box_Left_UpperArm);
-		RefConst<Shape> lower_arm = GetLimbShapePart(ERagdollLimbsShape::Box_Left_LowerArm);
-		RefConst<Shape> upper_leg = GetLimbShapePart(ERagdollLimbsShape::Box_Left_UpperLeg);
-		RefConst<Shape> lower_leg = GetLimbShapePart(ERagdollLimbsShape::Box_Left_LowerLeg);
+		RefConst<Shape> head = GetLimbShapePart(RagdollLimbsShape::Box_Head);
+		RefConst<Shape> torso_shape = GetLimbShapePart(RagdollLimbsShape::Box_Torso);
+		RefConst<Shape> upper_arm = GetLimbShapePart(RagdollLimbsShape::Box_Left_UpperArm);
+		RefConst<Shape> lower_arm = GetLimbShapePart(RagdollLimbsShape::Box_Left_LowerArm);
+		RefConst<Shape> upper_leg = GetLimbShapePart(RagdollLimbsShape::Box_Left_UpperLeg);
+		RefConst<Shape> lower_leg = GetLimbShapePart(RagdollLimbsShape::Box_Left_LowerLeg);
 
 		Vec3 torso_half_size = torso_shape->HalfExtents();
 
@@ -267,7 +267,7 @@ namespace vx{
 			vx::PointConstraint(_head,
 				torso,
 				vx::PointConstraintSettings(vx::Vec3(0.0f, -(head->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::Vec3(0.0f, torso_half_height + half_limb_offset, 0.0f), vx::EConstraintFrame::Local)), ///neck_joint
+					vx::Vec3(0.0f, torso_half_height + half_limb_offset, 0.0f), vx::ConstraintFrame::Local)), ///neck_joint
 
 					///upper left arm
 			vx::PointConstraint(
@@ -276,7 +276,7 @@ namespace vx{
 				vx::PointConstraintSettings(
 					vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(-(torso_half_width + half_limb_offset), shoulder_y, 0.0f),
-					vx::EConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
+					vx::ConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
 
 				///upper right arm
 		vx::PointConstraint(
@@ -285,7 +285,7 @@ namespace vx{
 				vx::PointConstraintSettings(
 					vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(torso_half_width + half_limb_offset, shoulder_y, 0.0f),
-					vx::EConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
+					vx::ConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
 
 				///lower left arm
 		vx::PointConstraint(
@@ -294,7 +294,7 @@ namespace vx{
 			vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 				vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-				vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+				vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				///lower right arm elbow
 				vx::PointConstraint(
@@ -303,7 +303,7 @@ namespace vx{
 					vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+					vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left hip
@@ -313,7 +313,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(-hipX, -(torso_half_height + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// right hip
@@ -323,7 +323,7 @@ vx::PointConstraint(
 					vx::PointConstraintSettings(
 						vx::Vec3(hipX, -(torso_half_height + half_limb_offset), 0.0f),
 						vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-						vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+						vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left knee
@@ -333,7 +333,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				/// right knee
 vx::PointConstraint(
@@ -342,7 +342,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 		};
 		//move body upward world frame
@@ -380,16 +380,16 @@ vx::PointConstraint(
 
 	void RagdollBuilder::BuildCapsuleLimbsSingleTorso(const RagdollSettings& settings, Ragdoll* ragdoll)
 	{
-		if (!HasLimbShape(ERagdollLimbsShape::Complete_Capsule_Set))
+		if (!HasLimbShape(RagdollLimbsShape::Complete_Capsule_Set))
 			GenerateCapsuleSingleTorsoShapeParts();
 
 
-		RefConst<Shape> head = GetLimbShapePart(ERagdollLimbsShape::Capsule_Head);
-		RefConst<Shape> torso_shape = GetLimbShapePart(ERagdollLimbsShape::Capsule_Torso);
-		RefConst<Shape> upper_arm = GetLimbShapePart(ERagdollLimbsShape::Capsule_Left_UpperArm);
-		RefConst<Shape> lower_arm = GetLimbShapePart(ERagdollLimbsShape::Capsule_Left_LowerArm);
-		RefConst<Shape> upper_leg = GetLimbShapePart(ERagdollLimbsShape::Capsule_Left_UpperLeg);
-		RefConst<Shape> lower_leg = GetLimbShapePart(ERagdollLimbsShape::Capsule_Left_LowerLeg);
+		RefConst<Shape> head = GetLimbShapePart(RagdollLimbsShape::Capsule_Head);
+		RefConst<Shape> torso_shape = GetLimbShapePart(RagdollLimbsShape::Capsule_Torso);
+		RefConst<Shape> upper_arm = GetLimbShapePart(RagdollLimbsShape::Capsule_Left_UpperArm);
+		RefConst<Shape> lower_arm = GetLimbShapePart(RagdollLimbsShape::Capsule_Left_LowerArm);
+		RefConst<Shape> upper_leg = GetLimbShapePart(RagdollLimbsShape::Capsule_Left_UpperLeg);
+		RefConst<Shape> lower_leg = GetLimbShapePart(RagdollLimbsShape::Capsule_Left_LowerLeg);
 
 		Vec3 torso_half_size = torso_shape->HalfExtents();
 
@@ -517,7 +517,7 @@ vx::PointConstraint(
 			vx::PointConstraint(_head,
 				torso,
 				vx::PointConstraintSettings(vx::Vec3(0.0f, -(head->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::Vec3(0.0f, torso_half_height + half_limb_offset, 0.0f), vx::EConstraintFrame::Local)), ///neck_joint
+					vx::Vec3(0.0f, torso_half_height + half_limb_offset, 0.0f), vx::ConstraintFrame::Local)), ///neck_joint
 
 					///upper left arm
 			vx::PointConstraint(
@@ -526,7 +526,7 @@ vx::PointConstraint(
 				vx::PointConstraintSettings(
 					vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(-(torso_half_width + half_limb_offset), shoulder_y, 0.0f),
-					vx::EConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
+					vx::ConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
 
 				///upper right arm
 		vx::PointConstraint(
@@ -535,7 +535,7 @@ vx::PointConstraint(
 				vx::PointConstraintSettings(
 					vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(torso_half_width + half_limb_offset, shoulder_y, 0.0f),
-					vx::EConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
+					vx::ConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
 
 				///lower left arm
 		vx::PointConstraint(
@@ -544,7 +544,7 @@ vx::PointConstraint(
 			vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 				vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-				vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+				vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				///lower right arm elbow
 				vx::PointConstraint(
@@ -553,7 +553,7 @@ vx::PointConstraint(
 					vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+					vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left hip
@@ -563,7 +563,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(-hipX, -(torso_half_height + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// right hip
@@ -573,7 +573,7 @@ vx::PointConstraint(
 					vx::PointConstraintSettings(
 						vx::Vec3(hipX, -(torso_half_height + half_limb_offset), 0.0f),
 						vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-						vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+						vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left knee
@@ -583,7 +583,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				/// right knee
 vx::PointConstraint(
@@ -592,7 +592,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 		};
 		//move body upward world frame
@@ -630,21 +630,21 @@ vx::PointConstraint(
 	}
 	void RagdollBuilder::BuildBoxLimbsSplitTorso(Ragdoll& ragdoll, const RagdollSettings& settings)
 	{
-		if (!HasLimbShape(ERagdollLimbsShape::Complete_Box_Set))
+		if (!HasLimbShape(RagdollLimbsShape::Complete_Box_Set))
 			GenerateBoxSingleTorsoShapeParts();
-		if (!HasLimbShape(ERagdollLimbsShape::Box_Plevis))
+		if (!HasLimbShape(RagdollLimbsShape::Box_Plevis))
 			GenerateBoxChestPelvis();
 
 
-		RefConst<Shape> head = GetLimbShapePart(ERagdollLimbsShape::Box_Head);
+		RefConst<Shape> head = GetLimbShapePart(RagdollLimbsShape::Box_Head);
 
-		RefConst<Shape> chest = GetLimbShapePart(ERagdollLimbsShape::Box_Chest);
-		RefConst<Shape> pelvis = GetLimbShapePart(ERagdollLimbsShape::Box_Plevis);
+		RefConst<Shape> chest = GetLimbShapePart(RagdollLimbsShape::Box_Chest);
+		RefConst<Shape> pelvis = GetLimbShapePart(RagdollLimbsShape::Box_Plevis);
 
-		RefConst<Shape> upper_arm = GetLimbShapePart(ERagdollLimbsShape::Box_Left_UpperArm);
-		RefConst<Shape> lower_arm = GetLimbShapePart(ERagdollLimbsShape::Box_Left_LowerArm);
-		RefConst<Shape> upper_leg = GetLimbShapePart(ERagdollLimbsShape::Box_Left_UpperLeg);
-		RefConst<Shape> lower_leg = GetLimbShapePart(ERagdollLimbsShape::Box_Left_LowerLeg);
+		RefConst<Shape> upper_arm = GetLimbShapePart(RagdollLimbsShape::Box_Left_UpperArm);
+		RefConst<Shape> lower_arm = GetLimbShapePart(RagdollLimbsShape::Box_Left_LowerArm);
+		RefConst<Shape> upper_leg = GetLimbShapePart(RagdollLimbsShape::Box_Left_UpperLeg);
+		RefConst<Shape> lower_leg = GetLimbShapePart(RagdollLimbsShape::Box_Left_LowerLeg);
 
 		float chest_half_height = chest->HalfExtents().Y();
 		float pelvis_half_height = pelvis->HalfExtents().Y();
@@ -816,7 +816,7 @@ vx::PointConstraint(
 			vx::PointConstraint(_head,
 				chest_body,
 				vx::PointConstraintSettings(vx::Vec3(0.0f, -(head->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::Vec3(0.0f, chest_half_height + half_limb_offset, 0.0f), vx::EConstraintFrame::Local)), ///neck_joint
+					vx::Vec3(0.0f, chest_half_height + half_limb_offset, 0.0f), vx::ConstraintFrame::Local)), ///neck_joint
 
 			vx::PointConstraint(
 				chest_body,
@@ -824,7 +824,7 @@ vx::PointConstraint(
 				vx::PointConstraintSettings(
 					vx::Vec3(0.0f, -(chest_half_height + (half_chest_plevis_offset)), 0.0f),
 					vx::Vec3(0.0f, pelvis_half_height + (half_chest_plevis_offset), 0.0f),
-					vx::EConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
+					vx::ConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
 
 				///upper left arm
 		vx::PointConstraint(
@@ -833,7 +833,7 @@ vx::PointConstraint(
 			vx::PointConstraintSettings(
 				vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 				vx::Vec3(-(chest_half_width + half_limb_offset), shoulder_chest_local_y, 0.0f),
-				vx::EConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
+				vx::ConstraintFrame::Local)), ///left_shoulder_body_upper_left_arm
 
 				///upper right arm
 		vx::PointConstraint(
@@ -842,7 +842,7 @@ vx::PointConstraint(
 			vx::PointConstraintSettings(
 				vx::Vec3(0.0f, -(upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 				vx::Vec3(chest_half_width + half_limb_offset, shoulder_chest_local_y, 0.0f),
-				vx::EConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
+				vx::ConstraintFrame::Local)), ///left_arm__upper_left_lower_left_arn
 
 				///lower left arm
 		vx::PointConstraint(
@@ -851,7 +851,7 @@ vx::PointConstraint(
 			vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 				vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-				vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+				vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				///lower right arm elbow
 				vx::PointConstraint(
@@ -860,7 +860,7 @@ vx::PointConstraint(
 					vx::PointConstraintSettings(
 				vx::Vec3(0.0f, (upper_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
 					vx::Vec3(0.0f, -(lower_arm->HalfExtents().Y() + half_limb_offset), 0.0f),
-					vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+					vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left hip
@@ -870,7 +870,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(-hipX, -(pelvis_half_height + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// right hip
@@ -880,7 +880,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(hipX, -(pelvis_half_height + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, upper_leg->HalfExtents().Y() + half_limb_offset, 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 
 				/// left knee
@@ -890,7 +890,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 				/// right knee
 vx::PointConstraint(
@@ -899,7 +899,7 @@ vx::PointConstraint(
 	vx::PointConstraintSettings(
 		vx::Vec3(0.0f, -(upper_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
 		vx::Vec3(0.0f, (lower_leg->HalfExtents().Y() + half_limb_offset), 0.0f),
-		vx::EConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
+		vx::ConstraintFrame::Local)), ///right_shoulder_body_upper_right_arm
 
 		};
 

@@ -12,7 +12,7 @@ namespace vx
 {
 
 #if defined(VX_PROFILE_BROAD)
-	enum class EBroadphaseType : uint8
+	enum class BroadphaseType : uint8
 	{
 		Bruteforce,
 		BVH
@@ -56,7 +56,7 @@ namespace vx
 
 
 #if defined(VX_PROFILE_BROAD)
-		virtual EBroadphaseType Type() const = 0;// <-- abstract to unsure that all inherited class defines it
+		virtual BroadphaseType Type() const = 0;// <-- abstract to unsure that all inherited class defines it
 #endif // defined(VX_PROFILE_BROAD)
 	protected: 
 		float mBoundThreshold = 0.2f;

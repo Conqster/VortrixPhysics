@@ -217,11 +217,11 @@ namespace vx {
 		}
 #endif // CONTACT_USE_SOLVERBODY
 
-		void SetFrictionCombineMode(ECombineMode mode) { mCombinedFrictionMode = mode; }
-		void SetRestitutionCombineMode(ECombineMode mode) { mCombinedRestitutionMode = mode; }
+		void SetFrictionCombineMode(CombineMode mode) { mCombinedFrictionMode = mode; }
+		void SetRestitutionCombineMode(CombineMode mode) { mCombinedRestitutionMode = mode; }
 
-		ECombineMode GetFrictionCombineMode() const { return mCombinedFrictionMode; }
-		ECombineMode GetRestitutionCombineMode() const { return mCombinedRestitutionMode;}
+		CombineMode GetFrictionCombineMode() const { return mCombinedFrictionMode; }
+		CombineMode GetRestitutionCombineMode() const { return mCombinedRestitutionMode;}
 
 
 		void SetPhysicsContext(PhysicsStepContext* i_ctx) { VX_ASSERT(i_ctx != nullptr); mPhysicsContext = i_ctx; }
@@ -453,7 +453,7 @@ namespace vx {
 
 		ContactConstraint* GetContactConstraint(uint32 idx) const
 		{
-			VX_ASSERT(idx < mNumConstraints);
+			VX_ASSERT(idx < mNumConstraints,("values" + std::to_string(idx) + "," + std::to_string(idx)).c_str());
 			return &mConstraints[idx];
 		}
 		private:
@@ -490,8 +490,8 @@ namespace vx {
 		CacheContactPoint* mCacheContactPoint = nullptr;
 
 
-		ECombineMode mCombinedFrictionMode = ECombineMode::SquareRoot;
-		ECombineMode mCombinedRestitutionMode = ECombineMode::Maximum;
+		CombineMode mCombinedFrictionMode = CombineMode::SquareRoot;
+		CombineMode mCombinedRestitutionMode = CombineMode::Maximum;
 
 
 #pragma region NEW CACHING

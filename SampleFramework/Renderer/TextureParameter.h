@@ -80,7 +80,7 @@ enum class PixelType : uint8
 	UShort
 };
 
-enum class EAttachmentBufferType : uint8_t
+enum class AttachmentBufferType : uint8_t
 {
 	Colour,
 	Depth,
@@ -201,12 +201,12 @@ constexpr bool IsDepthStencilFormat(TextureFormat fmt)
 	return fmt == TextureFormat::Depth24Stencil8;
 }
 
-constexpr EAttachmentBufferType AttachmentTypeFromFormat(TextureFormat fmt)
+constexpr AttachmentBufferType AttachmentTypeFromFormat(TextureFormat fmt)
 {
-	if (IsDepthStencilFormat(fmt)) return EAttachmentBufferType::DepthStencil;
-	if (IsDepthFormat(fmt)) return EAttachmentBufferType::Depth;
+	if (IsDepthStencilFormat(fmt)) return AttachmentBufferType::DepthStencil;
+	if (IsDepthFormat(fmt)) return AttachmentBufferType::Depth;
 
-	return EAttachmentBufferType::Colour;
+	return AttachmentBufferType::Colour;
 }
 
 
@@ -223,7 +223,7 @@ namespace GLConvert
 	GLint PxFormat(PixelFormat fmt);
 	GLint PxType(PixelType type);
 	GLenum FBOTarget(FramebufferTarget target);
-	GLenum Attachment(EAttachmentBufferType type);
+	GLenum Attachment(AttachmentBufferType type);
 }
 
 struct TextureCreateInfo

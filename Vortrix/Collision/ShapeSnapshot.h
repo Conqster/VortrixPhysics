@@ -111,7 +111,7 @@
 //
 //	private:
 //		class Broadphase* mBroadphase;
-//		RaycastFunc mRaycastDispatch[int(EShapeType::Count)];
+//		RaycastFunc mRaycastDispatch[int(ShapeType::Count)];
 //	};
 //
 //
@@ -121,7 +121,7 @@
 //	{
 //		struct Dispatcher //Accessor
 //		{
-//			bool Intersect(EShapeType type)
+//			bool Intersect(ShapeType type)
 //			{
 //				return mDispatcherTable[type](ray, ....)
 //			}

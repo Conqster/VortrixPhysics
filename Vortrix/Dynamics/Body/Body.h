@@ -113,7 +113,7 @@ namespace vx
 		/// if in broadphase body participates in collision
 		bool inBroadphase = true;
 
-		EDynamicsDofs degreeFreedom = EDynamicsDofs::All;
+		DynamicsDofs degreeFreedom = DynamicsDofs::All;
 	};
 
 
@@ -260,7 +260,7 @@ namespace vx
 		bool IsDynamic() const { return mMotionType == EMotionType::Dynamic; }
 		bool IsStatic() const { return mMotionType == EMotionType::Static; }
 
-		EMotionType MotionType() const { return mMotionType; }
+		EMotionType GetMotionType() const { return mMotionType; }
 
 		Float3 AccumulatedForce() const { return mForceAccumulated; }
 
@@ -350,8 +350,8 @@ namespace vx
 
 		BodyID ID() const { return mID; }
 		TransformState GetTransformedState() const { return mMotionState; }
-		EDynamicsDofs GetAllowedDynamicsDof() const { return mAllowedDynamicsDof; }
-		void SetAllowedDynamicsDof(EDynamicsDofs dof) { mAllowedDynamicsDof = dof; }
+		DynamicsDofs GetAllowedDynamicsDof() const { return mAllowedDynamicsDof; }
+		void SetAllowedDynamicsDof(DynamicsDofs dof) { mAllowedDynamicsDof = dof; }
 
 		/// Co-efficents
 		float FrictionCoeff() const { return mFriction; }
@@ -454,7 +454,7 @@ namespace vx
 		EMotionType mMotionType = EMotionType::Dynamic;//1 bytes	[30 bytes]
 		/////////////////////////////////////////////////////////////////////////
 		////////////////////////////////hack padding/////////////////////////////
-		EDynamicsDofs mAllowedDynamicsDof; //1 bytes	[31 bytes] 
+		DynamicsDofs mAllowedDynamicsDof; //1 bytes	[31 bytes] 
 		//char padding[1 + 4*3];								//1 bytes	[32 bytes] //later sort this out when sleep time is removed padding will reduce
 
 		char padding[1 + 4*0];								//1 bytes	[32 bytes] //later sort this out when sleep time is removed padding will reduce

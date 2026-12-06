@@ -19,10 +19,10 @@ struct ApplicationSpecification
 struct CreatePhysicsObjectSettings
 {
 	//Spawnbody() : impluse(500)
-	enum class EType : std::uint8_t {
+	enum class Type : std::uint8_t {
 		Body,
 		Particle
-	} type = EType::Body;
+	} type = Type::Body;
 
 	bool pauseOnShoot = false;
 	vx::uint32 count = 1;
@@ -34,7 +34,7 @@ struct CreatePhysicsObjectSettings
 
 
 	/// Physics body properties
-	vx::EShapeType bodyShape = vx::EShapeType::Sphere;
+	vx::ShapeType bodyShape = vx::ShapeType::Sphere;
 	vx::Float3 halfExtents{ 0.5f };
 
 	bool applyImpulseAndVel = true;
@@ -79,7 +79,7 @@ struct AppCreateConstraint
 	vx::Float3 anchorADebugCol = vx::Float3(1.0f, 0.2f, 0.2f);
 	vx::Float3 anchorBDebugCol = vx::Float3(0.2f, 1.0f, 0.6f);
 
-	vx::EConstraintType type = vx::EConstraintType::Distance;
+	vx::ConstraintType type = vx::ConstraintType::Distance;
 
 	union {
 		float min_dist = 1.0f;

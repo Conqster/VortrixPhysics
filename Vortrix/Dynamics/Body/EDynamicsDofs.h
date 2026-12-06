@@ -10,7 +10,7 @@
 namespace vx {
 
 
-	enum class EDynamicsDofs : uint8
+	enum class DynamicsDofs : uint8
 	{
 		//None = 0,
 		TranslateX = Bit8(0),
@@ -30,24 +30,24 @@ namespace vx {
 
 
 
-	VX_INLINE bool Contains(EDynamicsDofs dof, EDynamicsDofs flag)
+	VX_INLINE bool Contains(DynamicsDofs dof, DynamicsDofs flag)
 	{
 		return (uint8(dof) & uint8(flag)) != 0;
 	}
 
-	VX_INLINE Vec3 AllowedLinearDofsMask(const EDynamicsDofs& dof)
+	VX_INLINE Vec3 AllowedLinearDofsMask(const DynamicsDofs& dof)
 	{
-		float x = float(Contains(dof, EDynamicsDofs::TranslateX));
-		float y = float(Contains(dof, EDynamicsDofs::TranslateY));
-		float z = float(Contains(dof, EDynamicsDofs::TranslateZ));
+		float x = float(Contains(dof, DynamicsDofs::TranslateX));
+		float y = float(Contains(dof, DynamicsDofs::TranslateY));
+		float z = float(Contains(dof, DynamicsDofs::TranslateZ));
 		return Vec3(x, y, z);
 	}
 
-	VX_INLINE Vec3 AllowedAngularDofsMask(const EDynamicsDofs& dof)
+	VX_INLINE Vec3 AllowedAngularDofsMask(const DynamicsDofs& dof)
 	{
-		float x = float(Contains(dof, EDynamicsDofs::RotationX));
-		float y = float(Contains(dof, EDynamicsDofs::RotationY));
-		float z = float(Contains(dof, EDynamicsDofs::RotationZ));
+		float x = float(Contains(dof, DynamicsDofs::RotationX));
+		float y = float(Contains(dof, DynamicsDofs::RotationY));
+		float z = float(Contains(dof, DynamicsDofs::RotationZ));
 		return Vec3(x, y, z);
 	}
 }

@@ -45,14 +45,14 @@ void Framebuffer::AttachColour(IAttachment* p_attachment)
 
 	Bind();
 
-	if (p_attachment->Type() == EAttachmentType::Texture)
+	if (p_attachment->Type() == AttachmentType::Texture)
 	{
 		glFramebufferTexture2D(GL_FRAMEBUFFER,
 			GL_COLOR_ATTACHMENT0 + col_att_idx,
 			GL_TEXTURE_2D,
 			p_attachment->ID(), 0);
 	}
-	else if (p_attachment->Type() == EAttachmentType::Renderbuffer)
+	else if (p_attachment->Type() == AttachmentType::Renderbuffer)
 	{
 		glFramebufferRenderbuffer(GL_FRAMEBUFFER,
 			GL_COLOR_ATTACHMENT0 + col_att_idx,
@@ -73,18 +73,18 @@ void Framebuffer::AttachDepth(IAttachment* p_attachment)
 
 	mDepthAttachment = p_attachment;
 
-	EAttachmentBufferType buffer_type = AttachmentTypeFromFormat(mDepthAttachment->Format());
+	AttachmentBufferType buffer_type = AttachmentTypeFromFormat(mDepthAttachment->Format());
 
 	Bind();
 
-	if (p_attachment->Type() == EAttachmentType::Texture)
+	if (p_attachment->Type() == AttachmentType::Texture)
 	{
 		glFramebufferTexture2D(GL_FRAMEBUFFER,
 			GLConvert::Attachment(buffer_type),
 			GL_TEXTURE_2D,
 			p_attachment->ID(), 0);
 	}
-	else if (p_attachment->Type() == EAttachmentType::Renderbuffer)
+	else if (p_attachment->Type() == AttachmentType::Renderbuffer)
 	{
 		glFramebufferRenderbuffer(GL_FRAMEBUFFER,
 			GLConvert::Attachment(buffer_type),

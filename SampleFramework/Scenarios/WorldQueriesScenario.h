@@ -23,14 +23,14 @@ public:
 private:
 	vx::RayCast mExperimentRay;
 
-	enum class EQueryType : vx::uint8
+	enum class QueryType : vx::uint8
 	{
 		CastRayClosest,
 		CastRayAny, 
 		CastRayAll
 	};
 
-	EQueryType mQueryType = EQueryType::CastRayClosest;
+	QueryType mQueryType = QueryType::CastRayClosest;
 	static constexpr const char* kQueryTypeNames = 
 		"CastRayClosest\0"
 		"CastRayAny\0"

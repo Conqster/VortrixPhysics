@@ -523,6 +523,148 @@ namespace vx
 				body.mIslandConstraintGroupMask = 0;
 			}
 
+
+			////quick validation
+			///count how many island contact constraints  are over the constraint count 
+			size_t invalid_contact_constraint_count = 0;
+			for (size_t island_idx = 0; island_idx < size_t(mIslandCoordinator->IslandCount()); ++island_idx)
+			{
+				IslandCoordinator::IslandRange<uint32> contact_island = mIslandCoordinator->ContactConstraintIndicesIslandRange(uint32(island_idx));
+				//for (const uint32* contact_idx = contact_island.first; contact_idx < contact_island.end; ++contact_idx)
+				
+				if(contact_island.Valid())
+					for (const auto& contact_island_idx : contact_island)
+				{
+					if (contact_island_idx && contact_island_idx >= mContactConstraintSolver.NumContactConstraints())
+					{
+						VX_LOG_DEBUG("Island ", island_idx, ";idx ", contact_island_idx,
+							";num of constraints ", mContactConstraintSolver.NumContactConstraints(),
+							"; contact count ", contact_island.Size());
+						invalid_contact_constraint_count += contact_island_idx;
+					}
+				}
+				
+				//for (uint32 contact_idx_offset = 0; contact_idx_offset < contact_island.Size(); ++contact_idx_offset)
+				//{
+				//	uint32 idx = contact_island.first[contact_idx_offset];
+				//	VX_ASSERT(idx == contact_island[contact_idx_offset]);
+				//	if (idx >= mContactConstraintSolver.NumContactConstraints())
+				//	{
+				//		VX_LOG_DEBUG("Island ", island_idx, ";contact island offset ",
+				//			contact_idx_offset, ";idx ", idx, ";num of constraints ", mContactConstraintSolver.NumContactConstraints(), 
+				//			"; contact count ", contact_island.Size());
+				//		invalid_contact_constraint_count += idx;
+				//	}
+				//}
+			}
+
+			if (invalid_contact_constraint_count != 0)
+			{
+				VX_LOG_DEBUG("Islands count: ", mIslandCoordinator->IslandCount());
+
+				///we need to dump the whole islands contact constraint
+				mIslandCoordinator->LogIslandProfiles(
+					mContactConstraintSolver.NumContactConstraints(),
+					mBodyManager.NumActiveBodies(),
+					///this might be worng
+					// count != active constraint
+					/// count != actual row count
+					mConstraintCoordinator.ConstraintCount()
+				);
+
+				//VX_LOG_DEBUG("======================================================");
+				//VX_LOG_DEBUG("Contact island");
+				//VX_LOG_DEBUG("======================================================");
+				//StackString<2056> txt("[");
+				//txt << "count:" << mContactConstraintSolver.NumContactConstraints() << "| ";
+				//for (size_t constraint_island_idx = 0;
+				//	constraint_island_idx < mContactConstraintSolver.NumContactConstraints();
+				//	++constraint_island_idx)
+				//{
+				//	txt << " " << mIslandCoordinator->ConstraintIndicesIslands()[constraint_island_idx];
+				//}
+				//txt << " |(tail/end) " <<
+				//	mIslandCoordinator->ConstraintIndicesIslands()[mContactConstraintSolver.NumContactConstraints()];
+				//txt << ")";
+				//VX_LOG_INFO(txt);
+
+				//for (size_t island_idx = 0;
+				//	island_idx < size_t(mIslandCoordinator->IslandCount()); ++island_idx)
+				//{
+				//	txt.Clear();
+				//	txt << "[";
+				//	IslandCoordinator::IslandRange<uint32> contact_island = mIslandCoordinator->ContactConstraintIndicesIslandRange(uint32(island_idx));
+				//	txt << island_idx << "(size:" << contact_island.Size() << ")|";
+
+				//	//for (const auto& contact_island_idx :
+				//	//	mIslandCoordinator->ContactConstraintIndicesIslandRange(uint32(island_idx)))
+				//	//	txt << " " << contact_island_idx;
+				//	
+				//	for (uint32 contact_idx_offset = 0;
+				//		contact_idx_offset < contact_island.Size(); ++contact_idx_offset)
+				//		txt << " " << contact_island[contact_idx_offset];
+
+				//	if (contact_island.Size() > 0)
+				//	{
+				//		txt << "]";
+				//		txt << "\tfirst:" << *contact_island.first;
+				//		txt << ",last value:" << *(contact_island.last - 1);
+				//		txt << ",last:" << *contact_island.last;
+				//	}
+				//	else
+				//		txt << " -]\tfirst: null,last:null";
+
+				//	VX_LOG_INFO(txt);
+				//}
+
+
+				//VX_LOG_DEBUG("======================================================");
+				//VX_LOG_DEBUG("Bodies to island");
+				//VX_LOG_DEBUG("======================================================");
+				//txt.Clear();
+				//txt << "[count:" << mBodyManager.NumActiveBodies() << "| ";
+				//for (size_t body_island_idx = 0;
+				//	body_island_idx < mBodyManager.NumActiveBodies();
+				//	++body_island_idx)
+				//{
+				//	txt << " " << mIslandCoordinator->BodyIDIslands()[body_island_idx].Idx();
+				//}
+				//txt << "]";
+				//VX_LOG_INFO(txt);
+
+				//for (size_t island_idx = 0;
+				//	island_idx < size_t(mIslandCoordinator->IslandCount()); ++island_idx)
+				//{
+				//	txt.Clear();
+				//	txt << "[";
+				//	IslandCoordinator::IslandRange<BodyID> body_island = mIslandCoordinator->IslandBodyIDsRange(uint32(island_idx));
+				//	txt << island_idx << "(size:" << body_island.Size() << ")|";
+
+				//	//for (const auto& contact_island_idx :
+				//	//	mIslandCoordinator->ContactConstraintIndicesIslandRange(uint32(island_idx)))
+				//	//	txt << " " << contact_island_idx;
+
+				//	for (uint32 body_idx_offset = 0;
+				//		body_idx_offset < body_island.Size(); ++body_idx_offset)
+				//		txt << " " << body_island[body_idx_offset].Idx();
+
+				//	txt << "]";
+				//	txt << "\tfirst:" << body_island.first->Idx();
+				//	txt << ",last v:" << (body_island.last - 1)->Idx();
+				//	txt << ",end:" << (body_island.last)->Idx();
+
+				//	VX_LOG_INFO(txt);
+				//}
+			}
+
+
+
+
+
+			VX_ASSERT(invalid_contact_constraint_count == 0);
+
+
+
 			for (uint32 i = 0; i < mIslandCoordinator->IslandCount(); ++i)
 			{
 				/// split larger island ffirst
@@ -632,19 +774,19 @@ namespace vx
 									uint32 solving_split_island_idx;
 									int batch_first_iteration = -1;
 									uint32 debug_bin = uint32(-1);
-	/*								IslandCoordinator::Splitter::EStatus status = solving_island_ctx.islandCoordinator->GetSplitter().NextConstactConstraintBatchRange(solving_split_island_idx,
+	/*								IslandCoordinator::Splitter::Status status = solving_island_ctx.islandCoordinator->GetSplitter().NextConstactConstraintBatchRange(solving_split_island_idx,
 										island_count, island_contact_range, island_noncontact_range, debug_bin, solving_island_ctx.islandCoordinator->SortedIslandIndices());*/
-									IslandCoordinator::Splitter::EStatus status = io_physics_ctx->mIslandCoordinator->GetSplitter().NextConstactConstraintBatchRange(solving_split_island_idx,
+									IslandCoordinator::Splitter::Status status = io_physics_ctx->mIslandCoordinator->GetSplitter().NextConstactConstraintBatchRange(solving_split_island_idx,
 										island_count, island_contact_range, island_noncontact_range, batch_first_iteration, debug_bin, io_physics_ctx->mIslandCoordinator->SortedIslandIndices());
 
 									switch (status)
 									{
-									case vx::IslandCoordinator::Splitter::EStatus::Complete:
+									case vx::IslandCoordinator::Splitter::Status::Complete:
 										large_island_complete = true;
 										break;
-									case vx::IslandCoordinator::Splitter::EStatus::WaitingForBatches:
+									case vx::IslandCoordinator::Splitter::Status::WaitingForBatches:
 										break;
-									case vx::IslandCoordinator::Splitter::EStatus::RetrievedBatch:
+									case vx::IslandCoordinator::Splitter::Status::RetrievedBatch:
 									{
 										VX_PROFILE_SCOPE("Solving Large Island Batch");
 
@@ -655,7 +797,7 @@ namespace vx
 										//{
 										//	if (island_noncontact_range.Valid())
 										//	{
-										//		ConstraintSolver::WarmStart(island_noncontact_range.begin, island_noncontact_range.Size(),
+										//		ConstraintSolver::WarmStart(island_noncontact_range.first, island_noncontact_range.Size(),
 										//			io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 										//			solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 										//	}
@@ -665,7 +807,7 @@ namespace vx
 										//	//fix this bad nested if branches
 										//	if (io_physics_ctx->enableContact && island_contact_range.Valid())
 										//	{
-										//		ContactConstraintSolver::WarmStart(island_contact_range.begin, island_contact_range.Size(),
+										//		ContactConstraintSolver::WarmStart(island_contact_range.first, island_contact_range.Size(),
 										//			io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints(),
 										//			solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 										//	}
@@ -675,7 +817,7 @@ namespace vx
 										uint32 processed_count = 0;
 										if (island_noncontact_range.Valid())
 										{
-											io_physics_ctx->constraintSolver->SolverVelocityLinear1DRowsIndices(island_noncontact_range.begin, island_noncontact_range.Size());
+											io_physics_ctx->constraintSolver->SolverVelocityLinear1DRowsIndices(island_noncontact_range.first, island_noncontact_range.Size());
 											processed_count += island_noncontact_range.Size();
 											total_jacobian_row_solved += island_noncontact_range.Size();
 										}
@@ -683,7 +825,7 @@ namespace vx
 
 										if (io_physics_ctx->enableContact && island_contact_range.Valid())
 										{
-											io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.SolveVelocityConstraint(island_contact_range.begin, island_contact_range.Size(), solver_bodies);
+											io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.SolveVelocityConstraint(island_contact_range.first, island_contact_range.Size(), solver_bodies);
 											processed_count += island_contact_range.Size();
 											total_jacobian_row_solved += island_contact_range.Size() * ContactConstraintSolver::kContactConstraintAxisCount;
 										}
@@ -702,14 +844,14 @@ namespace vx
 
 											if (island_noncontact_range.Valid())
 											{
-												ConstraintSolver::CommitStateConstraint(island_noncontact_range.begin, island_noncontact_range.Size(),
+												ConstraintSolver::CommitStateConstraint(island_noncontact_range.first, island_noncontact_range.Size(),
 													io_physics_ctx->constraintSolver->GetLinearRowPtr(), uint32(io_physics_ctx->constraintSolver->LinearRowCount()),
 													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), uint32(io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size()));
 											}
 
 											if (io_physics_ctx->enableContact && island_contact_range.Valid())
 											{
-												ContactConstraintSolver::WriteBackImplusesManifoldCache(island_contact_range.begin, island_contact_range.Size(),
+												ContactConstraintSolver::WriteBackImplusesManifoldCache(island_contact_range.first, island_contact_range.Size(),
 													io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints());
 										
 											}
@@ -754,7 +896,7 @@ namespace vx
 										//{
 										//	if (constraint_island_indices_range.Valid())
 										//	{
-										//		ConstraintSolver::WarmStart(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+										//		ConstraintSolver::WarmStart(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 										//			io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 										//			solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 										//	}
@@ -762,7 +904,7 @@ namespace vx
 										//	//fix this bad nested if branches
 										//	if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
 										//	{
-										//		ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+										//		ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 										//			io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints(),
 										//			solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 										//	}
@@ -773,14 +915,14 @@ namespace vx
 										{
 											if (constraint_island_indices_range.Valid())
 											{
-												io_physics_ctx->constraintSolver->SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.begin, constraint_island_indices_range.Size());
+												io_physics_ctx->constraintSolver->SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.first, constraint_island_indices_range.Size());
 												total_jacobian_row_solved += constraint_island_indices_range.Size();
 											}
 
 
 											if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
 											{
-												io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(), solver_bodies);
+												io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(), solver_bodies);
 												total_jacobian_row_solved += contact_constraint_island_indices_range.Size() * ContactConstraintSolver::kContactConstraintAxisCount;
 											}
 										}
@@ -791,14 +933,14 @@ namespace vx
 										{
 											if (constraint_island_indices_range.Valid())
 											{
-												ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+												ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 													io_physics_ctx->constraintSolver->GetLinearRowPtr(), uint32(io_physics_ctx->constraintSolver->LinearRowCount()),
 													io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), uint32(io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size()));
 											}
 
 											if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
 											{
-												ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+												ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 													io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints());
 											}
 										}
@@ -872,13 +1014,13 @@ namespace vx
 								if (warm_start)
 								{
 									if (constraint_island_indices_range.Valid())
-										ConstraintSolver::WarmStart(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+										ConstraintSolver::WarmStart(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 											io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 											solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 
 									//fix this bad nested if branches
 									if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
-										ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+										ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 											io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints(),
 											solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 								}
@@ -886,11 +1028,11 @@ namespace vx
 								for (int i = 0; i < velocity_iteration_count; ++i)
 								{
 									if (constraint_island_indices_range.Valid())
-										solving_island_ctx.constraintSolver.SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.begin, constraint_island_indices_range.Size());
+										solving_island_ctx.constraintSolver.SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.first, constraint_island_indices_range.Size());
 
 
 									if (solving_island_ctx.enableContact && contact_constraint_island_indices_range.Valid())
-										solving_island_ctx.contactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(), solver_bodies);
+										solving_island_ctx.contactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(), solver_bodies);
 
 								}
 
@@ -900,14 +1042,14 @@ namespace vx
 								{
 									if (constraint_island_indices_range.Valid())
 									{
-										ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+										ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 											io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 											io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size());
 									}
 
 									if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
 									{
-										ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+										ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 											io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints());
 									}
 								}
@@ -1011,13 +1153,13 @@ namespace vx
 					if (warm_start)
 					{
 						if (constraint_island_indices_range.Valid())
-							ConstraintSolver::WarmStart(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+							ConstraintSolver::WarmStart(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 								io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 								solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 
 						//fix this bad nested if branches
 						if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
-							ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+							ContactConstraintSolver::WarmStart(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 								io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints(),
 								solver_bodies, uint32(io_physics_ctx->constraintSolver->GetBodiesCount()));
 					}
@@ -1026,11 +1168,11 @@ namespace vx
 					{
 						///solve non constraint first
 						if (constraint_island_indices_range.Valid())
-							mConstraintSolver->SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.begin, constraint_island_indices_range.Size());
+							mConstraintSolver->SolverVelocityLinear1DRowsIndices(constraint_island_indices_range.first, constraint_island_indices_range.Size());
 
 
 						if (mSettings.solver.enableContact && contact_constraint_island_indices_range.Valid())
-							mContactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(), solver_bodies);
+							mContactConstraintSolver.SolveVelocityConstraint(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(), solver_bodies);
 					}
 
 					/// commit state 
@@ -1038,14 +1180,14 @@ namespace vx
 					{
 						if (constraint_island_indices_range.Valid())
 						{
-							ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.begin, constraint_island_indices_range.Size(),
+							ConstraintSolver::CommitStateConstraint(constraint_island_indices_range.first, constraint_island_indices_range.Size(),
 								io_physics_ctx->constraintSolver->GetLinearRowPtr(), io_physics_ctx->constraintSolver->LinearRowCount(),
 								io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().data(), io_physics_ctx->mPhysicsWorld->mConstraintCoordinator.GetConstraints().size());
 						}
 
 						if (io_physics_ctx->enableContact && contact_constraint_island_indices_range.Valid())
 						{
-							ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.begin, contact_constraint_island_indices_range.Size(),
+							ContactConstraintSolver::WriteBackImplusesManifoldCache(contact_constraint_island_indices_range.first, contact_constraint_island_indices_range.Size(),
 								io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.ContactConstraintsPtr(), io_physics_ctx->mPhysicsWorld->mContactConstraintSolver.NumContactConstraints());
 						}
 					}
@@ -1232,7 +1374,7 @@ namespace vx
 								/// non contact constraint 
 								if (constraint_island_indices_range.Valid() && constraint_island_indices_range.Size() > 0)
 								{
-									const uint32* global_row_idx = constraint_island_indices_range.begin;
+									const uint32* global_row_idx = constraint_island_indices_range.first;
 									do
 									{
 										const Linear1DRow& row = physics_ctx->constraintSolver->GetLinearRowPtr()[(*global_row_idx)];
@@ -1250,7 +1392,7 @@ namespace vx
 										}
 
 										global_row_idx++;
-									} while (global_row_idx < constraint_island_indices_range.end);
+									} while (global_row_idx < constraint_island_indices_range.last);
 								}
 
 
@@ -1259,8 +1401,8 @@ namespace vx
 								if (enable_contact && contact_island_indices_range.Valid())
 								{
 
-									for (const uint32* contact_idx = contact_island_indices_range.begin;
-										contact_idx < contact_island_indices_range.end; ++contact_idx)
+									for (const uint32* contact_idx = contact_island_indices_range.first;
+										contact_idx < contact_island_indices_range.last; ++contact_idx)
 									{
 
 										ContactConstraintSolver::ContactConstraint* constraint = physics_ctx->mPhysicsWorld->mContactConstraintSolver.GetContactConstraint(*contact_idx);
@@ -1306,7 +1448,7 @@ namespace vx
 	}
 
 
-	template<EShapeType Type>
+	template<ShapeType Type>
 	inline void PhysicsWorld::OnDrawBody(const Body& body, Renderer* draw_renderer, const RenderSettings& settings, const Colour& c)
 	{
 		///most shapes are 1:2 physics size : rendering size on all axes
@@ -1315,19 +1457,19 @@ namespace vx
 		
 		Mat44 M = Mat44::RotationTranslation(body.Orientation(), body.Position());
 		
-		if constexpr (Type == EShapeType::Sphere)
+		if constexpr (Type == ShapeType::Sphere)
 		{
-			ERenderInstanceFlags flags = settings.sphereInstanceFlags;
+			RenderInstanceFlags flags = settings.sphereInstanceFlags;
 			Vec3 scale = body.GetShape()->HalfExtents() * 2.0f;
 			M = M.MultiplyAffine(Mat44::Scale(scale));
 
 			draw_renderer->SubmitSpherePrimitive(
 				{nullptr, M, mSettings->drawSettings->drawBodiesAsSolid ,
-				true, c,  (int(flags & ERenderInstanceFlags::UseTexture) == 0)}, flags);
+				true, c,  (int(flags & RenderInstanceFlags::UseTexture) == 0)}, flags);
 		}
-		else if constexpr (Type == EShapeType::Box)
+		else if constexpr (Type == ShapeType::Box)
 		{
-			ERenderInstanceFlags flags = settings.boxInstanceFlags;
+			RenderInstanceFlags flags = settings.boxInstanceFlags;
 			Vec3 scale = body.GetShape()->HalfExtents() * 2.0f;
 			M = M.MultiplyAffine(Mat44::Scale(scale));
 
@@ -1335,29 +1477,29 @@ namespace vx
 				{ nullptr,
 				M,
 				mSettings->drawSettings->drawBodiesAsSolid , true,
-				c, (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+				c, (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 
 			//draw_renderer->DrawText3D("Mass", body.Position() + scale, settings.textScale, vx::Colour::sWhite, settings.textAlignment);
 		}
-		else if constexpr (Type == EShapeType::Capsule)
+		else if constexpr (Type == ShapeType::Capsule)
 		{
 			///most shapes are 1:2 physics size : rendering size on all axes
 			/// with capsule as exception (1:1:1) : (2:1:2)
 			
-			ERenderInstanceFlags flags = settings.capsuleInstanceFlags;
+			RenderInstanceFlags flags = settings.capsuleInstanceFlags;
 			Vec3 scale = body.GetShape()->HalfExtents() * Vec3(2.0f, 1.0f, 2.0f);
 			M = M.MultiplyAffine(Mat44::Scale(scale));
 
 			draw_renderer->SubmitCapsulePrimitive(
 				{ nullptr,M, 
 				mSettings->drawSettings->drawBodiesAsSolid , true,
-				c,  (int(flags & ERenderInstanceFlags::UseTexture) == 0)}, flags);
+				c,  (int(flags & RenderInstanceFlags::UseTexture) == 0)}, flags);
 
 			//draw_renderer->DrawText3D("Mass", body.Position() + scale, settings.textScale, vx::Colour::sWhite, settings.textAlignment);
 		}
-		else if constexpr (Type == EShapeType::Plane)
+		else if constexpr (Type == ShapeType::Plane)
 		{
-			ERenderInstanceFlags flags = settings.planeInstanceFlags;
+			RenderInstanceFlags flags = settings.planeInstanceFlags;
 			Vec3 scale = body.GetShape()->HalfExtents() * 2.0f;
 			M = M.MultiplyAffine(Mat44::Scale(scale));
 
@@ -1365,7 +1507,7 @@ namespace vx
 				{ nullptr,
 				M,
 				mSettings->drawSettings->drawBodiesAsSolid , false/*true*/,
-				c,  (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+				c,  (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 
 			//draw_renderer->DrawText3D("Mass", body.Position() + scale, settings.textScale, vx::Colour::sWhite, settings.textAlignment);
 		}
@@ -1385,10 +1527,10 @@ namespace vx
 		using Draw_Func = void(PhysicsWorld::*)(const Body&, Renderer*, const RenderSettings&, const Colour&);
 		static const Draw_Func draw_table[4] =
 		{
-			&PhysicsWorld::OnDrawBody<EShapeType::Sphere>,
-			&PhysicsWorld::OnDrawBody<EShapeType::Box>,
-			&PhysicsWorld::OnDrawBody<EShapeType::Capsule>,
-			&PhysicsWorld::OnDrawBody<EShapeType::Plane>
+			&PhysicsWorld::OnDrawBody<ShapeType::Sphere>,
+			&PhysicsWorld::OnDrawBody<ShapeType::Box>,
+			&PhysicsWorld::OnDrawBody<ShapeType::Capsule>,
+			&PhysicsWorld::OnDrawBody<ShapeType::Plane>
 		};
 
 
@@ -1420,28 +1562,28 @@ namespace vx
 
 			switch (draw_settings.bodyColourMode)
 			{
-			case vx::EBodyColourMode::Instances:
+			case vx::BodyColourMode::Instances:
 				c = Colour::RandomColour(it->ID().ID());
 				break;
-			case vx::EBodyColourMode::MotionType:
+			case vx::BodyColourMode::MotionType:
 				c = it->IsDynamic() ? draw_settings.dynamicColour : draw_settings.staticColour;
 				break;
-			case vx::EBodyColourMode::MotionState:
+			case vx::BodyColourMode::MotionState:
 				c = it->IsDynamic() ?
 					(it->IsSleeping() ? draw_settings.sleepingColour : draw_settings.dynamicColour) :
 					draw_settings.staticColour;
 				break;
-			case vx::EBodyColourMode::ShapeType:
+			case vx::BodyColourMode::ShapeType:
 				c = shape_col_type[(int)it->GetShape()->Type()];
 				break;
-			case vx::EBodyColourMode::Phase:
+			case vx::BodyColourMode::Phase:
 				c = BodySimphaseDebugColour(*it);
 				break;
-			case vx::EBodyColourMode::MotionMaxLinearVelocity:
-			case vx::EBodyColourMode::MotionMaxAngularVelocity:
+			case vx::BodyColourMode::MotionMaxLinearVelocity:
+			case vx::BodyColourMode::MotionMaxAngularVelocity:
 				{
 					float t;
-					if (draw_settings.bodyColourMode == vx::EBodyColourMode::MotionMaxLinearVelocity)
+					if (draw_settings.bodyColourMode == vx::BodyColourMode::MotionMaxLinearVelocity)
 					{
 						float speed_sq = it->LinearVelocity().LengthSq();
 						t = speed_sq / it->MaxLinearVelocity();
@@ -1475,7 +1617,7 @@ namespace vx
 						c = draw_settings.staticColour;
 						break;
 				}
-			case vx::EBodyColourMode::IslandIdx:
+			case vx::BodyColourMode::IslandIdx:
 				{
 					uint32 island_idx = it->GetIslandIndex();
 					if (it->IsStatic())
@@ -1486,7 +1628,7 @@ namespace vx
 						c = Colour::RandomColour(island_idx);
 					break;
 				}
-			case vx::EBodyColourMode::IslandConstraintGroup:
+			case vx::BodyColourMode::IslandConstraintGroup:
 				{
 					uint32 island_idx = it->GetIslandIndex();
 					if (it->IsStatic())
@@ -1675,7 +1817,7 @@ namespace vx
 				if (!body.IsIDValid())
 					continue;
 
-				Colour shape_wire_col = ((mBodyManager.GetBodySimStats(body).phase & EBodySimphaseFlags::IsColliding) == EBodySimphaseFlags::IsColliding) ?
+				Colour shape_wire_col = ((mBodyManager.GetBodySimStats(body).phase & BodySimphaseFlags::IsColliding) == BodySimphaseFlags::IsColliding) ?
 						draw_settings.contactWireColour : draw_settings.shapeColliderWireColour;
 				if (draw_settings.drawAABB)
 				{
@@ -1696,7 +1838,7 @@ namespace vx
 
 
 					Vec3 half_extent = body.GetShape()->HalfExtents();
-					if (body.GetShape()->Type() == EShapeType::Plane) half_extent.SetY(0.0f);
+					if (body.GetShape()->Type() == ShapeType::Plane) half_extent.SetY(0.0f);
 
 					Vec3 x_axis = body.Orientation().Rotate(Vec3(1.0f, 0.0f, 0.0f));
 					debug_renderer->DrawLine(start,
@@ -1850,7 +1992,7 @@ namespace vx
 
 				bool put_to_sleep = true;
 
-				for (const BodyID* body_id = body_island.begin; body_id < body_island.end; ++body_id)
+				for (const BodyID* body_id = body_island.first; body_id < body_island.last; ++body_id)
 				{
 					Body& body = mBodyManager.GetBody(*body_id);
 					//if (mSettings.sleeping.enable)
@@ -1874,7 +2016,7 @@ namespace vx
 			for (auto& island_idx : islands_awake)
 			{
 				IslandCoordinator::IslandRange<BodyID> body_island = mIslandCoordinator->IslandBodyIDsRange(island_idx);
-				for (const BodyID* body_id = body_island.begin; body_id < body_island.end; ++body_id)
+				for (const BodyID* body_id = body_island.first; body_id < body_island.last; ++body_id)
 				{
 					Body& body = mBodyManager.GetBody(*body_id);
 					body.WakeUp(false);
@@ -1893,10 +2035,10 @@ namespace vx
 	{
 		auto flags = mBodyManager.GetBodySimStats(body).phase;
 
-		const bool is_colliding = Contains(flags, EBodySimphaseFlags::IsColliding);
-		//const bool touching_static = Contains(flags, EBodySimphaseFlags::IsTouchingStatic);
-		const bool in_narrow = Contains(flags, EBodySimphaseFlags::InNarrowphase);
-		const bool in_broad = Contains(flags, EBodySimphaseFlags::InBroadphase);
+		const bool is_colliding = Contains(flags, BodySimphaseFlags::IsColliding);
+		//const bool touching_static = Contains(flags, BodySimphaseFlags::IsTouchingStatic);
+		const bool in_narrow = Contains(flags, BodySimphaseFlags::InNarrowphase);
+		const bool in_broad = Contains(flags, BodySimphaseFlags::InBroadphase);
 
 		const DrawSettings& draw_settings = *mSettings->drawSettings;
 		if (is_colliding)

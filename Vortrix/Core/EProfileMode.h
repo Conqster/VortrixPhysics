@@ -12,37 +12,38 @@ namespace vx
 {
 	namespace Profiler
 	{
-		enum class EProfileMode : uint8
+		//TO-DO: fix Profile mode should only be mutually exclusive choice
+		enum class ProfileMode : uint8
 		{
 			None			= 0,
 			Deterministic	= Bit8(0),
 			VariableRate	= Bit8(1),
-			All				= Deterministic | VariableRate
+			All				= Deterministic | VariableRate 
 		};
 
 
-		inline EProfileMode operator|(EProfileMode lhs, EProfileMode rhs)
+		inline ProfileMode operator|(ProfileMode lhs, ProfileMode rhs)
 		{
-			using underlying_t = std::underlying_type_t<EProfileMode>;
-			return static_cast<EProfileMode>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
+			using underlying_t = std::underlying_type_t<ProfileMode>;
+			return static_cast<ProfileMode>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
 		}
 
 
-		inline EProfileMode operator&(EProfileMode lhs, EProfileMode rhs)
+		inline ProfileMode operator&(ProfileMode lhs, ProfileMode rhs)
 		{
-			using underlying_t = std::underlying_type_t<EProfileMode>;
-			return static_cast<EProfileMode>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
+			using underlying_t = std::underlying_type_t<ProfileMode>;
+			return static_cast<ProfileMode>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
 		}
 
-		inline bool Contains(const EProfileMode& bits, const EProfileMode& bit)
+		inline bool Contains(const ProfileMode& bits, const ProfileMode& bit)
 		{
-			using underlying_t = std::underlying_type_t<EProfileMode>;
+			using underlying_t = std::underlying_type_t<ProfileMode>;
 			return static_cast<underlying_t>(bits & bit) != 0;
 		}
 
-		inline bool Any(const EProfileMode& bits)
+		inline bool Any(const ProfileMode& bits)
 		{
-			using underlying_t = std::underlying_type_t<EProfileMode>;
+			using underlying_t = std::underlying_type_t<ProfileMode>;
 			return static_cast<uint8_t>(bits) != 0;
 		}
 	}

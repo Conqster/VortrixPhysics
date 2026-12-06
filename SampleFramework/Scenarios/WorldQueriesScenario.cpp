@@ -195,11 +195,11 @@ void WorldQueriesScenario::PostPhysicsStep(float dt)
 
 	switch (mQueryType)
 	{
-	case EQueryType::CastRayClosest: CastRayClosest();
+	case QueryType::CastRayClosest: CastRayClosest();
 		break;
-	case EQueryType::CastRayAny: CastRayAny();
+	case QueryType::CastRayAny: CastRayAny();
 		break;
-	case EQueryType::CastRayAll: CastRayAll();
+	case QueryType::CastRayAll: CastRayAll();
 		break;
 	}
 
@@ -222,7 +222,7 @@ void WorldQueriesScenario::OnUI()
 		return;
 
 	if (mAppUI->BeginPanel("##World Queries Scenario", nullptr,
-		350, 150, EditorUI::EPanelScreenAnchor::HackTopRightConsiderPrimaryPanel,
+		350, 150, EditorUI::PanelScreenAnchor::HackTopRightConsiderPrimaryPanel,
 		1.0f / vx::Vec2(4.0f, 5.0f), ImGuiWindowFlags_NoTitleBar))
 	{
 		EditorUI::TextColoured(EditorUI::kAccent, "World Queries Scenario");

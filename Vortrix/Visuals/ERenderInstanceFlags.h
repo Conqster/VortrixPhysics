@@ -17,7 +17,7 @@ namespace vx {
 	/// flags &= ~CastShadow
 	/// toggle (kind of emissive flash)
 	/// flags ^= Emission 
-	enum class ERenderInstanceFlags : uint32
+	enum class RenderInstanceFlags : uint32
 	{
 		None = 0,
 		CastShadow = Bit32(0), // 1 (0001) vx::Bit(0),
@@ -31,36 +31,36 @@ namespace vx {
 	constexpr const char* RenderInstanceFlagsNames = "Cast Shadow\0""Recieve Shadow\0""Emissive\0""\0";
 
 	//add flags OR
-	constexpr ERenderInstanceFlags operator |(ERenderInstanceFlags lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags operator |(RenderInstanceFlags lhs, RenderInstanceFlags rhs)
 	{
-		return ERenderInstanceFlags(vx::uint32(lhs) | vx::uint32(rhs));
+		return RenderInstanceFlags(vx::uint32(lhs) | vx::uint32(rhs));
 	}
 
-	constexpr ERenderInstanceFlags& operator |=(ERenderInstanceFlags& io_lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags& operator |=(RenderInstanceFlags& io_lhs, RenderInstanceFlags rhs)
 	{
 		io_lhs = io_lhs | rhs;
 		return io_lhs;
 	}
 
 	//to remove a flag NOT
-	constexpr ERenderInstanceFlags operator ~(ERenderInstanceFlags flag) { return ERenderInstanceFlags(~vx::uint32(flag)); }
-	constexpr ERenderInstanceFlags operator & (ERenderInstanceFlags lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags operator ~(RenderInstanceFlags flag) { return RenderInstanceFlags(~vx::uint32(flag)); }
+	constexpr RenderInstanceFlags operator & (RenderInstanceFlags lhs, RenderInstanceFlags rhs)
 	{
-		return ERenderInstanceFlags(vx::uint32(lhs) & vx::uint32(rhs));
+		return RenderInstanceFlags(vx::uint32(lhs) & vx::uint32(rhs));
 	}
-	constexpr ERenderInstanceFlags& operator &= (ERenderInstanceFlags& io_lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags& operator &= (RenderInstanceFlags& io_lhs, RenderInstanceFlags rhs)
 	{
 		io_lhs = io_lhs & rhs;
 		return io_lhs;
 	}
 
 	//to toggle XOR
-	constexpr ERenderInstanceFlags operator ^(ERenderInstanceFlags lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags operator ^(RenderInstanceFlags lhs, RenderInstanceFlags rhs)
 	{
-		return ERenderInstanceFlags(vx::uint32(lhs) ^ vx::uint32(rhs));
+		return RenderInstanceFlags(vx::uint32(lhs) ^ vx::uint32(rhs));
 	}
 
-	constexpr ERenderInstanceFlags& operator ^= (ERenderInstanceFlags& io_lhs, ERenderInstanceFlags rhs)
+	constexpr RenderInstanceFlags& operator ^= (RenderInstanceFlags& io_lhs, RenderInstanceFlags rhs)
 	{
 		io_lhs = io_lhs ^ rhs;
 		return io_lhs;

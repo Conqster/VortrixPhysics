@@ -13,11 +13,11 @@ namespace vx
 	{
 		void Reset()
 		{
-			phase = EBodySimphaseFlags::None;
+			phase = BodySimphaseFlags::None;
 		}
 
 		/// for the debug phases body passes throught 
-		EBodySimphaseFlags phase = EBodySimphaseFlags::None;
+		BodySimphaseFlags phase = BodySimphaseFlags::None;
 		float maxAttainedLinearVelocitySq = 0.0f;
 		float maxAttainedAngularVelocitySq = 0.0f;
 	};

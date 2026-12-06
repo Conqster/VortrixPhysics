@@ -14,7 +14,7 @@
 namespace vx {
 
 
-	enum class EConstraintFrame
+	enum class ConstraintFrame
 	{
 		Local,
 		World
@@ -23,12 +23,12 @@ namespace vx {
 	struct PointConstraintSettings
 	{
 		PointConstraintSettings() = default;
-		PointConstraintSettings(const Vec3& _anchorA, const Vec3& _anchorB, EConstraintFrame frame) :
+		PointConstraintSettings(const Vec3& _anchorA, const Vec3& _anchorB, ConstraintFrame frame) :
 			anchorA(_anchorA), anchorB(_anchorB), anchorPointFrame(frame) {}
 
 		Vec3 anchorA;
 		Vec3 anchorB;
-		EConstraintFrame anchorPointFrame = EConstraintFrame::World;
+		ConstraintFrame anchorPointFrame = ConstraintFrame::World;
 
 		/// Velocity bias is used to nudge/steer linear velocity 
 		/// towards target to reduce error, prevent saggyness
@@ -50,11 +50,11 @@ namespace vx {
 	class PointConstraint : public Constraint
 	{
 	public:
-		EConstraintType Type() const override { return EConstraintType::Point; }
+		ConstraintType Type() const override { return ConstraintType::Point; }
 		const char* TypeName() const override { return "Point Constraint"; }
 		PointConstraint() : Constraint(nullptr, nullptr)
 		{
-			mFlags = EConstraintFlags::SolveVelocity;// | ~EConstraintFlags::SolvePosition;
+			mFlags = ConstraintFlags::SolveVelocity;// | ~ConstraintFlags::SolvePosition;
 		}
 
 		PointConstraint(Body* bodyA, Body* bodyB, const PointConstraintSettings& settings);
@@ -114,7 +114,7 @@ namespace vx {
 
 		bool RequiresPositionCorrection()
 		{
-			return Contains(EConstraintFlags::SolvePosition, mFlags);
+			return Contains(ConstraintFlags::SolvePosition, mFlags);
 		}
 
 		/// lets say this are points in body local frame

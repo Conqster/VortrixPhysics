@@ -6,7 +6,7 @@
 
 #include "Vortrix/Core/Core.h"
 
-enum class ETextAlignment : vx::uint8
+enum class TextAlignment : vx::uint8
 {
 	Left,
 	Center,

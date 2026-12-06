@@ -64,7 +64,7 @@ namespace vx
 		virtual void CastRay(const RayCast& ray_cast, WorldRayCastQuery& world_ray_ctx) const override;
 
 #if defined(VX_PROFILE_BROAD)
-		EBroadphaseType Type() const override { return EBroadphaseType::BVH; }
+		BroadphaseType Type() const override { return BroadphaseType::BVH; }
 #endif // defined(VX_PROFILE_BROAD)
 	private:
 		TreeType mTree = {}; //could be layers ike dynamic, static

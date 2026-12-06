@@ -9,9 +9,9 @@ namespace vx
 {
 
 	template<typename... Args>
-	void Logger::Log(ELogLevel lvl, Args&&... args)
+	void Logger::Log(LogLevel lvl, Args&&... args)
 	{
-		if (lvl < mMinLevel || mTargetBuffer == ELogBuffer::None)
+		if (lvl < mMinLevel || mTargetBuffer == LogBuffer::None)
 			return;
 
 		StackString<512> buff;
@@ -29,26 +29,26 @@ namespace vx
 		TryOpenFile();
 	}
 
-	constexpr const char* Logger::LevelToChar(ELogLevel lvl) noexcept
+	constexpr const char* Logger::LevelToChar(LogLevel lvl) noexcept
 	{
 		switch (lvl)
 		{
-		case ELogLevel::Debug:	return "DEBUG";
-		case ELogLevel::Info:	return "INFO";
-		case ELogLevel::Warning:return "WARNING";
-		case ELogLevel::Error:	return "ERROR";
+		case LogLevel::Debug:	return "DEBUG";
+		case LogLevel::Info:	return "INFO";
+		case LogLevel::Warning:return "WARNING";
+		case LogLevel::Error:	return "ERROR";
 		default:				return "?    ";
 		}
 	}
 
-	constexpr const char* Logger::LevelAnsiColour(ELogLevel lvl) noexcept
+	constexpr const char* Logger::LevelAnsiColour(LogLevel lvl) noexcept
 	{
 		switch (lvl)
 		{
-		case ELogLevel::Debug:	return kAnsiCyanColour;
-		case ELogLevel::Info:	return kAnsiGreenColour;
-		case ELogLevel::Warning:return kAnsiYellowColour;
-		case ELogLevel::Error:	return kAnsiRedColour;
+		case LogLevel::Debug:	return kAnsiCyanColour;
+		case LogLevel::Info:	return kAnsiGreenColour;
+		case LogLevel::Warning:return kAnsiYellowColour;
+		case LogLevel::Error:	return kAnsiRedColour;
 		default:				return kAnsiResetColour;
 		}
 	}

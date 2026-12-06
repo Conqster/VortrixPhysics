@@ -35,7 +35,7 @@ class ApplicationWindow;
 class EditorUI;
 struct AppCreateConstraint;
 
-enum class EClickEvent : vx::uint8
+enum class ClickEvent : vx::uint8
 {
 	None,
 	Down,
@@ -121,7 +121,7 @@ protected:
 	void MouseClickCheck(float dt);
 	void MouseCastRay(bool physics_simulated);
 
-	EClickEvent mMouseEvent = EClickEvent::None;
+	ClickEvent mMouseEvent = ClickEvent::None;
 	///alway set this this
 	vx::BodyID mMouseHoveringBody{};
 	vx::BodyID mBody{};

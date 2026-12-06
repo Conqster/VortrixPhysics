@@ -34,7 +34,7 @@ add_executable(${VX_TARGET_SAMPLE_EXE} ${VX_SAMPLE_FRAMEWORK_FILES})
 
 
 target_compile_options(${VX_TARGET_SAMPLE_EXE} PRIVATE ${VX_WARNING_FLAGS})
-target_compile_definitions(${VX_TARGET_SAMPLE_EXE} PUBLIC APP_ASSERT_DIR="${PROJECT_SOURCE_DIR}/assets/")
+target_compile_definitions(${VX_TARGET_SAMPLE_EXE} PUBLIC APP_ASSET_DIR="${PROJECT_SOURCE_DIR}/Assets/")
 
 # link libraries
 target_link_libraries(${VX_TARGET_SAMPLE_EXE} PRIVATE Vortrix)

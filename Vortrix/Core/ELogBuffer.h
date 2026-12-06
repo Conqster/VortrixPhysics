@@ -13,7 +13,7 @@ namespace vx
 	//write to either / both the 
 	//console buffer sink 
 	//a file output 
-	enum class ELogBuffer : uint8
+	enum class LogBuffer : uint8
 	{
 		None	= 0,
 		Console = Bit8(0),
@@ -21,27 +21,27 @@ namespace vx
 	};
 
 
-	inline ELogBuffer operator|(ELogBuffer lhs, ELogBuffer rhs)
+	inline LogBuffer operator|(LogBuffer lhs, LogBuffer rhs)
 	{
-		using underlying_t = std::underlying_type_t<ELogBuffer>;
-		return static_cast<ELogBuffer>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
+		using underlying_t = std::underlying_type_t<LogBuffer>;
+		return static_cast<LogBuffer>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
 	}
 
-	inline ELogBuffer operator|=(ELogBuffer& lhs, ELogBuffer rhs)
+	inline LogBuffer operator|=(LogBuffer& lhs, LogBuffer rhs)
 	{
 		lhs = lhs | rhs;
 		return lhs;
 	}
 
-	inline ELogBuffer operator&(ELogBuffer lhs, ELogBuffer rhs)
+	inline LogBuffer operator&(LogBuffer lhs, LogBuffer rhs)
 	{
-		using underlying_t = std::underlying_type_t<ELogBuffer>;
-		return static_cast<ELogBuffer>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
+		using underlying_t = std::underlying_type_t<LogBuffer>;
+		return static_cast<LogBuffer>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
 	}
 
-	inline bool Contains(const ELogBuffer& bits, const ELogBuffer& bit)
+	inline bool Contains(const LogBuffer& bits, const LogBuffer& bit)
 	{
-		using underlying_t = std::underlying_type_t<ELogBuffer>;
+		using underlying_t = std::underlying_type_t<LogBuffer>;
 		return static_cast<underlying_t>(bits & bit) != 0;
 	}
 } // VPHX namespace

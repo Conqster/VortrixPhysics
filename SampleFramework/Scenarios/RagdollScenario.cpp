@@ -45,7 +45,7 @@ void RagdollScenario::Init(vx::PhysicsWorld* i_world)
 
 		rag_settings.position = vx::Vec3(5.0f + x_offset, 2.0f + y_offset, 0.0f);
 		rag_settings.splitTorso = false;
-		rag_settings.mShapesType = vx::EShapeType::Capsule;
+		rag_settings.mShapesType = vx::ShapeType::Capsule;
 		CreateRagdoll(rag_settings, &mRagdolls[created++]);
 
 		rag_settings = vx::RagdollSettings();
@@ -77,7 +77,7 @@ void RagdollScenario::PostPhysicsStep(float dt)
 void RagdollScenario::OnUI()
 {
 	//using namespace vx::Profiler;
-	vx::Profiler::TimeTaken scope_time(__FUNCTION__, vx::Profiler::EProfileMode::VariableRate);
+	vx::Profiler::TimeTaken scope_time(__FUNCTION__, vx::Profiler::ProfileMode::VariableRate);
 	Scenario::OnUI();
 
 	if (mPhysicsWorld == nullptr)
@@ -86,7 +86,7 @@ void RagdollScenario::OnUI()
 	const auto& body_manager = mPhysicsWorld->GetBodyManager();
 	if (mAppUI->BeginPanel("##Ragdolls", nullptr,
 		500.0f, float(mAppWindow->Height()),
-		EditorUI::EPanelScreenAnchor::TopLeft, vx::Vec2(0.25f, 1.0f),
+		EditorUI::PanelScreenAnchor::TopLeft, vx::Vec2(0.25f, 1.0f),
 		ImGuiWindowFlags_NoTitleBar))
 	{
 		EditorUI::TextColoured(EditorUI::kAccent, "Ragdolls");

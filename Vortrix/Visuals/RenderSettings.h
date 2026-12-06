@@ -10,12 +10,12 @@
 namespace vx {
 	struct RenderSettings
 	{
-		ERenderInstanceFlags sphereInstanceFlags = ERenderInstanceFlags::CastShadow | ERenderInstanceFlags::ReceiveShadow;// | ERenderInstanceFlags::UseTexture;
-		ERenderInstanceFlags boxInstanceFlags = ERenderInstanceFlags::CastShadow | ERenderInstanceFlags::ReceiveShadow;
-		ERenderInstanceFlags planeInstanceFlags = ERenderInstanceFlags::ReceiveShadow;
-		ERenderInstanceFlags capsuleInstanceFlags = ERenderInstanceFlags::CastShadow | ERenderInstanceFlags::ReceiveShadow;
+		RenderInstanceFlags sphereInstanceFlags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow;// | RenderInstanceFlags::UseTexture;
+		RenderInstanceFlags boxInstanceFlags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow;
+		RenderInstanceFlags planeInstanceFlags = RenderInstanceFlags::ReceiveShadow;
+		RenderInstanceFlags capsuleInstanceFlags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow;
 	
-		ETextAlignment textAlignment = ETextAlignment::Center;
+		TextAlignment textAlignment = TextAlignment::Center;
 		float textScale = 0.0003f;
 		bool useTestDynamicScale = true;
 

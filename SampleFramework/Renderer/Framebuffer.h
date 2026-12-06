@@ -48,7 +48,7 @@ private:
 };
 
 
-enum class EAttachmentType : vx::uint8
+enum class AttachmentType : vx::uint8
 {
 	None,
 	Texture,
@@ -60,7 +60,7 @@ struct IAttachment
 	//using BufferType = void*;
 
 	IAttachment() = default;
-	IAttachment(EAttachmentType _type) : type(_type){}
+	IAttachment(AttachmentType _type) : type(_type){}
 
 	virtual ~IAttachment() = default;
 	virtual void Resize(uint32_t w, uint32_t h) = 0;
@@ -69,20 +69,20 @@ struct IAttachment
 	virtual uint32 Height() const = 0;
 	virtual TextureFormat Format() const = 0;
 	virtual void Bind(unsigned int slot = 0) = 0;
-	virtual EAttachmentBufferType BufferType() const = 0;
+	virtual AttachmentBufferType BufferType() const = 0;
 
 	virtual const void* GetBuffer() const = 0;
 
-	EAttachmentType Type() const { return type; }
+	AttachmentType Type() const { return type; }
 
 protected:
-	EAttachmentType type = EAttachmentType::None;
+	AttachmentType type = AttachmentType::None;
 };
 
 struct TextureAttachment : public IAttachment
 {
-	TextureAttachment(Texture* texture) : mTexture(texture), IAttachment(EAttachmentType::Texture){}
-	TextureAttachment() : IAttachment(EAttachmentType::Texture) {}
+	TextureAttachment(Texture* texture) : mTexture(texture), IAttachment(AttachmentType::Texture){}
+	TextureAttachment() : IAttachment(AttachmentType::Texture) {}
 	~TextureAttachment() = default;
 
 	Texture* mTexture = nullptr;
@@ -97,7 +97,7 @@ struct TextureAttachment : public IAttachment
 	uint32 Height() const override { return mTexture->Height(); }
 	TextureFormat Format() const { return mTexture->InternalFormat(); }
 	void Bind(unsigned int slot = 0) override { mTexture->Bind(slot); }
-	EAttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mTexture->InternalFormat()); }
+	AttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mTexture->InternalFormat()); }
 	void Set(Texture* tex) { mTexture = tex; }
 
 	const void* GetBuffer() const { return mTexture; }
@@ -106,8 +106,8 @@ struct TextureAttachment : public IAttachment
 
 struct RenderbufferAttachment : public IAttachment
 {
-	RenderbufferAttachment(Renderbuffer* render_buff) : mRenderbuffer(render_buff), IAttachment(EAttachmentType::Renderbuffer){}
-	RenderbufferAttachment() : IAttachment(EAttachmentType::Renderbuffer) {}
+	RenderbufferAttachment(Renderbuffer* render_buff) : mRenderbuffer(render_buff), IAttachment(AttachmentType::Renderbuffer){}
+	RenderbufferAttachment() : IAttachment(AttachmentType::Renderbuffer) {}
 	~RenderbufferAttachment() = default;
 
 	Renderbuffer* mRenderbuffer = nullptr;
@@ -122,7 +122,7 @@ struct RenderbufferAttachment : public IAttachment
 	uint32 Height() const override { return mRenderbuffer->Height(); }
 	TextureFormat Format() const { return mRenderbuffer->InternalFormat(); }
 	void Bind(unsigned int /*slot = 0*/) override { VX_LOG_DEBUG("Render buffer attachment, doesnt support bind."); }
-	EAttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mRenderbuffer->InternalFormat()); }
+	AttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mRenderbuffer->InternalFormat()); }
 	void Set(Renderbuffer* buffer) { mRenderbuffer = buffer; }
 
 	const void* GetBuffer() const { return mRenderbuffer; }
@@ -156,7 +156,7 @@ public:
 	//void AttachColour(uint32_t idx, IAttachment* p_attachment);
 	void Attach(IAttachment* p_attachment)
 	{
-		if (p_attachment->BufferType() == EAttachmentBufferType::Colour)
+		if (p_attachment->BufferType() == AttachmentBufferType::Colour)
 			AttachColour(p_attachment);
 		else
 			AttachDepth(p_attachment);

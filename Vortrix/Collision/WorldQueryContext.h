@@ -35,7 +35,7 @@ namespace vx {
 			RaycastHit hit_result;
 			Vec3 t = body.Position();
 			Quat q = body.Orientation();
-			EShapeType shape_type = body.GetShape()->Type();
+			ShapeType shape_type = body.GetShape()->Type();
 
 			////Cast& local_cast = worldCast.Transformed() // as it could be custom
 			//Mat44 body_trans = Mat44::RotationTranslation(q, t);

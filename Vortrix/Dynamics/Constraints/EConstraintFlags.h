@@ -8,7 +8,7 @@
 
 namespace vx {
 
-	enum class EConstraintFlags : uint8
+	enum class ConstraintFlags : uint8
 	{
 		None = 0,
 		Active = Bit8(0),    
@@ -17,39 +17,39 @@ namespace vx {
 	};
 
 
-	inline EConstraintFlags operator|(EConstraintFlags lhs, EConstraintFlags rhs)
+	inline ConstraintFlags operator|(ConstraintFlags lhs, ConstraintFlags rhs)
 	{
-		using T = std::underlying_type_t<EConstraintFlags>;
-		return static_cast<EConstraintFlags>(static_cast<T>(lhs) | static_cast<T>(rhs));
+		using T = std::underlying_type_t<ConstraintFlags>;
+		return static_cast<ConstraintFlags>(static_cast<T>(lhs) | static_cast<T>(rhs));
 	}
 
-	inline EConstraintFlags& operator|=(EConstraintFlags& lhs, EConstraintFlags rhs)
+	inline ConstraintFlags& operator|=(ConstraintFlags& lhs, ConstraintFlags rhs)
 	{
 		lhs = lhs | rhs;
 		return lhs;
 	}
 
-	inline EConstraintFlags operator&(EConstraintFlags lhs, EConstraintFlags rhs)
+	inline ConstraintFlags operator&(ConstraintFlags lhs, ConstraintFlags rhs)
 	{
-		using T = std::underlying_type_t<EConstraintFlags>;
-		return static_cast<EConstraintFlags>(static_cast<T>(lhs) & static_cast<T>(rhs));
+		using T = std::underlying_type_t<ConstraintFlags>;
+		return static_cast<ConstraintFlags>(static_cast<T>(lhs) & static_cast<T>(rhs));
 	}
 
-	inline EConstraintFlags& operator&=(EConstraintFlags& lhs, EConstraintFlags rhs)
+	inline ConstraintFlags& operator&=(ConstraintFlags& lhs, ConstraintFlags rhs)
 	{
 		lhs = lhs & rhs;
 		return lhs;
 	}
 
-	inline EConstraintFlags operator~(EConstraintFlags value)
+	inline ConstraintFlags operator~(ConstraintFlags value)
 	{
-		using T = std::underlying_type_t<EConstraintFlags>;
-		return static_cast<EConstraintFlags>(~static_cast<T>(value));
+		using T = std::underlying_type_t<ConstraintFlags>;
+		return static_cast<ConstraintFlags>(~static_cast<T>(value));
 	}
 
-	inline bool Contains(EConstraintFlags value, EConstraintFlags flags)
+	inline bool Contains(ConstraintFlags value, ConstraintFlags flags)
 	{
-		using T = std::underlying_type_t<EConstraintFlags>;
+		using T = std::underlying_type_t<ConstraintFlags>;
 		return (static_cast<T>(value) & static_cast<uint8>(flags)) != 0;
 	}
 

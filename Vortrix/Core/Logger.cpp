@@ -22,7 +22,7 @@ namespace vx
 	}
 
 
-	void Logger::WriteLine(ELogLevel lvl, const char* data, size_t len)
+	void Logger::WriteLine(LogLevel lvl, const char* data, size_t len)
 	{
 		StackString<512> output;
 		output.Append('[');
@@ -47,7 +47,7 @@ namespace vx
 		output.Append(data, len);
 		output.Append("\n", 2);
 
-		if (Contains(mTargetBuffer, ELogBuffer::Console))
+		if (Contains(mTargetBuffer, LogBuffer::Console))
 		{
 			const char* lvl_ansi_col = LevelAnsiColour(lvl);
 			std::cout.write(lvl_ansi_col, strlen(lvl_ansi_col));
@@ -56,7 +56,7 @@ namespace vx
 			std::cout.write(reset_ansi_col, strlen(reset_ansi_col));
 		}
 
-		if (Contains(mTargetBuffer, ELogBuffer::File))
+		if (Contains(mTargetBuffer, LogBuffer::File))
 		{
 			if (!mFile.is_open())
 				TryOpenFile();

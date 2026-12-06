@@ -111,7 +111,7 @@ namespace vx {
 }
 
 
-enum class EScenarioObjectType
+enum class ScenarioObjectType
 {
 	Ragdoll,
 	Jenga,
@@ -318,7 +318,7 @@ private:
 	struct CustomPhysicsObject
 	{
 		vx::Ref<Texture> previewTexture;
-		EScenarioObjectType mObjectType;
+		ScenarioObjectType mObjectType;
 	};
 
 	std::vector<CustomPhysicsObject> mCustomPhysicsObjs;
@@ -356,7 +356,7 @@ private:
 	}mSimSelectedBody;
 
 	std::vector<vx::RefConst<vx::Shape>> mCreatedShape;
-	vx::RefConst<vx::Shape> TryGetCreatedShape(const vx::Float3& he, float density, const vx::EShapeType shape_type) const;
+	vx::RefConst<vx::Shape> TryGetCreatedShape(const vx::Float3& he, float density, const vx::ShapeType shape_type) const;
 
 	std::string mAppName = "";
 	DirectionDebugProperties mLightDebugProps;

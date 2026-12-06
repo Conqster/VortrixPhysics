@@ -18,7 +18,7 @@
 
 	namespace vx
 	{
-		enum class ELogLevel : uint8_t
+		enum class LogLevel : uint8_t
 		{
 			Debug,
 			Info,
@@ -46,35 +46,35 @@
 		}
 
 		template<typename... Args>
-		inline void Log(ELogLevel lvl, Args&&... args); //bring back inline
+		inline void Log(LogLevel lvl, Args&&... args); //bring back inline
 
 		/**
 		* Helpers
 		* logs debug-level message for internal development insight.
 		* VX_DEBUG("Intergrating particle ", i, ": pos= ", pos, " vel=", vel);*/
 		template<typename... Args>
-		//void LogDebug(Args&&... args) { Log(ELogLevel::Debug, std::forward<Args>(args)...); }
-		void LogDebug(Args&&... args) { Log(ELogLevel::Debug, (args)...); }
+		//void LogDebug(Args&&... args) { Log(LogLevel::Debug, std::forward<Args>(args)...); }
+		void LogDebug(Args&&... args) { Log(LogLevel::Debug, (args)...); }
 		/// logs an info-level message for programming event.
 		/// Usage: VX_INFO("Physics world initialised: ", body_count, " bodies.");
 		template<typename... Args>
-		void LogInfo(Args&&... args) { Log(ELogLevel::Info, (args)...); }
+		void LogInfo(Args&&... args) { Log(LogLevel::Info, (args)...); }
 		/// logs an warning-level message for soft recoverable issue.
 		/// Usage: VX_WARN("Particle mass was zero, clamped to 1.0f");
 		template<typename... Args>
-		void LogWarn(Args&&... args) { Log(ELogLevel::Warning, (args)...); }
+		void LogWarn(Args&&... args) { Log(LogLevel::Warning, (args)...); }
 		/// logs an error-level message for serious issue or breakage.
 		//VX_ERROR("Null particle body pointer in collision detection!");
 		template<typename... Args>
-		void LogError(Args&&... args) { Log(ELogLevel::Error, (args)...); }
+		void LogError(Args&&... args) { Log(LogLevel::Error, (args)...); }
 
 
-		ELogLevel GetMinLevel() const { return mMinLevel; }
-		ELogBuffer GetLogTragetBuffer() const { return mTargetBuffer; }
+		LogLevel GetMinLevel() const { return mMinLevel; }
+		LogBuffer GetLogTragetBuffer() const { return mTargetBuffer; }
 		bool GetLogTimestamp() const { return bLogTimestamp; }
 
-		void SetLevel(const ELogLevel& lvl) { mMinLevel = lvl; }
-		void SetLogTragetBuffer(ELogBuffer target_buff) { mTargetBuffer = target_buff; }
+		void SetLevel(const LogLevel& lvl) { mMinLevel = lvl; }
+		void SetLogTragetBuffer(LogBuffer target_buff) { mTargetBuffer = target_buff; }
 		inline void SetFileLogging(const std::string& filename, bool append);
 		void SetLogTimestamp(bool value) { bLogTimestamp = value; }
 
@@ -82,16 +82,16 @@
 		Logger();
 		~Logger();
 
-		[[nodiscard]] static constexpr const char* LevelToChar(ELogLevel lvl) noexcept;
-		[[nodiscard]] static constexpr const char* LevelAnsiColour(ELogLevel lvl) noexcept;
+		[[nodiscard]] static constexpr const char* LevelToChar(LogLevel lvl) noexcept;
+		[[nodiscard]] static constexpr const char* LevelAnsiColour(LogLevel lvl) noexcept;
 
-		void WriteLine(ELogLevel lvl, const char* data, size_t len);
+		void WriteLine(LogLevel lvl, const char* data, size_t len);
 		void TryOpenFile();
 
-		ELogLevel mMinLevel = ELogLevel::Debug;
+		LogLevel mMinLevel = LogLevel::Debug;
 		std::string mFilePath{};
 		std::ofstream mFile{};
-		ELogBuffer mTargetBuffer = ELogBuffer::Console | ELogBuffer::File;
+		LogBuffer mTargetBuffer = LogBuffer::Console | LogBuffer::File;
 		bool bAppendToFile = false;
 		bool bLogTimestamp = true;
 	};
@@ -128,8 +128,8 @@
 #endif // defined(VX_DIST)
 
 
-#define VX_LOG_DEBUG_LEVEL vx::ELogLevel::Debug
-#define VX_LOG_INFO_LEVEL vx::ELogLevel::Info
-#define VX_LOG_WARNING_LEVEL vx::ELogLevel::Warning
-#define VX_LOG_ERROR_LEVEL vx::ELogLevel::Error
+#define VX_LOG_DEBUG_LEVEL vx::LogLevel::Debug
+#define VX_LOG_INFO_LEVEL vx::LogLevel::Info
+#define VX_LOG_WARNING_LEVEL vx::LogLevel::Warning
+#define VX_LOG_ERROR_LEVEL vx::LogLevel::Error
 #define VX_LOG_SET_LEVEL(lvl) Logger::Instance().SetLevel(lvl)

@@ -11,7 +11,7 @@ namespace vx
 {
 
 	//later  shader by stage /phase
-	enum class EBodySimphaseFlags : uint8
+	enum class BodySimphaseFlags : uint8
 	{
 		None			= 0,
 		InBroadphase	= Bit8(0),    /// in broadphase
@@ -22,25 +22,25 @@ namespace vx
 	};
 
 
-	inline EBodySimphaseFlags operator|(EBodySimphaseFlags lhs, EBodySimphaseFlags rhs)
+	inline BodySimphaseFlags operator|(BodySimphaseFlags lhs, BodySimphaseFlags rhs)
 	{
-		using underlying_t = std::underlying_type_t<EBodySimphaseFlags>;
-		return static_cast<EBodySimphaseFlags>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
+		using underlying_t = std::underlying_type_t<BodySimphaseFlags>;
+		return static_cast<BodySimphaseFlags>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
 	}
 
-	inline EBodySimphaseFlags operator|=(EBodySimphaseFlags& lhs, EBodySimphaseFlags rhs)
+	inline BodySimphaseFlags operator|=(BodySimphaseFlags& lhs, BodySimphaseFlags rhs)
 	{
 		lhs = lhs | rhs;
 		return lhs;
 	}
 
-	inline EBodySimphaseFlags operator&(EBodySimphaseFlags lhs, EBodySimphaseFlags rhs)
+	inline BodySimphaseFlags operator&(BodySimphaseFlags lhs, BodySimphaseFlags rhs)
 	{
-		using underlying_t = std::underlying_type_t<EBodySimphaseFlags>;
-		return static_cast<EBodySimphaseFlags>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
+		using underlying_t = std::underlying_type_t<BodySimphaseFlags>;
+		return static_cast<BodySimphaseFlags>(static_cast<underlying_t>(lhs) & static_cast<underlying_t>(rhs));
 	}
 
-	inline bool Contains(EBodySimphaseFlags& bits, const EBodySimphaseFlags& bit)
+	inline bool Contains(BodySimphaseFlags& bits, const BodySimphaseFlags& bit)
 	{
 		return (static_cast<uint8>(bits) & static_cast<uint8>(bit));
 	}

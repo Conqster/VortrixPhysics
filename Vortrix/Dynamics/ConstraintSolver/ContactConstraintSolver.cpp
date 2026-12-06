@@ -253,8 +253,8 @@ namespace vx {
 		/// 2. if both dynamic, for consitency id a < b
 		/// 
 		/// ensure that the A is the dynamic while B is the static 
-		int priority_a = static_cast<int>(manifold.a->MotionType());
-		int priority_b = static_cast<int>(manifold.b->MotionType());
+		int priority_a = static_cast<int>(manifold.a->GetMotionType());
+		int priority_b = static_cast<int>(manifold.b->GetMotionType());
 
 		/// 1. dynamic > static
 		if (priority_a < priority_b)
@@ -343,6 +343,9 @@ namespace vx {
 		{
 			SolverBodyIndex solver_body_idx0 = mPhysicsContext->constraintSolver->GetOrCreateSolverBody(*manifold.a);
 			SolverBodyIndex solver_body_idx1 = mPhysicsContext->constraintSolver->GetOrCreateSolverBody(*manifold.b);
+
+			VX_ASSERT(solver_body_idx0.IsValid());
+			VX_ASSERT(solver_body_idx1.IsValid());
 
 			constraint.SetBodies(solver_body_idx0, solver_body_idx1);
 
@@ -479,7 +482,6 @@ namespace vx {
 		VX_ASSERT_WARN(num_contact_pts == constraint.NumConstraintPoints(), "Number of point stored needs to be equal compute attainable");
 	}
 
-
 	void ContactConstraintSolver::SetupContactConstraint2Mt(const ContactManifold& _manifold)
 	{
 		VX_PROFILE_FUNCTION();
@@ -491,8 +493,8 @@ namespace vx {
 		/// 2. if both dynamic, for consitency id a < b
 		/// 
 		/// ensure that the A is the dynamic while B is the static 
-		int priority_a = static_cast<int>(manifold.a->MotionType());
-		int priority_b = static_cast<int>(manifold.b->MotionType());
+		int priority_a = static_cast<int>(manifold.a->GetMotionType());
+		int priority_b = static_cast<int>(manifold.b->GetMotionType());
 
 		/// 1. dynamic > static
 		if (priority_a < priority_b)
@@ -619,7 +621,6 @@ namespace vx {
 			cache_pt_start = nullptr;
 			cache_pt_count = 0;
 		}
-
 
 
 
@@ -1112,8 +1113,8 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 					depth = (p0 - p1).Dot(normal);
 				}
 
-				renderer->DrawText3D((StackString<5>() << depth).Data(), p, 0.0025f, Colour::sGreen, ETextAlignment::Right);
-				//renderer->DrawText3D((StackString<64>("depth along nor: ") << depth).Data(), p, 0.00125f, Colour::sGreen, ETextAlignment::Right);
+				renderer->DrawText3D((StackString<5>() << depth).Data(), p, 0.0025f, Colour::sGreen, TextAlignment::Right);
+				//renderer->DrawText3D((StackString<64>("depth along nor: ") << depth).Data(), p, 0.00125f, Colour::sGreen, TextAlignment::Right);
 			}
 		}
 	}

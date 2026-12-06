@@ -60,12 +60,12 @@ void PointConstraintScenario::Init(vx::PhysicsWorld* i_world)
 	//joint.SetLocalAnchorB(vx::Vec3(0.0f, 0.5f, 0.0f));
 
 	vx::PointConstraintSettings point_constraint_setting_ws;
-	point_constraint_setting_ws.anchorPointFrame = vx::EConstraintFrame::World;
+	point_constraint_setting_ws.anchorPointFrame = vx::ConstraintFrame::World;
 	point_constraint_setting_ws.anchorA = dyn_bodies_settings.position + vx::Vec3(0.0f, 0.5f, 0.0f);
 	point_constraint_setting_ws.anchorB = dyn_bodies_settings.position + vx::Vec3(0.0f, 0.5f, 0.0f);
 
 	vx::PointConstraintSettings point_constraint_setting;
-	point_constraint_setting.anchorPointFrame = vx::EConstraintFrame::Local;
+	point_constraint_setting.anchorPointFrame = vx::ConstraintFrame::Local;
 	point_constraint_setting.anchorA = vx::Vec3(0.0f, 1.1875f, 0.0f);
 	point_constraint_setting.anchorB = vx::Vec3(0.0f, -1.1875f, 0.0f);
 
@@ -146,7 +146,7 @@ void PointConstraintScenario::OnUI()
 	auto& contact_constraint_stat = mPhysicsWorld->ContactConstraintSolverStats();
 
 	if (mAppUI->BeginPanel("##PersistentContactScenario Window", nullptr,
-		500, 250, EditorUI::EPanelScreenAnchor::HackTopRightConsiderPrimaryPanel,
+		500, 250, EditorUI::PanelScreenAnchor::HackTopRightConsiderPrimaryPanel,
 		1.0f / vx::Vec2(3.0f, 3.0f), ImGuiWindowFlags_NoTitleBar))
 	{
 		EditorUI::TextColoured(EditorUI::kAccent, "PersistentContactScenario Window");

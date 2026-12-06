@@ -10,7 +10,7 @@
 namespace vx
 {
 	
-	enum class EShapeType : uint8
+	enum class ShapeType : uint8
 	{
 		Sphere,
 		Box,
@@ -20,14 +20,14 @@ namespace vx
 		Count
 	};
 
-	static constexpr const char* EShapeTypeName(const EShapeType type)
+	static constexpr const char* EShapeTypeName(const ShapeType type)
 	{
 		switch (type)
 		{
-		case EShapeType::Box: return "Box";
-		case EShapeType::Sphere: return "Sphere";
-		case EShapeType::Plane: return "Plane";
-		case EShapeType::Capsule: return "Capsule";
+		case ShapeType::Box: return "Box";
+		case ShapeType::Sphere: return "Sphere";
+		case ShapeType::Plane: return "Plane";
+		case ShapeType::Capsule: return "Capsule";
 		default: return "Unk";
 		}
 	}
@@ -57,7 +57,7 @@ namespace vx
 	{
 	public:
 
-		EShapeType Type() const { return mType; }
+		ShapeType Type() const { return mType; }
 		constexpr const char* ShapeTypeName() const { return EShapeTypeName(mType); }
 		virtual const char* Name() const { return "Base"; }
 
@@ -79,9 +79,9 @@ namespace vx
 
 		virtual ~Shape() {}
 	protected:
-		Shape(EShapeType type, const ShapeSettings& settings) : mType(type), mDensity(settings.mDensity) {}
-		Shape(EShapeType type) : mType(type) {}
-		EShapeType mType;
+		Shape(ShapeType type, const ShapeSettings& settings) : mType(type), mDensity(settings.mDensity) {}
+		Shape(ShapeType type) : mType(type) {}
+		ShapeType mType;
 
 		/// kg/m^3
 		float mDensity = 1000.0f;

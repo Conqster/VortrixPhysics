@@ -34,9 +34,9 @@ void InputSystem::EventHandler::KeyboardInputCallback(GLFWwindow* /*window*/, in
 		Instance().mKeys[key][action] = true;
 
 		//for held (GLFW internal repeat) immediate responsiveness too slow due this arcitecture for use case
-		if(action == static_cast<int>(EInputMode::Press))
+		if(action == static_cast<int>(InputMode::Press))
 			Instance().mHeldKey[key] = true;
-		else if(action == static_cast<int>(EInputMode::Release))
+		else if(action == static_cast<int>(InputMode::Release))
 			Instance().mHeldKey[key] = false;
 	}
 }
@@ -73,33 +73,33 @@ void InputSystem::EventHandler::MouseScrollInputCallback(GLFWwindow* /*window*/,
 
 
 
-bool InputSystem::Input::GetKeyDown(IKeyCode key)
+bool InputSystem::Input::GetKeyDown(InputKeyCode key)
 {
- 	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(EInputMode::Press)];
+ 	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(InputMode::Press)];
 }
 
-bool InputSystem::Input::GetKeyUp(IKeyCode key)
+bool InputSystem::Input::GetKeyUp(InputKeyCode key)
 {
-	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(EInputMode::Release)];
+	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(InputMode::Release)];
 }
 
-bool InputSystem::Input::GetKey(IKeyCode key)
+bool InputSystem::Input::GetKey(InputKeyCode key)
 {
 	return EventHandler::Instance().mHeldKey[int(key)];
 }
 
-bool InputSystem::Input::GetMouse(IKeyCode key)
+bool InputSystem::Input::GetMouse(InputKeyCode key)
 {
-	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(EInputMode::Release)];
+	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(InputMode::Release)];
 }
 
-bool InputSystem::Input::GetMousePressed(IKeyCode key)
+bool InputSystem::Input::GetMousePressed(InputKeyCode key)
 {
 	//return EventHandler::Instance().mMouseButton[static_cast<int>(key)][GLFW_PRESS];
-	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(EInputMode::Press)];
+	return EventHandler::Instance().mKeys[int(key)][static_cast<int>(InputMode::Press)];
 }
 
-float InputSystem::Input::GetMouseAxisFloat(IAxis axis)
+float InputSystem::Input::GetMouseAxisFloat(InputAxis axis)
 {
 	return EventHandler::Instance().mMouseDt[int(axis)];
 }

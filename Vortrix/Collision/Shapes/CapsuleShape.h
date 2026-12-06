@@ -25,11 +25,11 @@ namespace vx {
 	{
 	public:
 		explicit CapsuleShape(float radius, float cylinder_half_height) :
-			Shape(EShapeType::Capsule), mCylinderHalfHeight(cylinder_half_height), mRadius(radius) {
+			Shape(ShapeType::Capsule), mCylinderHalfHeight(cylinder_half_height), mRadius(radius) {
 		}
 
 		explicit CapsuleShape(const CapsuleShapeSettings& settings) :
-			Shape(EShapeType::Capsule, settings), mCylinderHalfHeight(settings.mCylinderHalfHeight), mRadius(settings.mRadius) {
+			Shape(ShapeType::Capsule, settings), mCylinderHalfHeight(settings.mCylinderHalfHeight), mRadius(settings.mRadius) {
 		}
 
 		virtual Vec3 HalfExtents() const override

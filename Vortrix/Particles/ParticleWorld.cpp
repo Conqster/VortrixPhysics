@@ -188,9 +188,9 @@ namespace vx::Particles
 
 				switch (mParticleIntegationType)
 				{
-				case vx::EIntegationType::Euler: p.EulerIntegrate(time_step);
+				case vx::IntegationType::Euler: p.EulerIntegrate(time_step);
 					break;
-				case vx::EIntegationType::SemiImplicit: p.SemiImplicitIntegrate(time_step); 
+				case vx::IntegationType::SemiImplicit: p.SemiImplicitIntegrate(time_step); 
 					break;
 				default: VX_ASSERT_WARN(false, "Unknown Intergration type!!!.");
 					break;

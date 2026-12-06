@@ -21,17 +21,17 @@ namespace vx {
 		CollisionDispatcher()
 		{
 
-			for (int i = 0; i < int(EShapeType::Count); i++)
-				for (int j = 0; j < int(EShapeType::Count); j++)
+			for (int i = 0; i < int(ShapeType::Count); i++)
+				for (int j = 0; j < int(ShapeType::Count); j++)
 					mDispatchTable[i][j] = &UnsupportedPair;
 		}
 
-		VX_INLINE CollisionFn Get(EShapeType a, EShapeType b) const
+		VX_INLINE CollisionFn Get(ShapeType a, ShapeType b) const
 		{
 			return mDispatchTable[static_cast<size_t>(a)][static_cast<size_t>(b)];
 		}
 
-		VX_INLINE void Register(EShapeType a, EShapeType b, CollisionFn func)
+		VX_INLINE void Register(ShapeType a, ShapeType b, CollisionFn func)
 		{
 			mDispatchTable[int(a)][int(b)] = func;
 		}
@@ -55,7 +55,7 @@ namespace vx {
 		}
 
 	private:
-		CollisionFn mDispatchTable[int(EShapeType::Count)][int(EShapeType::Count)];
+		CollisionFn mDispatchTable[int(ShapeType::Count)][int(ShapeType::Count)];
 
 		static bool UnsupportedPair(const Shape* a, const Vec3&, const Quat&, 
 			const Shape* b, const Vec3&, const Quat&,

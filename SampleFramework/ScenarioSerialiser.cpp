@@ -135,7 +135,7 @@ bool serialiser::Serialise(const vx::BodyManager* body_manager, const Camera& ap
 		const vx::Shape* shape = body.GetShape();
 
 		vx::Float3 planeNormal = vx::Float3(0.0f);
-		if (shape->Type() == vx::EShapeType::Plane)
+		if (shape->Type() == vx::ShapeType::Plane)
 			planeNormal = static_cast<const vx::PlaneShape*>(shape)->Normal().ToFloat3();
 
 		shapes.push_back({ 
@@ -153,7 +153,7 @@ bool serialiser::Serialise(const vx::BodyManager* body_manager, const Camera& ap
 				body.Orientation(),
 				body.FrictionCoeff(),
 				body.RestitutionCoeff(),
-				body.MotionType(),
+				body.GetMotionType(),
 				body.MaxLinearVelocity(),
 				body.MaxAngularVelocity(),
 				body_manager->GetBodyDebugInfo(body.ID()).bodyInBroadphase,
@@ -181,7 +181,7 @@ bool serialiser::Serialise(const vx::BodyManager* body_manager, const Camera& ap
 
 			switch (constraint->Type())
 			{
-			case vx::EConstraintType::Distance:
+			case vx::ConstraintType::Distance:
 			{
 				const vx::DistanceConstraint* dist_constraint = static_cast<const vx::DistanceConstraint*>(constraint);
 				SerialisedDistanceConstraint serialise_constraint;
@@ -197,7 +197,7 @@ bool serialiser::Serialise(const vx::BodyManager* body_manager, const Camera& ap
 				serialised_distance_constraint.push_back(serialise_constraint);
 				break;
 			}
-			case vx::EConstraintType::Point:
+			case vx::ConstraintType::Point:
 			{
 				const vx::PointConstraint* point_constraint = static_cast<const vx::PointConstraint*>(constraint);
 				SerialisedPointConstraint serialise_constraint;
@@ -355,21 +355,21 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 		vx::Ref<vx::Shape> shape_ptr = vx::MakeRef<vx::SphereShape>(0.5f);
 		switch (serialised_shape.type)
 		{
-		case vx::EShapeType::Sphere:
+		case vx::ShapeType::Sphere:
 		{
 			vx::SphereShapeSettings setting(serialised_shape.halfExtext.x);
 			setting.SetDensity(serialised_shape.density);
 			shape_ptr = vx::MakeRef<vx::SphereShape>(setting);
 		}
 			break;
-		case vx::EShapeType::Box:
+		case vx::ShapeType::Box:
 		{
 			vx::BoxShapeSettings setting(vx::Vec3::LoadFloat3Raw(serialised_shape.halfExtext));
 			setting.SetDensity(serialised_shape.density);
 			shape_ptr = vx::MakeRef<vx::BoxShape>(setting);
 		}
 			break;
-		case vx::EShapeType::Capsule:
+		case vx::ShapeType::Capsule:
 		{
 			float cylinder_half_height = serialised_shape.halfExtext.y - serialised_shape.halfExtext.x;
 			vx::CapsuleShapeSettings setting(serialised_shape.halfExtext.x, cylinder_half_height);
@@ -377,7 +377,7 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 			shape_ptr = vx::MakeRef<vx::CapsuleShape>(setting);
 		}
 			break;
-		case vx::EShapeType::Plane:
+		case vx::ShapeType::Plane:
 		{
 			vx::PlaneShapeSettings setting(vx::Vec3::LoadFloat3Raw(serialised_shape.planeNormal), serialised_shape.halfExtext.x);
 			setting.SetDensity(serialised_shape.density);
@@ -448,7 +448,7 @@ bool serialiser::Deserialise(vx::PhysicsWorld* io_physicsworld, Scenario* scenar
 
 		_constraint.anchorA = constraint.localAnchorA;
 		_constraint.anchorB = constraint.localAnchorB;
-		_constraint.anchorPointFrame = vx::EConstraintFrame::Local;
+		_constraint.anchorPointFrame = vx::ConstraintFrame::Local;
 		_constraint.enableVelocityBias = constraint.enableVelocityBias;
 		_constraint.errorTreshold = constraint.errorTreshold;
 

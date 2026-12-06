@@ -52,7 +52,7 @@
 
 namespace vx
 {
-	enum class EIntegationType : uint8_t
+	enum class IntegationType : uint8_t
 	{
 		Euler,
 		SemiImplicit,
@@ -107,8 +107,8 @@ namespace vx
 			Plane GetGroundCollisionPlane();
 			void SetGroundCollisionPlane(const Vec3& nor, float origin_offset);
 
-			EIntegationType GetIntegrationType() const { return mParticleIntegationType; }
-			void SetIntegrationType(EIntegationType type) { mParticleIntegationType = type; }
+			IntegationType GetIntegrationType() const { return mParticleIntegationType; }
+			void SetIntegrationType(IntegationType type) { mParticleIntegationType = type; }
 		private:
 			void Initialise(uint32_t max_particle = kParticleLimit,
 				const Vec3& gravity = Vec3(0.0f, -9.85f, 0.0f),
@@ -134,7 +134,7 @@ namespace vx
 
 			Vec3 mGravity = Vec3(0.0f, 1.0f, 0.0f);
 
-			EIntegationType mParticleIntegationType = EIntegationType::SemiImplicit;
+			IntegationType mParticleIntegationType = IntegationType::SemiImplicit;
 
 			const bool ParticleLimitReached() const;
 		};

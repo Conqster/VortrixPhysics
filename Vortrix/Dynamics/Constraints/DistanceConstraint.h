@@ -30,14 +30,14 @@ namespace vx {
 	class DistanceConstraint : public Constraint
 	{
 	public:
-		EConstraintType Type() const override { return EConstraintType::Distance; }
+		ConstraintType Type() const override { return ConstraintType::Distance; }
 		const char* TypeName() const override { return "Distance Constraint"; }
 
 		DistanceConstraint() : Constraint(nullptr, nullptr), 
 			mLocalAnchorA(Vec3(0.0f)), mLocalAnchorB(Vec3(0.0f)),
 			mMinDistance(0.0f), mMaxDistance(0.0f)
 		{
-			mFlags = EConstraintFlags::SolveVelocity;// | ~EConstraintFlags::SolvePosition;
+			mFlags = ConstraintFlags::SolveVelocity;// | ~ConstraintFlags::SolvePosition;
 		}
 
 		DistanceConstraint(Body* bodyA, Body* bodyB, const DistanceConstraintSettings& settings);
@@ -66,9 +66,9 @@ namespace vx {
 		{
 			mSpring.mFrequency = freq;
 			if (freq > 0.0f)
-				mFlags &= ~EConstraintFlags::SolvePosition;
+				mFlags &= ~ConstraintFlags::SolvePosition;
 			else
-				mFlags |= EConstraintFlags::SolvePosition;
+				mFlags |= ConstraintFlags::SolvePosition;
 		}
 
 		void SetSpringDampingRatio(float ratio)
@@ -131,7 +131,7 @@ namespace vx {
 
 		bool RequiresPositionCorrection()
 		{
-			return Contains(EConstraintFlags::SolvePosition, mFlags);
+			return Contains(ConstraintFlags::SolvePosition, mFlags);
 		}
 
 		Vec3 ComputeConstraintPropertiesDisplacement(Vec3& o_rA, Vec3& o_rB);

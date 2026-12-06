@@ -18,7 +18,7 @@ namespace vx {
 
 	//struct RayShapeDispatch
 	//{
-	//	RayShapeFn mDispatchTable[int(EShapeType::Count)];
+	//	RayShapeFn mDispatchTable[int(ShapeType::Count)];
 	//};
 
 
@@ -185,14 +185,14 @@ namespace vx {
 
 	WorldQuery::WorldQuery()
 	{
-		for (int i = 0; i < int(EShapeType::Count); ++i)
+		for (int i = 0; i < int(ShapeType::Count); ++i)
 				mRayShapeDispatch[i] = &UnsupportedPair;
 
 
-		mRayShapeDispatch[int(EShapeType::Sphere)] = &RaySphere;
-		mRayShapeDispatch[int(EShapeType::Plane)] = &RayPlane;
-		mRayShapeDispatch[int(EShapeType::Capsule)] = &RayCapsule;
-		mRayShapeDispatch[int(EShapeType::Box)] = &RayBox;
+		mRayShapeDispatch[int(ShapeType::Sphere)] = &RaySphere;
+		mRayShapeDispatch[int(ShapeType::Plane)] = &RayPlane;
+		mRayShapeDispatch[int(ShapeType::Capsule)] = &RayCapsule;
+		mRayShapeDispatch[int(ShapeType::Box)] = &RayBox;
 	}
 
 	bool WorldQuery::CastRay(const RayCast& ray_cast, QueryProcessor& query_processor)

@@ -247,7 +247,7 @@ void JointScenario::OnUI()
 
 	if (mAppUI->BeginPanel("##JointWin", nullptr, 
 		500.0f, float(mAppWindow->Height()),
-		EditorUI::EPanelScreenAnchor::TopLeft, vx::Vec2(0.25f, 1.0f), 
+		EditorUI::PanelScreenAnchor::TopLeft, vx::Vec2(0.25f, 1.0f), 
 		ImGuiWindowFlags_NoTitleBar))
 	{
 		EditorUI::TextColoured(EditorUI::kAccent, "Joint Window");

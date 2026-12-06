@@ -12,7 +12,7 @@ namespace vx {
 	class Body;
 
 
-	enum class ECombineMode : uint8
+	enum class CombineMode : uint8
 	{
 		Multiply, 
 		SquareRoot,
@@ -44,9 +44,9 @@ namespace vx {
 	{
 	public:
 		//template<CombineMode Mode>
-		static float GetFriction(ECombineMode Mode, const Body& body0, const Body& body1);
+		static float GetFriction(CombineMode Mode, const Body& body0, const Body& body1);
 		//template<CombineMode Mode>
-		static float GetRestitution(ECombineMode Mode, const Body& body0, const Body& body1);
+		static float GetRestitution(CombineMode Mode, const Body& body0, const Body& body1);
 
 #pragma region 
 	//	CombinedCoefficient() = default

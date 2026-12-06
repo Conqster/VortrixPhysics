@@ -153,13 +153,13 @@ GLenum GLConvert::FBOTarget(FramebufferTarget target)
 	return GL_FRAMEBUFFER;
 }
 
-GLenum GLConvert::Attachment(EAttachmentBufferType type)
+GLenum GLConvert::Attachment(AttachmentBufferType type)
 {
 	switch (type)
 	{
-	case EAttachmentBufferType::Colour: return GL_COLOR_ATTACHMENT0;
-	case EAttachmentBufferType::Depth: return GL_DEPTH_ATTACHMENT;
-	case EAttachmentBufferType::DepthStencil: return GL_DEPTH_STENCIL_ATTACHMENT;
+	case AttachmentBufferType::Colour: return GL_COLOR_ATTACHMENT0;
+	case AttachmentBufferType::Depth: return GL_DEPTH_ATTACHMENT;
+	case AttachmentBufferType::DepthStencil: return GL_DEPTH_STENCIL_ATTACHMENT;
 	}
 
 	VX_LOG_WARN("Unsupported attachment type, defaulting to GL_COLOR_ATTACHMENT0");

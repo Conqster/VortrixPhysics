@@ -211,7 +211,7 @@ namespace vx {
 		/// }
 	private:
 		Broadphase* mBroadphase = nullptr;
-		RayShapeFn mRayShapeDispatch[int(EShapeType::Count)];
+		RayShapeFn mRayShapeDispatch[int(ShapeType::Count)];
 		DebugGizmosRenderer* mDebugRender = nullptr;
 		bool mDrawBroadphaseWalkedNodes = false;
 	};

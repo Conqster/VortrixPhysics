@@ -71,7 +71,7 @@
 //					else
 //						body_settings.shape = hack_shape;
 //				}
-//				else if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Capsule)
+//				else if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Capsule)
 //				{
 //					auto& he = mNewPhyObjectSettings.halfExtents;
 //					body_settings.shape = mShapeArena.AllocateObject<CapsuleShape>(he.x, he.y);
@@ -106,9 +106,9 @@ namespace vx
 
 	class NarrowphaseQuery;
 
-	enum class EShapeType : uint8;
+	enum class ShapeType : uint8;
 	struct RenderSettings;
-	//enum class ERenderInstanceFlags : uint32;
+	//enum class RenderInstanceFlags : uint32;
 
 	class VX_API PhysicsWorld : NonCopyable
 	{
@@ -142,12 +142,12 @@ namespace vx
 		/// Post Physics world query (ray casting)
 		WorldQuery GetWorldQuery() const { return mWorldQuery; }
 
-		void SetFrictionCombineMode(ECombineMode friction_combine_mode)
+		void SetFrictionCombineMode(CombineMode friction_combine_mode)
 		{
 			mSettings->solver.frictionCombineMode = friction_combine_mode;
 			mContactConstraintSolver.SetFrictionCombineMode(friction_combine_mode);
 		}
-		void SetRestitutionCombineMode(ECombineMode restitution_combine_mode)
+		void SetRestitutionCombineMode(CombineMode restitution_combine_mode)
 		{
 			mContactConstraintSolver.SetRestitutionCombineMode(restitution_combine_mode);
 			mSettings->solver.restitutionCombineMode = restitution_combine_mode;
@@ -243,7 +243,7 @@ namespace vx
 			mWorldQuery.SetDebugRender(debug_renderer);
 		}
 
-		template<EShapeType Type>
+		template<ShapeType Type>
 		void OnDrawBody(const Body& body, Renderer* draw_renderer,
 			const RenderSettings& setting, const Colour& c = Colour::sMagenta);
 		void OnDrawBodies(Renderer* draw_renderer, const RenderSettings& setting);

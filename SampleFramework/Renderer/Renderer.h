@@ -57,22 +57,22 @@ public:
 	//This is just test renderable entity functionality 
 	//Helpers
 	/// 
-	void SubmitSpherePrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override 
+	void SubmitSpherePrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override 
 	{
 		DrawGeometry(entity.transform, entity.colour, mSphereGeometry, (entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, flags);
 	}
-	void SubmitCubePrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override
+	void SubmitCubePrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override
 	{
 		DrawGeometry(entity.transform, entity.colour, mBoxGeometry, (entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, flags);
 	}
-	void SubmitQuadPrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override
+	void SubmitQuadPrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override
 	{
 		//if(mUseNewRendering)
 			DrawGeometry(entity.transform, entity.colour, mQuadGeometry, (entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, flags);
 		//else
 			//AddFrameRenderableEntity({&mQuadPrimitive, entity.transform, entity.solidRender, entity.canCastShadow, entity.colour, entity.plainTexture});
 	}
-	void SubmitQuadXZPrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override
+	void SubmitQuadXZPrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override
 	{
 		//if(mUseNewRendering)
 			DrawGeometry(entity.transform, entity.colour, mQuadXZGeometry, (entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, flags);
@@ -80,14 +80,14 @@ public:
 //AddFrameRenderableEntity({ &mQuadXZPrimitive, entity.transform, entity.solidRender, entity.canCastShadow, entity.colour, entity.plainTexture });
 	}
 
-	void SubmitQuadXZDoubledSidedPrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override
+	void SubmitQuadXZDoubledSidedPrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override
 	{
 		DrawGeometry(entity.transform, entity.colour, 
 			mQuadXZDoubledSidedGeometry, 
 			(entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, 
 			flags, true);
 	}
-	void SubmitCapsulePrimitive(const vx::RenderableEntity entity, const vx::ERenderInstanceFlags flags) override
+	void SubmitCapsulePrimitive(const vx::RenderableEntity entity, const vx::RenderInstanceFlags flags) override
 	{
 		//if(mUseNewRendering)
 			DrawGeometry(entity.transform, entity.colour, mCapsuleGeometry, (entity.plainTexture) ? mPlainTexSamplerBindless : mCheckersTexSamplerBindless, flags);
@@ -98,12 +98,12 @@ public:
 	void DrawText3D(const std::string_view& text,
 		const vx::Vec3& pos, float scale,
 		const vx::Colour& col,
-		ETextAlignment align = ETextAlignment::Left) override;
+		TextAlignment align = TextAlignment::Left) override;
 
 	void DrawText3D_DynScale(const std::string_view& text,
 		const vx::Vec3& pos, float scale,
 		const vx::Colour& col,
-		ETextAlignment align = ETextAlignment::Left) override;
+		TextAlignment align = TextAlignment::Left) override;
 
 	DirectionalLight& GetDirectionalLight() { return mDirLight; }
 	void SetDirectionalLight(const DirectionalLight& light) { mDirLight = light; }
@@ -351,7 +351,7 @@ private:
 		/// in shadow vert shadow, castes shadow 
 		/// > 1 
 		/// in model shading, receives shadow
-		ERenderInstanceFlags flags = ERenderInstanceFlags::CastShadow | ERenderInstanceFlags::ReceiveShadow;
+		RenderInstanceFlags flags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow;
 		uint32_t padding;
 	};
 
@@ -392,7 +392,7 @@ private:
 	/// bool disable_culling = false; its is for all ionstance group might fix
 	void DrawGeometry(const vx::Mat44& matrix, const Colour& col, const Ref<Geometry>& ref_geometry, 
 		const Ref<BindlessTextureSampler>& bindless_tex_sampler, 
-		ERenderInstanceFlags flags = ERenderInstanceFlags::CastShadow | ERenderInstanceFlags::ReceiveShadow, bool disable_culling = false)
+		RenderInstanceFlags flags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow, bool disable_culling = false)
 	{
 		/////bind appropriate shader/pipweline
 		/////
@@ -410,7 +410,7 @@ private:
 		mSolidGeometries[ref_geometry].buffer.push_back({ matrix, matrix.Inverse(), col,  use_tex, flags});
 		mSolidGeometries[ref_geometry].isDirty = true;
 		mSolidGeometries[ref_geometry].disableCulling = disable_culling;
-		mSolidGeometries[ref_geometry].wireFrame = (int(flags & vx::ERenderInstanceFlags::Wireframe) != 0);
+		mSolidGeometries[ref_geometry].wireFrame = (int(flags & vx::RenderInstanceFlags::Wireframe) != 0);
 		//mSolidGeometries[ref_geometry].push_back({ matrix, matrix.Inverse(), col });
 	}
 
@@ -983,13 +983,13 @@ private:
 		//InstanceShadowDepth  mInstanceShaderDepth
 		mGeometryShader = vx::MakeRef<Shader>();
 		mGeometryShader->Create("primitive-geometry-shading",
-			"assets/shaders/debug/TriangleBatchInstance.vert", //vertex shader
-			"assets/shaders/debug/TriangleBatchInstance.frag", "", true); //fragment shader
+			"Assets/shaders/debug/TriangleBatchInstance.vert", //vertex shader
+			"Assets/shaders/debug/TriangleBatchInstance.frag", "", true); //fragment shader
 
 		mInstanceShadowDepthShader = vx::MakeRef<Shader>();
 		mInstanceShadowDepthShader->Create("primitive-instance-shadowdepth-shading",
-			"assets/shaders/InstanceShadowDepth.vert", //vertex shader
-			"assets/shaders/shadowDepth.frag"); //fragment shader
+			"Assets/shaders/InstanceShadowDepth.vert", //vertex shader
+			"Assets/shaders/shadowDepth.frag"); //fragment shader
 
 		//mGeometryShader->Bind();
 		mCameraUBO.Generate(BufferUsage::Uniform, sizeof(GizmosCameraData) + sizeof(vx::Vec4));///sizeof(vx::Float3) hack 

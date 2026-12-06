@@ -19,7 +19,7 @@ using Json = nlohmann::json;
 
 struct SerialisedShape
 {
-	vx::EShapeType type = vx::EShapeType::Sphere;
+	vx::ShapeType type = vx::ShapeType::Sphere;
 	vx::Float3 halfExtext;
 	vx::Float3 planeNormal;
 	float density = 1000.0f;
@@ -52,7 +52,7 @@ struct SerialisedRagdollSettings
 	float limbsOffset = 0.15f;
 
 	bool splitTorso = true;
-	vx::EShapeType shapesType = vx::EShapeType::Box;
+	vx::ShapeType shapesType = vx::ShapeType::Box;
 
 	/// used to approximate ragdoll position to save	
 	int firstBodyOffsetInScene = -1;

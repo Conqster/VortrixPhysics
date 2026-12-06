@@ -20,11 +20,11 @@ namespace vx {
 	{
 	public:
 		explicit SphereShape(float radius) :
-			Shape(EShapeType::Sphere), mRadius(radius) {
+			Shape(ShapeType::Sphere), mRadius(radius) {
 		}
 
 		explicit SphereShape(const SphereShapeSettings& settings) :
-			Shape(EShapeType::Sphere, settings), mRadius(settings.mRadius) {
+			Shape(ShapeType::Sphere, settings), mRadius(settings.mRadius) {
 		}
 
 		static constexpr const char* GetDebugName() { return "Sphere"; }

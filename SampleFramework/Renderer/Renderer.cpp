@@ -32,15 +32,15 @@ void RendererImpl::Initialise(ApplicationWindow* display_window)
 	mWindow = display_window;
 
 	
-	bool success = mShadowShader.Create("shadow_depth", "assets/shaders/shadowDepth.vert", "assets/shaders/shadowDepth.frag");
-	//success &= mWorldGridShader.Create("world_grid", "assets/shaders/worldGrid/worldGrid.vert", "assets/shaders/worldGrid/worldGrid.frag", "assets/shaders/worldGrid/worldGrid.geo");
-	//success &= mTex2ScreenShader.Create("texture_screen", "assets/shaders/TextureToScreen.vert", "assets/shaders/TextureToScreen.frag");
+	bool success = mShadowShader.Create("shadow_depth", "Assets/shaders/shadowDepth.vert", "Assets/shaders/shadowDepth.frag");
+	//success &= mWorldGridShader.Create("world_grid", "Assets/shaders/worldGrid/worldGrid.vert", "Assets/shaders/worldGrid/worldGrid.frag", "assets/shaders/worldGrid/worldGrid.geo");
+	//success &= mTex2ScreenShader.Create("texture_screen", "Assets/shaders/TextureToScreen.vert", "Assets/shaders/TextureToScreen.frag");
 
 	VX_ASSERT_WARN(success, "Failed create a shaders!!!");
 
 
 
-	mPlainTexture = TextureFactory::CreateFromFile("assets/textures/plain64.png", true, "White");
+	mPlainTexture = TextureFactory::CreateFromFile("Assets/textures/plain64.png", true, "White");
 	if (!mPlainTexture->IsValid()) ///generate a plain texture data
 	{
 		uint32 w = 64;
@@ -57,12 +57,12 @@ void RendererImpl::Initialise(ApplicationWindow* display_window)
 		mPlainTexture->CreateFromPixel((const void*)px.data(),
 			{ w, h, internal_format, px_format, px_type, true, "Plain white texture"});
 	}
-	if (!(mBrickTexture = TextureFactory::CreateFromFile("assets/textures/floor_brick/patterned_brick_floor_diff.jpg", true, "Brick"))->IsValid())
+	if (!(mBrickTexture = TextureFactory::CreateFromFile("Assets/textures/floor_brick/patterned_brick_floor_diff.jpg", true, "Brick"))->IsValid())
 	{
 		VX_ASSERT_WARN("brick sharing plain texture");
 		mBrickTexture = mPlainTexture;
 	}
-	mCheckersTexture = TextureFactory::CreateFromFile("assets/textures/test_checkers.jpg", true, "Checkers Texture");
+	mCheckersTexture = TextureFactory::CreateFromFile("Assets/textures/test_checkers.jpg", true, "Checkers Texture");
 
 	mLinearRepeatSampler = new Sampler(SamplerCreateInfo());
 	mLinearRepeatSampler = new Sampler({ TextureWrap::ClampToEdge, TextureFilter::Linear });
@@ -74,14 +74,14 @@ void RendererImpl::Initialise(ApplicationWindow* display_window)
 	glEnable(GL_DEPTH_TEST);
 	glDepthFunc(GL_LEQUAL);
 
-	//mCubePrimitive = Loader::LoadMesh("assets/meshes/cube.rmesh");
-	mQuadPrimitive = Loader::LoadMesh("assets/meshes/quad.rmesh");
-	//mQuadXZPrimitive = Loader::LoadMesh("assets/meshes/quadXZ.rmesh");
+	//mCubePrimitive = Loader::LoadMesh("Assets/meshes/cube.rmesh");
+	mQuadPrimitive = Loader::LoadMesh("Assets/meshes/quad.rmesh");
+	//mQuadXZPrimitive = Loader::LoadMesh("Assets/meshes/quadXZ.rmesh");
 	//mSpherePrimitive = Util::CreateSphere(); 
 	//mCapsulePrimitive = Util::CreateCapsule(1.0f, 0.5f, 3);
 	//mSpherePrimitive = Util::CreateOctaSphere();
 	//mSpherePrimitive = Util::CreateCapsule(1.0f, 0.5f, 3);
-	//mTrianglePrimitive = Loader::LoadMesh("assets/meshes/triangle.rmesh");
+	//mTrianglePrimitive = Loader::LoadMesh("Assets/meshes/triangle.rmesh");
 
 	mShadowMapRT.Create(4096, 4096);
 
@@ -107,30 +107,30 @@ void RendererImpl::Initialise(ApplicationWindow* display_window)
 
 	mFont = vx::MakeRef<Font>();
 	mFontShader = vx::MakeRef<Shader>();
-	mFontShader->Create("Font shader", "assets/shaders/FontShader.vert", "assets/shaders/FontShader.frag");
-	mFont->Create("assets/fonts/Inter_18pt-Regular.ttf", mFontShader);
+	mFontShader->Create("Font shader", "Assets/shaders/FontShader.vert", "Assets/shaders/FontShader.frag");
+	mFont->Create("Assets/fonts/Inter_18pt-Regular.ttf", mFontShader);
 
 	GenerateBoxGeometry();
 	//GenerateSphereGeometry();
 	//CreateSphereOctant();
 	CreateSphere2(0.5f, 3);
 	CreateCapsuleGeometry(0.5f, 0.5f, 3);
-	mQuadXZGeometry = LoadMeshAsGeometry("assets/meshes/quadXZ.rmesh");
+	mQuadXZGeometry = LoadMeshAsGeometry("Assets/meshes/quadXZ.rmesh");
 	mQuadXZGeometry->AssignGPULabel("Quad XZ Geometry");
 
 	mQuadXZDoubledSidedGeometry = mQuadXZGeometry->Instance();
 
-	mQuadGeometry = LoadMeshAsGeometry("assets/meshes/quad.rmesh");
+	mQuadGeometry = LoadMeshAsGeometry("Assets/meshes/quad.rmesh");
 	mQuadGeometry->AssignGPULabel("Quad Geometry");
 }
 
-void RendererImpl::DrawText3D(const std::string_view& text, const vx::Vec3& pos, float scale, const vx::Colour& col, ETextAlignment align)
+void RendererImpl::DrawText3D(const std::string_view& text, const vx::Vec3& pos, float scale, const vx::Colour& col, TextAlignment align)
 {
 	mFont->DrawText3D(text, pos, mCamera->GetRight(), mCamera->Up(), scale, col, align);
 }
 
 
-void RendererImpl::DrawText3D_DynScale(const std::string_view& text, const vx::Vec3& pos, float scale, const vx::Colour& col, ETextAlignment align)
+void RendererImpl::DrawText3D_DynScale(const std::string_view& text, const vx::Vec3& pos, float scale, const vx::Colour& col, TextAlignment align)
 {
 	float dist = vx::Abs((mCamera->Position() - pos).Length());
 	scale *= dist;

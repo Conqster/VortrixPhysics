@@ -45,7 +45,7 @@ namespace vx {
 		/// 
 		VX_ASSERT(task_count > 0);
 
-		Task** enqueuing_tasks = (Task**)alloca(task_count * sizeof(Task*));
+		Task** enqueuing_tasks = (Task**)VX_STACK_ALLOC(task_count * sizeof(Task*));
 		Task** enqueuing_top = enqueuing_tasks;
 
 		for (Task** task = tasks, **task_end = tasks + task_count;

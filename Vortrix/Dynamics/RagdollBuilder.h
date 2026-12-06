@@ -27,7 +27,7 @@ namespace vx
 		float limbsOffset = 0.15f;
 
 		bool splitTorso = true;
-		EShapeType mShapesType = EShapeType::Box;
+		ShapeType mShapesType = ShapeType::Box;
 	};
 
 
@@ -61,7 +61,7 @@ namespace vx
 	public:
 		RagdollBuilder(PhysicsWorld* physics_world) : mPhysicsWorld(physics_world) {}
 
-		enum class ERagdollLimbsShape
+		enum class RagdollLimbsShape
 		{
 			Box_Head = 0,
 			Box_Torso,
@@ -110,13 +110,13 @@ namespace vx
 		void GenerateCapsuleSingleTorsoShapeParts();
 
 
-		RefConst<Shape> GetLimbShapePart(ERagdollLimbsShape part)
+		RefConst<Shape> GetLimbShapePart(RagdollLimbsShape part)
 		{
 			VX_ASSERT(int(part) < mCacheLimbShapes.size());
 			return mCacheLimbShapes[int(part)];
 		}
 
-		bool HasLimbShape(ERagdollLimbsShape limb) const { return mCacheLimbShapes[size_t(limb)] != nullptr; }
+		bool HasLimbShape(RagdollLimbsShape limb) const { return mCacheLimbShapes[size_t(limb)] != nullptr; }
 
 		void BuildBoxLimbsSingleTorso(const RagdollSettings& settings, Ragdoll* ragdoll);
 
@@ -125,15 +125,15 @@ namespace vx
 
 		Ragdoll Build(const RagdollSettings& settings)
 		{
-			VX_ASSERT(settings.mShapesType == EShapeType::Box || settings.mShapesType == EShapeType::Capsule, "Ragdoll shape type has to be either a box or capsule");
+			VX_ASSERT(settings.mShapesType == ShapeType::Box || settings.mShapesType == ShapeType::Capsule, "Ragdoll shape type has to be either a box or capsule");
 			Ragdoll rag_doll;
 			if (settings.splitTorso)
 				BuildBoxLimbsSplitTorso(rag_doll, settings);
 			else
 			{
-				if (settings.mShapesType == EShapeType::Box)
+				if (settings.mShapesType == ShapeType::Box)
 					BuildBoxLimbsSingleTorso(settings, &rag_doll);
-				else if (settings.mShapesType == EShapeType::Capsule)
+				else if (settings.mShapesType == ShapeType::Capsule)
 					BuildCapsuleLimbsSingleTorso(settings, &rag_doll);
 			}
 
@@ -145,6 +145,6 @@ namespace vx
 
 	private:
 		PhysicsWorld* mPhysicsWorld;
-		std::array<vx::RefConst<Shape>, size_t(ERagdollLimbsShape::TOTAL)> mCacheLimbShapes;
+		std::array<vx::RefConst<Shape>, size_t(RagdollLimbsShape::TOTAL)> mCacheLimbShapes;
 	};
 } //namespace vx

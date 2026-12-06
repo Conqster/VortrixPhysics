@@ -19,7 +19,7 @@ namespace vx {
 	{
 		VX_ASSERT(bodyA && bodyB, "invalid constraint body pairs");
 
-		if (settings.anchorPointFrame == EConstraintFrame::World)
+		if (settings.anchorPointFrame == ConstraintFrame::World)
 		{
 			///anchor A should be equal B 
 			//VX_ASSERT_WARN(settings.anchorA == settings.anchorB);
@@ -40,13 +40,13 @@ namespace vx {
 
 	uint32 PointConstraint::PrepSolver(ConstraintSolver* solver, const PhysicsStepContext& ctx)
 	{
-		mFlags |= EConstraintFlags::Active;
+		mFlags |= ConstraintFlags::Active;
 
 		bool active = (mBodyA->IsAwake() || mBodyB->IsAwake()) && (mBodyA->IsDynamic() || mBodyB->IsDynamic());
 		active &= (mBodyA->IsIDValid() && mBodyB->IsIDValid());
 		if (!active)
 		{
-			mFlags &= ~EConstraintFlags::Active;
+			mFlags &= ~ConstraintFlags::Active;
 			return 0;
 		}
 

@@ -22,22 +22,22 @@ namespace vx{
 		mSpring({ settings.frequency, settings.dampingRatio })
 	{
 		
-		mFlags = EConstraintFlags::SolveVelocity;// | ~EConstraintFlags::SolvePosition;
+		mFlags = ConstraintFlags::SolveVelocity;// | ~ConstraintFlags::SolvePosition;
 		
 		if(mSpring.mFrequency <= 0.0f)
-			mFlags |= EConstraintFlags::SolvePosition;
+			mFlags |= ConstraintFlags::SolvePosition;
 
 	}
 	
 	uint32 DistanceConstraint::PrepSolver(ConstraintSolver* solver, const PhysicsStepContext& ctx)
 	{
-		mFlags |= EConstraintFlags::Active;
+		mFlags |= ConstraintFlags::Active;
 
 		bool active = (mBodyA->IsAwake() || mBodyB->IsAwake()) && (mBodyA->IsDynamic() || mBodyB->IsDynamic());
 		active &= (mBodyA->IsIDValid() && mBodyB->IsIDValid());
 		if (!active)
 		{
-			mFlags &= ~EConstraintFlags::Active;
+			mFlags &= ~ConstraintFlags::Active;
 			return 0;
 		}
 
@@ -79,7 +79,7 @@ namespace vx{
 
 		if (row->effMass == 0.0f)
 		{
-			mFlags &= ~EConstraintFlags::Active;
+			mFlags &= ~ConstraintFlags::Active;
 			VX_ASSERT(false, "This a bug");
 			return 0;
 		}
@@ -334,17 +334,17 @@ namespace vx{
 			if (draw_settings.drawConstraintBounds)
 				DrawConstraintBounds(debug_renderer, rAw, rBw, Colour::sDeepTeal);
 
-			if (draw_settings.drawActiveBounds && Contains(EConstraintFlags::Active, mFlags))
+			if (draw_settings.drawActiveBounds && Contains(ConstraintFlags::Active, mFlags))
 				DrawConstraintBounds(debug_renderer, rAw, rBw, Colour::sOrange);
 	
-			if (draw_settings.drawVelocitySolveBounds && Contains(EConstraintFlags::SolveVelocity, mFlags))
+			if (draw_settings.drawVelocitySolveBounds && Contains(ConstraintFlags::SolveVelocity, mFlags))
 				DrawConstraintBounds(debug_renderer, rAw, rBw, Colour::sTurquoise);
-			if (draw_settings.drawPositionSolveBounds && Contains(EConstraintFlags::SolvePosition, mFlags))
+			if (draw_settings.drawPositionSolveBounds && Contains(ConstraintFlags::SolvePosition, mFlags))
 				DrawConstraintBounds(debug_renderer, rAw, rBw, Colour::sCyan);
 
 
-			//if(Contains(EConstraintFlags::Active, mFlags))
-			////if(Contains(EConstraintFlags::SolvePosition, mFlags))
+			//if(Contains(ConstraintFlags::Active, mFlags))
+			////if(Contains(ConstraintFlags::SolvePosition, mFlags))
 			//	DrawConstraintBounds(debug_renderer, rAw, rBw);
 
 			debug_renderer->DrawSphere4x4(rAw, draw_settings.anchorSize, Colour(1.0f, 0.2f, 0.2f));

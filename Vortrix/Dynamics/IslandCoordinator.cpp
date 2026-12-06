@@ -11,6 +11,8 @@
 
 #include <unordered_set>
 
+#include <functional>
+
 namespace vx {
 
 	IslandCoordinator::~IslandCoordinator()
@@ -33,24 +35,30 @@ namespace vx {
 
 	void IslandCoordinator::Init(uint32 max_bodies, uint32 max_contact_constraint, uint32 max_noncontact_constraint)
 	{
+		mMaxBodies = max_bodies;
+		mMaxContactConstraints = max_contact_constraint;
+		mMaxNonContactConstraint = max_noncontact_constraint;
+
+
+	
+		//imtermidate
+		///later make this temporary step data; using scratch allocation
+		/// for non debug path
 		mActiveBodyLinkIndices = new std::atomic<uint32>[max_bodies];
+		mContactConstraintBodyLinkIndices = new uint32[max_contact_constraint];
+		mNonContactConstraintRowBodyLinkIndices = new ConstraintRowEdge[max_noncontact_constraint];
+
+
 		//mIslandIdxs = new uint32[max_bodies];
 		mBodyIDIslands = new BodyID[max_bodies];
 		mSolverBodyIndexIslands = new SolverBodyIndex[max_bodies];
 		mBodyIDPerIslandIndexEnds = new uint32[max_bodies];
 
-		mContactConstraintBodyLinkIndices = new uint32[max_contact_constraint];
-		mMaxContactConstraint = max_contact_constraint;
+		mConstraintIndicesIslands = new uint32[max_contact_constraint];
+		mConstraintIslandIndexEnds = new uint32[MaxIslands()]; ///ends is equal max island/maxbodie
 
-		///later make this temporary step data; using scratch allocation
-		mNonContactConstraintRowBodyLinkIndices = new ConstraintRowEdge[max_noncontact_constraint];
-		mMaxNonContactConstraint = max_noncontact_constraint;
-
-		mConstraintIndicesIslands = new uint32[max_bodies];
-		mConstraintIslandIndexEnds = new uint32[max_bodies];
-
-		mNonConstactConstraintRowIndicesIslands = new uint32[max_bodies];
-		mNonConstraintRowIslandIndexEnds = new uint32[max_bodies];
+		mNonConstactConstraintRowIndicesIslands = new uint32[max_noncontact_constraint];
+		mNonConstraintRowIslandIndexEnds = new uint32[MaxIslands()];
 
 
 
@@ -60,6 +68,7 @@ namespace vx {
 	void IslandCoordinator::PrepareIslands(uint32 body_count)
 	{
 		VX_PROFILE_FUNCTION();
+		//// active bodies most initially point to itself
 		for (uint32 i = 0; i < body_count; ++i)
 			mActiveBodyLinkIndices[i] = i;
 
@@ -141,7 +150,7 @@ namespace vx {
 
 	void IslandCoordinator::LinkContactConstraint(uint32 constraint_idx, uint32 min_active_body_idx)
 	{
-		VX_ASSERT(constraint_idx < mMaxContactConstraint);
+		VX_ASSERT(constraint_idx < mMaxContactConstraints);
 		VX_ASSERT(min_active_body_idx != Body::kInvalidActiveIdx);
 
 		atomic::Max(mValidateStepMaxConstraint, constraint_idx + 1);
@@ -293,8 +302,15 @@ namespace vx {
 
 			const BodyID& body_id = body_manager.GetActiveBodyID(i);
 			mBodyIDIslands[write_spendle] = body_id;
-			mSolverBodyIndexIslands[write_spendle] = constraint_solver.TryGetSolverBodyIndex(body_id);
-			//VX_ASSERT(mSolverBodyIndexIslands[write_spendle].IsValid());
+			SolverBodyIndex solver_body_idx = constraint_solver.TryGetSolverBodyIndex(body_id);
+			mSolverBodyIndexIslands[write_spendle] = solver_body_idx;
+			/// NB: no assert on the solver body index - kInvalidIndex is a legitimate 
+			/// value here. Active bodies participate in island construction (for 
+			/// island normalisation and sleep management) regardless of constraints, 
+			/// but a body only gets a solver body if a constraint references it. 
+			/// Unconstrained bodies never enter the solver stage, so their index stays
+			/// invalid. Validity is asserted at the point of use instead (constraint toe setup)
+			/// no oat the point of write.
 			write_spendle++;
 
 		}
@@ -367,21 +383,100 @@ namespace vx {
 		}
 
 
+
+		/// write into the predefined slot 
+		/// write spindle aalredty has the startig slot for constraint island ]
+		/// inside the linear buffer
+		/// ^ o o o ^ o o o o o o o ^ o o o 
+		/// 1       2               3 
+		/// the spinndle move as new constriant idx as been assigned (write_spidnle++)
+		/// 
+		/// DEBUG SOLT THAT ALREADY BEEN WRITTEN FOR DEBUGGING 
+		std::vector<uint8>written_slot(constraint_count, 0u);
+		std::vector<uint32>old_constraint_indices(constraint_count);
+		uint32 max_slots = 0;
 		for (uint32 constraint_idx = 0; constraint_idx < constraint_count; ++constraint_idx)
 		{
-
 			uint32 constraint_body_idx = mContactConstraintBodyLinkIndices[constraint_idx];
 			uint32 active_body_idx_island = i_temp_active_bodies_island_indices[constraint_body_idx];
 
 			uint32& write_spendle = island_start_write[active_body_idx_island];
 
+			VX_ASSERT(write_spendle < constraint_count); ///logical bound
+			VX_ASSERT(write_spendle < mMaxContactConstraints); /// buffer bound
+
+
+			///DEBUG
+			VX_ASSERT(active_body_idx_island < island_count);
+			VX_ASSERT(constraint_idx != constraint_count); //tautology 
+			VX_ASSERT(write_spendle < constraint_count);
+			///debug for write overlaps, 
+			///we need to prevent solt is been overwritten (write only once)
+			VX_ASSERT(written_slot[write_spendle] == 0u);
+			written_slot[write_spendle] += 1u;
+			if (max_slots < write_spendle)
+				max_slots = write_spendle;
+
+			VX_ASSERT(constraint_idx < constraint_count);
+			///DEBUG
+
 			mConstraintIndicesIslands[write_spendle] = constraint_idx;
 			write_spendle++; ///increment island write spendle
 		}
+		///DEBUG
+		/// ensure that all slots when updated and written into 
+		for (const auto& slot : written_slot)
+			VX_ASSERT(slot != 0u);
+		///DEBUG
+		//if (mConstraintIndicesIslands[mMaxBodies] != 0xDEADBEEF)
+		//	VX_LOG_DEBUG(mConstraintIndicesIslands[mMaxBodies]);
+		//VX_ASSERT(mConstraintIndicesIslands[mMaxBodies] == 0xDEADBEEF);
 
 		/// update constraiunt end with island incremneted write
 		for (uint32 i = 0; i < island_count; ++i)
 			mConstraintIslandIndexEnds[i] = island_start_write[i];
+
+		////quick validation
+		///count how many island contact constraints  are over the constraint count 
+		size_t invalid_contact_constraint_count = 0;
+		for (uint32 contact_idx_offset = 0; contact_idx_offset < constraint_count; ++contact_idx_offset)
+		{
+			uint32 idx = mConstraintIndicesIslands[contact_idx_offset];
+			VX_ASSERT(contact_idx_offset != constraint_count);
+			if (idx >= constraint_count)
+			{
+				VX_LOG_DEBUG("contact island offset ",
+					contact_idx_offset, ";idx ", idx, ";num of constraints ", constraint_count, 
+					";max slot written ", max_slots);
+				invalid_contact_constraint_count += idx;
+			}
+		}
+
+		/// DEBUG 
+		/// if at least a slot is invallide dump 
+		/// constrsint indeice
+		/// 
+		if(invalid_contact_constraint_count != 0)
+		{
+			VX_LOG_DEBUG("===========================================================================");
+			int split_dump = 0;
+			for (uint32 contact_idx_offset = 0; contact_idx_offset < constraint_count; ++contact_idx_offset)
+			{
+				uint32 idx = mConstraintIndicesIslands[contact_idx_offset];
+				idx = written_slot[contact_idx_offset];
+				idx = old_constraint_indices[contact_idx_offset];
+				std::cout << idx;
+				split_dump++;
+				if (!(split_dump % 10))
+					std::cout << "\n";
+				else
+					std::cout << " | ";
+			}
+		}
+		/// DEBUG 
+		
+		VX_ASSERT(invalid_contact_constraint_count == 0);
+
 
 
 		//// Validate; get constraint from contact constrain solver then get body a then gets its island if it matches 
@@ -409,6 +504,7 @@ namespace vx {
 		//technically this is constraint row
 		uint32* constraint_per_island = reinterpret_cast<uint32*>(scratchAllocator->Allocate(sizeof(uint32) * island_count));
 
+		/// init to prevet garabe data not all islnd contains non contact constraints
 		std::memset(constraint_per_island, 0, island_count * sizeof(ConstraintRowEdge));
 
 		/// derive constraint island slot from bodies idx 
@@ -520,6 +616,9 @@ namespace vx {
 		uint32 start_idx = (island_idx != 0) ? mBodyIDPerIslandIndexEnds[island_idx - 1] : 0;
 		uint32 end_idx = mBodyIDPerIslandIndexEnds[island_idx];
 
+		///might want to be able to return {p, p} instead of {null, null} if empty but have overlap pointer
+		if (start_idx == end_idx) return IslandRange<BodyID>(nullptr, nullptr);
+
 		return IslandRange<BodyID>(
 			&mBodyIDIslands[start_idx], 
 			&mBodyIDIslands[end_idx]
@@ -530,6 +629,9 @@ namespace vx {
 	{
 		uint32 start_idx = (island_idx != 0) ? mBodyIDPerIslandIndexEnds[island_idx - 1] : 0;
 		uint32 end_idx = mBodyIDPerIslandIndexEnds[island_idx];
+
+		///might want to be able to return {p, p} instead of {null, null} if empty but have overlap pointer
+		if (start_idx == end_idx) return IslandRange<SolverBodyIndex>(nullptr, nullptr);
 
 		return IslandRange<SolverBodyIndex>(
 			&mSolverBodyIndexIslands[start_idx],
@@ -543,6 +645,9 @@ namespace vx {
 		uint32 start_idx = (island_idx != 0) ? mConstraintIslandIndexEnds[island_idx - 1] : 0;
 		uint32 end_idx = mConstraintIslandIndexEnds[island_idx];
 
+		///might want to be able to return {p, p} instead of {null, null} if empty but have overlap pointer
+		if (start_idx == end_idx) return IslandRange<uint32>(nullptr, nullptr);
+
 		return IslandRange<uint32>(
 			&mConstraintIndicesIslands[start_idx],
 			&mConstraintIndicesIslands[end_idx]
@@ -555,17 +660,141 @@ namespace vx {
 		uint32 start_idx = (island_idx != 0) ? mNonConstraintRowIslandIndexEnds[island_idx - 1] : 0;
 		uint32 end_idx = mNonConstraintRowIslandIndexEnds[island_idx];
 
+		///might want to be able to return {p, p} instead of {null, null} if empty but have overlap pointer
+		if (start_idx == end_idx) return IslandRange<uint32>(nullptr, nullptr);
+
 		return IslandRange<uint32>(
 			&mNonConstactConstraintRowIndicesIslands[start_idx],
 			&mNonConstactConstraintRowIndicesIslands[end_idx]
 		);
 	}
 
+	template<typename T>
+	void PrintOz(const uint32 island_count, const uint32 total_in_island, const T* elem_buffer,
+		std::function<IslandCoordinator::IslandRange<T>(uint32)> get_elem_island_range)
+	{
+		StackString<2056> txt("[");
+		txt << "[count:" << total_in_island << "| ";
+		for (size_t elem_island_idx = 0;
+			elem_island_idx < total_in_island;
+			++elem_island_idx)
+		{
+			if constexpr (std::is_arithmetic_v<T>)
+				txt << " " << elem_buffer[elem_island_idx];
+			else if constexpr (std::is_same_v<T, BodyID>)
+				txt << " " << elem_buffer[elem_island_idx].Idx();
+			else if constexpr (std::is_same_v<T, SolverBodyIndex>)
+				txt << " " << elem_buffer[elem_island_idx].Value();
+			else
+				VX_ASSERT(false);
+		}
+		txt << "]";
+		VX_LOG_INFO(txt);
+
+		for (size_t island_idx = 0;
+			island_idx < size_t(island_count); ++island_idx)
+		{
+			txt.Clear();
+			txt << "[";
+			IslandCoordinator::IslandRange<T> elem_island = get_elem_island_range(uint32(island_idx));
+			txt << island_idx << "(size:" << elem_island.Size() << ")|";
+
+			if constexpr (std::is_arithmetic_v<T>)
+			{
+				for (uint32 elem_idx_offset = 0;
+					elem_idx_offset < elem_island.Size(); ++elem_idx_offset)
+					txt << " " << elem_island[elem_idx_offset];
+
+				if (elem_island.Size() > 0)
+				{
+					txt << "]";
+					txt << "\tfirst:" << *elem_island.first;
+					txt << ",last v:" << *(elem_island.last - 1);
+					txt << ",end:" << *(elem_island.last);
+				}
+				else
+					txt << " -]\tfirst: null,last:null";
+			}
+			else if constexpr (std::is_same_v<T, BodyID>)
+			{
+				for (uint32 body_idx_offset = 0;
+					body_idx_offset < elem_island.Size(); ++body_idx_offset)
+					txt << " " << elem_island[body_idx_offset].Idx();
+
+				txt << "]";
+				txt << "\tfirst:" << elem_island.first->Idx();
+				txt << ",last v:" << (elem_island.last - 1)->Idx();
+				txt << ",end:" << (elem_island.last)->Idx();
+			}
+			else if constexpr (std::is_same_v<T, SolverBodyIndex>)
+			{
+				for (uint32 body_idx_offset = 0;
+					body_idx_offset < elem_island.Size(); ++body_idx_offset)
+					txt << " " << elem_island[body_idx_offset].Value();
+
+				txt << "]";
+				txt << "\tfirst:" << elem_island.first->Value();
+				txt << ",last v:" << (elem_island.last - 1)->Value();
+				txt << ",end:" << (elem_island.last)->Value();
+			}
+			else
+				VX_ASSERT(false);
+
+
+
+			VX_LOG_INFO(txt);
+		}
+
+	}
+
+
+	void IslandCoordinator::LogIslandProfiles(uint32 contact_constraint_count, 
+		uint32 island_bodies_count, uint32 /*noncontact_count*/) const
+	{
+		VX_LOG_DEBUG("======================================================");
+		VX_LOG_DEBUG("Contact island");
+		VX_LOG_DEBUG("======================================================");
+		
+		PrintOz<uint32>(mIslandCount, contact_constraint_count, ConstraintIndicesIslands(),
+			[this](uint32 idx) {
+				return IslandCoordinator::ContactConstraintIndicesIslandRange(idx); 
+			}
+		);
+
+		VX_LOG_DEBUG("======================================================");
+		VX_LOG_DEBUG("Bodies to island");
+		VX_LOG_DEBUG("======================================================");
+		
+		PrintOz<BodyID>(mIslandCount, island_bodies_count, BodyIDIslands(),
+			[this](uint32 idx) {
+				return IslandCoordinator::IslandBodyIDsRange(idx);
+			});
+
+		VX_LOG_DEBUG("======================================================");
+		VX_LOG_DEBUG("SolverBody island");
+		VX_LOG_DEBUG("======================================================");
+		
+		PrintOz<SolverBodyIndex>(mIslandCount, island_bodies_count, SolverBodyIndexIslands(),
+			[this](uint32 idx) {
+			return IslandCoordinator::IslandSolverBodyIndicesRange(idx);
+
+		});
+
+		//VX_LOG_DEBUG("======================================================");
+		//VX_LOG_DEBUG("Non contact island");
+		//VX_LOG_DEBUG("======================================================");
+		
+		//PrintOz(mIslandCount, noncontact_count, BodyIDIslands(),
+		//	{ IslandCoordinator::IslandBodyIDsRange });
+
+
+	}
+
 
 	////////////////////////////////////////////////////////////////////////////////////////////////////////
 	// SPLITTER :: ISLANDSPLITBIN
 	////////////////////////////////////////////////////////////////////////////////////////////////////////
-	IslandCoordinator::Splitter::EStatus IslandCoordinator::Splitter::IslandSplitBins::NextConstactConstraintBatchRange(
+	IslandCoordinator::Splitter::Status IslandCoordinator::Splitter::IslandSplitBins::NextConstactConstraintBatchRange(
 		uint32& o_contact_start, uint32& o_contact_end,
 		uint32& o_noncontact_start, uint32& o_noncontact_end, int& first_iteration, uint32& debug_bin)
 	{
@@ -578,7 +807,7 @@ namespace vx {
 		///was this island splitted and
 		/// no bin so determine as complete
 		if ((mNumActiveBins <= 0 && mBins[kMaxBin].TotalConstraintCount() <= 0) || mComplete.load(std::memory_order_relaxed))
-			return EStatus::Complete;
+			return Status::Complete;
 
 		///
 		//uint64 curr_bin_next = mCurrBinNext.load(std::memory_order_acquire);
@@ -605,9 +834,9 @@ namespace vx {
 		//	/// this is only true, if mtotalBathProcess is [0, sum bin constraint)
 		//	/// but in occur state it is reset
 		//	//if (mTotalBatchProcessed.load(std::memory_order_acquire) >= bin_range.TotalConstraintCount())
-		//		//return EStatus::Complete;
+		//		//return Status::Complete;
 
-		//	return EStatus::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
+		//	return Status::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
 		//}
 
 
@@ -639,13 +868,13 @@ namespace vx {
 		//			first_iteration = mIterations;
 
 		//			/// retrieved 
-		//			return EStatus::RetrievedBatch;
+		//			return Status::RetrievedBatch;
 		//		}
 		//		
 		//		//// another thread beat us
 		//	}
 		//	//// another thread beat us
-		//	return EStatus::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
+		//	return Status::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
 		//}
 
 
@@ -695,9 +924,9 @@ namespace vx {
 		//	first_iteration = mIterations;
 
 		//	/// retrieved 
-		//	return EStatus::RetrievedBatch;
+		//	return Status::RetrievedBatch;
 		//}
-		//return EStatus::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
+		//return Status::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
 
 
 
@@ -719,7 +948,7 @@ namespace vx {
 			/// so next bin wouldnt be available
 			/// 
 			if (mComplete.load(std::memory_order_relaxed))
-				return EStatus::Complete;
+				return Status::Complete;
 
 			uint64 curr_bin_next = mCurrBinNext.load(std::memory_order_acquire);
 
@@ -733,7 +962,7 @@ namespace vx {
 
 			uint32 total_bin_count_offset = Max(bin_range.NumContactConstraint(), bin_range.NumNonContactConstraint());
 			if (next_batch == total_bin_count_offset)
-				return EStatus::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
+				return Status::WaitingForBatches; /// a thread is working on the bin; just wait and pick other batches from a different island if available
 
 			///been spinnging a fail
 			/// Only retry; parallel bin,
@@ -766,12 +995,12 @@ namespace vx {
 						first_iteration = mIterations;
 
 						/// retrieved 
-						return EStatus::RetrievedBatch;
+						return Status::RetrievedBatch;
 					}
 					//// another thread beat us
 				}
 				//// another thread beat us
-				return EStatus::WaitingForBatches; 
+				return Status::WaitingForBatches; 
 			}
 
 			///we are going to grab a batch of contact and non contact
@@ -819,12 +1048,12 @@ namespace vx {
 				first_iteration = mIterations;
 
 				/// retrieved 
-				return EStatus::RetrievedBatch;
+				return Status::RetrievedBatch;
 			}
 			/// soft check to end loop, if bin batches as been exhausted
 			/// and prevent spinning, trying next bin if other threads submits immediatly 
 			else if((next_batch + batch_size) >= total_bin_count_offset)
-				return EStatus::WaitingForBatches;
+				return Status::WaitingForBatches;
 
 		}
 	}
@@ -958,12 +1187,12 @@ namespace vx {
 	////////////////////////////////////////////////////////////////////////////////////////////////////////
 
 
-	IslandCoordinator::Splitter::EStatus IslandCoordinator::Splitter::NextConstactConstraintBatchRange(uint32& split_island_idx, uint32 island_count, IslandRange<uint32>& island_contact_range, IslandRange<uint32>& island_noncontact_range, int& batch_first_iteration, uint32& debug_bin, const uint32* sorted_island_indices)
+	IslandCoordinator::Splitter::Status IslandCoordinator::Splitter::NextConstactConstraintBatchRange(uint32& split_island_idx, uint32 island_count, IslandRange<uint32>& island_contact_range, IslandRange<uint32>& island_noncontact_range, int& batch_first_iteration, uint32& debug_bin, const uint32* sorted_island_indices)
 	{
 		bool complete = true;
 
 		if (mStepLargeIslandCount <= 0)
-			return EStatus::Complete;
+			return Status::Complete;
 
 		uint32 large_island_found = 0;
 
@@ -985,15 +1214,15 @@ namespace vx {
 			uint32 noncontact_start_offset;
 			uint32 noncontact_end_offset;
 
-			EStatus status = mIslandSplitBins2[island_idx].NextConstactConstraintBatchRange(contact_start_offset, contact_end_offset, noncontact_start_offset, noncontact_end_offset, batch_first_iteration, debug_bin);
+			Status status = mIslandSplitBins2[island_idx].NextConstactConstraintBatchRange(contact_start_offset, contact_end_offset, noncontact_start_offset, noncontact_end_offset, batch_first_iteration, debug_bin);
 			switch (status)
 			{
-			case EStatus::Complete:
+			case Status::Complete:
 				break;
-			case EStatus::WaitingForBatches:
+			case Status::WaitingForBatches:
 				complete = false;
 				break;
-			case EStatus::RetrievedBatch:
+			case Status::RetrievedBatch:
 
 			{
 				split_island_idx = island_idx;
@@ -1047,7 +1276,7 @@ namespace vx {
 				//uint32 constraint_offset_count = contact_end_offset - contact_start_offset;
 				//VX_ASSERT(constraint_offset_count == (island_contact_range.Valid() ? island_contact_range.Size() : 0));
 				//VX_ASSERT(island_contact_range.Size() == 2);
-				return EStatus::RetrievedBatch;
+				return Status::RetrievedBatch;
 
 			}
 			break;
@@ -1055,7 +1284,7 @@ namespace vx {
 		}
 
 		//failed to find a splitted island 
-		return complete ? EStatus::Complete : EStatus::WaitingForBatches;
+		return complete ? Status::Complete : Status::WaitingForBatches;
 	}
 
 	void IslandCoordinator::Splitter::MarkConstactConstraintBatchRangeComplete(uint32 island_idx, uint32 process_count, uint32 velocity_iteration, bool& last_iteration, uint32 debug_bin)
@@ -1089,7 +1318,7 @@ namespace vx {
 
 
 		//IslandRange<BodyID> _island_bodies = island_coord.IslandBodyIDsRange(island_idx);
-		//for (const BodyID* body_id = _island_bodies.begin; body_id < _island_bodies.end; ++body_id)
+		//for (const BodyID* body_id = _island_bodies.first; body_id < _island_bodies.end; ++body_id)
 		//	mBodyBinMasks[body_manager->GetBody(*body_id).GetIndexInActiveBodies()] = 0;
 
 		mStepLargeIslandCount = 0;
@@ -1155,6 +1384,7 @@ namespace vx {
 #endif // !VX_DEBUG_SPLITTER
 	}
 
+	
 	void IslandCoordinator::Splitter::SplitIsland(uint32 island_idx, const IslandCoordinator& island_coord, 
 		const class ContactConstraintSolver* contact_coord, const class ConstraintSolver* constraint_solver, 
 		class BodyManager* body_manager, ScratchAllocator* scratch_allocator)
@@ -1191,13 +1421,13 @@ namespace vx {
 		//mBodyBinMasks.resize(body_manager->GetNumActiveBodies(), 0);
 
 		IslandRange<BodyID> _island_bodies = island_coord.IslandBodyIDsRange(island_idx);
-		for (const BodyID* body_id = _island_bodies.begin; body_id < _island_bodies.end; ++body_id)
+		for (const BodyID* body_id = _island_bodies.first; body_id < _island_bodies.last; ++body_id)
 			mBodyBinMasks[body_manager->GetBody(*body_id).GetIndexInActiveBodies()] = 0;
 
 
 
 		/// go through island contact constraint
-		for (const uint32* contact_idx = contact_island.begin; contact_idx < contact_island.end; ++contact_idx)
+		for (const uint32* contact_idx = contact_island.first; contact_idx < contact_island.last; ++contact_idx)
 		{
 			const auto& constraint = contact_coord->GetContactConstraint(*contact_idx);
 
@@ -1214,7 +1444,7 @@ namespace vx {
 
 		/// 
 		/// go through island non contact constraint ///later its better to get actual constraint
-		for (const uint32* non_contact_idx = non_contact_island.begin; non_contact_idx < non_contact_island.end; ++non_contact_idx)
+		for (const uint32* non_contact_idx = non_contact_island.first; non_contact_idx < non_contact_island.last; ++non_contact_idx)
 		{
 			const Body* bodyA = nullptr, *bodyB = nullptr;
 			constraint_solver->AttemptGetLinear1DRowBodies(body_manager, *non_contact_idx, bodyA, bodyB);
@@ -1238,7 +1468,7 @@ namespace vx {
 			//split_bins.mNonConstraintIndicesBins[i].clear();
 		}
 
-		for (const BodyID* body_id = _island_bodies.begin; body_id < _island_bodies.end; ++body_id)
+		for (const BodyID* body_id = _island_bodies.first; body_id < _island_bodies.last; ++body_id)
 		{
 			Body& body = body_manager->GetBody(*body_id);
 			body.mIslandConstraintGroupMask = mBodyBinMasks[body.GetIndexInActiveBodies()];
@@ -1492,7 +1722,7 @@ namespace vx {
 		scratch_allocator->Free(non_contact_non_parallel_buff, sizeof(uint32)* non_contact_constraint_count);
 		scratch_allocator->Free(temp_non_parallel_buff, sizeof(uint32)* contact_constraint_count);
 	}
-
+#pragma optimize("",on)
 
 	unsigned int IslandCoordinator::Splitter::SplitParticipatingBodies(uint32 body_active_idxA, uint32 body_active_idxB)
 	{

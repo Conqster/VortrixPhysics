@@ -21,7 +21,7 @@ public:
 //private:
 //	struct CacheData
 //	{
-//		vx::ECombineMode restitutionCombine;
+//		vx::CombineMode restitutionCombine;
 //		uint32_t velocityIterations = 10;
 //	};
 //	CacheData mCacheData;

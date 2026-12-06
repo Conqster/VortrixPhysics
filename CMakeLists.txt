@@ -157,15 +157,15 @@ set(ASAN_DLL "${MSVC_DIR}/clang_rt.asan_dynamic-x86_64.dll")
 
 #copy require data to output directory
 add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
-	#assets 
+	#Assets 
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
-	"${PROJECT_SOURCE_DIR}/assets/"
-	"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>/assets"
+	"${PROJECT_SOURCE_DIR}/Assets/"
+	"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>/Assets"
 	
 	
 	#dlls
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
-	"${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
+	"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
 	"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>"
 	
 	
@@ -178,7 +178,7 @@ add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
 	$<$<CONFIG:ReleaseASan>:${ASAN_DLL}>
 	$<$<CONFIG:ReleaseASan>:$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>>
 	
-	COMMENT "Depolying assets and DLLs to output directory"
+	COMMENT "Depolying Assets and DLLs to output directory"
 	)
 
 

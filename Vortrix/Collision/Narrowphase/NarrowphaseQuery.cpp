@@ -24,29 +24,29 @@ namespace vx {
 
 	NarrowphaseQuery::NarrowphaseQuery()
 	{
-		mDispatcher.Register(EShapeType::Sphere, EShapeType::Sphere, &Narrowphase::SphereVsSphere);
+		mDispatcher.Register(ShapeType::Sphere, ShapeType::Sphere, &Narrowphase::SphereVsSphere);
 
-		mDispatcher.Register(EShapeType::Sphere, EShapeType::Plane, &Narrowphase::SphereVsPlane);
-		mDispatcher.Register(EShapeType::Plane, EShapeType::Sphere, &CollisionDispatcher::SwappedRef<Narrowphase::SphereVsPlane>);
+		mDispatcher.Register(ShapeType::Sphere, ShapeType::Plane, &Narrowphase::SphereVsPlane);
+		mDispatcher.Register(ShapeType::Plane, ShapeType::Sphere, &CollisionDispatcher::SwappedRef<Narrowphase::SphereVsPlane>);
 
-		mDispatcher.Register(EShapeType::Box, EShapeType::Plane, &Narrowphase::BoxVsPlane);
-		mDispatcher.Register(EShapeType::Plane, EShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsPlane>);
+		mDispatcher.Register(ShapeType::Box, ShapeType::Plane, &Narrowphase::BoxVsPlane);
+		mDispatcher.Register(ShapeType::Plane, ShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsPlane>);
 
-		mDispatcher.Register(EShapeType::Box, EShapeType::Sphere, &Narrowphase::BoxVsSphere);
-		mDispatcher.Register(EShapeType::Sphere, EShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsSphere>);
+		mDispatcher.Register(ShapeType::Box, ShapeType::Sphere, &Narrowphase::BoxVsSphere);
+		mDispatcher.Register(ShapeType::Sphere, ShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsSphere>);
 
-		mDispatcher.Register(EShapeType::Box, EShapeType::Box, &Narrowphase::BoxVsBox);
+		mDispatcher.Register(ShapeType::Box, ShapeType::Box, &Narrowphase::BoxVsBox);
 
-		mDispatcher.Register(EShapeType::Capsule, EShapeType::Plane, &Narrowphase::CapsuleVsPlane);
-		mDispatcher.Register(EShapeType::Plane, EShapeType::Capsule, &CollisionDispatcher::SwappedRef<Narrowphase::CapsuleVsPlane>);
+		mDispatcher.Register(ShapeType::Capsule, ShapeType::Plane, &Narrowphase::CapsuleVsPlane);
+		mDispatcher.Register(ShapeType::Plane, ShapeType::Capsule, &CollisionDispatcher::SwappedRef<Narrowphase::CapsuleVsPlane>);
 
-		mDispatcher.Register(EShapeType::Capsule, EShapeType::Sphere, &Narrowphase::CapsuleVsSphere);
-		mDispatcher.Register(EShapeType::Sphere, EShapeType::Capsule, &CollisionDispatcher::SwappedRef<Narrowphase::CapsuleVsSphere>);
+		mDispatcher.Register(ShapeType::Capsule, ShapeType::Sphere, &Narrowphase::CapsuleVsSphere);
+		mDispatcher.Register(ShapeType::Sphere, ShapeType::Capsule, &CollisionDispatcher::SwappedRef<Narrowphase::CapsuleVsSphere>);
 
-		mDispatcher.Register(EShapeType::Capsule, EShapeType::Capsule, &Narrowphase::CapsuleVsCapsule);
+		mDispatcher.Register(ShapeType::Capsule, ShapeType::Capsule, &Narrowphase::CapsuleVsCapsule);
 
-		mDispatcher.Register(EShapeType::Box, EShapeType::Capsule, &Narrowphase::BoxVsCapsule);
-		mDispatcher.Register(EShapeType::Capsule, EShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsCapsule>);
+		mDispatcher.Register(ShapeType::Box, ShapeType::Capsule, &Narrowphase::BoxVsCapsule);
+		mDispatcher.Register(ShapeType::Capsule, ShapeType::Box, &CollisionDispatcher::SwappedRef<Narrowphase::BoxVsCapsule>);
 	}
 
 	bool NarrowphaseQuery::ProcessPairAndTrySetupContactConstraint(const Body* a, const Body* b, ContactConstraintSolver& contact_solver, SimStep* io_step)
@@ -55,8 +55,8 @@ namespace vx {
 		BodySimStats& body_a_stat = io_step->mPhysicsStepContext->bodyManager->GetBodySimStats(*a);
 		BodySimStats& body_b_stat = io_step->mPhysicsStepContext->bodyManager->GetBodySimStats(*b);
 
-		body_a_stat.phase |= EBodySimphaseFlags::InNarrowphase;
-		body_b_stat.phase |= EBodySimphaseFlags::InNarrowphase;
+		body_a_stat.phase |= BodySimphaseFlags::InNarrowphase;
+		body_b_stat.phase |= BodySimphaseFlags::InNarrowphase;
 
 		if (a != nullptr && b != nullptr)
 		{
@@ -74,12 +74,12 @@ namespace vx {
 				contact_solver.SetupContactConstraint(manifold);
 
 				//later move in collision fn when check if static
-				body_a_stat.phase |= EBodySimphaseFlags::IsColliding;
-				body_b_stat.phase |= EBodySimphaseFlags::IsColliding;
+				body_a_stat.phase |= BodySimphaseFlags::IsColliding;
+				body_b_stat.phase |= BodySimphaseFlags::IsColliding;
 
 				BodySimStats* colliding_static_stat = (b->IsStatic()) ? &body_a_stat : (a->IsStatic()) ? &body_b_stat : nullptr;
 
-				(colliding_static_stat != nullptr) ? (colliding_static_stat->phase |= EBodySimphaseFlags::IsTouchingStatic) : EBodySimphaseFlags::None;
+				(colliding_static_stat != nullptr) ? (colliding_static_stat->phase |= BodySimphaseFlags::IsTouchingStatic) : BodySimphaseFlags::None;
 
 				return true;
 			}

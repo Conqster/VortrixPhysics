@@ -68,7 +68,7 @@ namespace vx
 	};
 
 
-	enum class EBodyColourMode : int8
+	enum class BodyColourMode : int8
 	{
 		Instances,		/// random per instance
 		MotionState,	/// Dynamic -> yellow/oragne ; Sleeping -> dull red ; Static -> grey ; Kinematic -> blue
@@ -163,8 +163,8 @@ namespace vx
 		float baumgarte = 0.2f;// 0.2f;
 		float positionCorrectionBodyLimitScale = 0.8f;
 
-		ECombineMode frictionCombineMode = ECombineMode::SquareRoot;
-		ECombineMode restitutionCombineMode = ECombineMode::Maximum;
+		CombineMode frictionCombineMode = CombineMode::SquareRoot;
+		CombineMode restitutionCombineMode = CombineMode::Maximum;
 	};
 
 
@@ -186,7 +186,7 @@ namespace vx
 
 
 
-	enum EBroadphaseDrawFlag : uint8
+	enum class BroadphaseDrawFlag : uint8
 	{
 		None = 0,
 		InternalNodes = Bit8(0),
@@ -196,33 +196,33 @@ namespace vx
 		All = InternalNodes | LeafNodes
 	};
 
-	inline EBroadphaseDrawFlag operator|(EBroadphaseDrawFlag lhs, EBroadphaseDrawFlag rhs)
+	inline BroadphaseDrawFlag operator|(BroadphaseDrawFlag lhs, BroadphaseDrawFlag rhs)
 	{
-		using underlying_t = std::underlying_type_t<EBroadphaseDrawFlag>;
-		return static_cast<EBroadphaseDrawFlag>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
+		using underlying_t = std::underlying_type_t<BroadphaseDrawFlag>;
+		return static_cast<BroadphaseDrawFlag>(static_cast<underlying_t>(lhs) | static_cast<underlying_t>(rhs));
 	}
 
-	inline EBroadphaseDrawFlag operator|=(EBroadphaseDrawFlag& lhs, EBroadphaseDrawFlag rhs)
+	inline BroadphaseDrawFlag operator|=(BroadphaseDrawFlag& lhs, BroadphaseDrawFlag rhs)
 	{
 		lhs = lhs | rhs;
 		return lhs;
 	}
 
 	//to remove a flag NOT
-	constexpr EBroadphaseDrawFlag operator ~(EBroadphaseDrawFlag flag) { return EBroadphaseDrawFlag(~vx::uint32(flag)); }
-	constexpr EBroadphaseDrawFlag operator ^(EBroadphaseDrawFlag lhs, EBroadphaseDrawFlag rhs)
+	constexpr BroadphaseDrawFlag operator ~(BroadphaseDrawFlag flag) { return BroadphaseDrawFlag(~vx::uint32(flag)); }
+	constexpr BroadphaseDrawFlag operator ^(BroadphaseDrawFlag lhs, BroadphaseDrawFlag rhs)
 	{
-		return EBroadphaseDrawFlag(uint32(lhs) ^ (rhs));
+		return BroadphaseDrawFlag(uint8(lhs) ^ uint8(rhs));
 	}
 
-	constexpr EBroadphaseDrawFlag& operator ^= (EBroadphaseDrawFlag& io_lhs, EBroadphaseDrawFlag rhs)
+	constexpr BroadphaseDrawFlag& operator ^= (BroadphaseDrawFlag& io_lhs, BroadphaseDrawFlag rhs)
 	{
 		io_lhs = io_lhs ^ rhs;
 		return io_lhs;
 	}
 
 
-	VX_INLINE bool Contains(EBroadphaseDrawFlag dof, EBroadphaseDrawFlag flag)
+	VX_INLINE bool Contains(BroadphaseDrawFlag dof, BroadphaseDrawFlag flag)
 	{
 		return (uint8(dof) & uint8(flag)) != 0;
 	}
@@ -232,7 +232,7 @@ namespace vx
 		/// broadphase
 		//bool drawBVHNodes = false;
 		//bool drawOnlyBVHLeafNodeBounds = false;
-		EBroadphaseDrawFlag braodphaseFlags = EBroadphaseDrawFlag::None;
+		BroadphaseDrawFlag braodphaseFlags = BroadphaseDrawFlag::None;
 
 		/// narrowphase
 		bool drawContacts = false;
@@ -263,7 +263,7 @@ namespace vx
 		float drawPerIslandConstraintGroupColourAlpha = 1.0f;
 		
 		/// bodies
-		EBodyColourMode bodyColourMode = EBodyColourMode::MotionState;
+		BodyColourMode bodyColourMode = BodyColourMode::MotionState;
 		//bool drawBounds = false; //for drawAABB, drawOBB
 		bool drawAABB = false;
 		bool drawOBB = false;

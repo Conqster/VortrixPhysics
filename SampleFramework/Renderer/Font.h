@@ -39,7 +39,7 @@ public:
 
 	void DrawText3D(const std::string_view& text, const vx::Vec3& pos,
 		const vx::Vec3& rt, const vx::Vec3& up,
-		float scale, const vx::Colour& col, ETextAlignment text_alignment);
+		float scale, const vx::Colour& col, TextAlignment text_alignment);
 
 
 	void DrawFrame();
@@ -56,7 +56,7 @@ private:
 
 	void CreateVertexBuffer();
 
-	template<ETextAlignment TextAlign>
+	template<TextAlignment TextAlign>
 	void CreateString(const std::string_view& text, const vx::Vec3& pos, const vx::Vec3& rt,
 						const vx::Vec3& up, float scale, const vx::Colour& col);
 

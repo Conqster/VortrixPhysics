@@ -30,18 +30,18 @@ namespace vx {
 	{
 	public:
 		explicit BoxShape(float h_xyz) :
-			Shape(EShapeType::Box), mHalfExtent(h_xyz) {
+			Shape(ShapeType::Box), mHalfExtent(h_xyz) {
 		}
 		explicit BoxShape(float hx, float hy, float hz) :
-			Shape(EShapeType::Box), mHalfExtent(hx, hy, hz) {
+			Shape(ShapeType::Box), mHalfExtent(hx, hy, hz) {
 		}
 
 		explicit BoxShape(const Vec3& half_extents) :
-			Shape(EShapeType::Box), mHalfExtent(half_extents) {
+			Shape(ShapeType::Box), mHalfExtent(half_extents) {
 		}
 
 		explicit BoxShape(const BoxShapeSettings& settings) :
-			Shape(EShapeType::Box, settings), mHalfExtent(settings.mHalfExtent) {
+			Shape(ShapeType::Box, settings), mHalfExtent(settings.mHalfExtent) {
 		}
 
 		static constexpr const char* GetDebugName() { return "Box"; }

@@ -7,6 +7,8 @@
 
 #include "ConstraintSolver.h"
 
+#define VX_DEBUG_ISLAND
+
 namespace vx {
 
 
@@ -44,6 +46,11 @@ namespace vx {
 		~IslandCoordinator();
 
 		void Init(uint32 max_bodies, uint32 max_contact_constraint, uint32 max_noncontact_constraint);
+
+
+		VX_INLINE uint32 MaxIslands() { VX_ASSERT(mMaxBodies != 0xffffffff); return mMaxBodies; }
+		VX_INLINE uint32 MaxTotalBodies() { VX_ASSERT(mMaxBodies != 0xffffffff); return mMaxBodies; }
+		VX_INLINE uint32 MaxTotalContactConstraints() { VX_ASSERT(mMaxContactConstraints != 0xffffffff); return mMaxContactConstraints; }
 
 		void PrepareIslands(uint32 body_count);
 
@@ -88,21 +95,50 @@ namespace vx {
 		template<typename T>
 		struct IslandRange
 		{
-			IslandRange(const T* _begin, const T* _end) : begin(_begin), end(_end) {}
-			const T* begin; ///inclusive
-			const T* end; ///inclusive
+			IslandRange(const T* _begin, const T* _end) : first(_begin), last(_end) {}
+			/// [first,last)
+			const T* first; ///inclusive
+			/// [first,last)
+			const T* last; ///exclusive
+
+
+			bool IsNull() const
+			{
+				return first == nullptr &&
+					last == nullptr;
+			}
+
+			bool Empty() const { return IsNull(); }
 
 			bool Valid() const
 			{
-				return begin != nullptr &&
-					end != nullptr;//&&
-					//end > begin; //
+				/// actual a null is still a valid 
+				/// it meaans an empty range
+				/// 
+				/// an actuall bug is if one is null
+				return !IsNull();//&&
+					//end > first; //
 			}
 			uint32 Size() const
 			{
-				VX_ASSERT(Valid());
-				return static_cast<uint32>(end - begin);
+				if (IsNull()) return 0;
+
+				VX_ASSERT((first != nullptr && last != nullptr) &&
+							last >= first);
+				
+				return static_cast<uint32>(last - first);
 			}
+
+			/// unchecked begin
+			[[nodiscard]] VX_INLINE const T* begin() const { return first; }
+			/// unchecked end
+			[[nodiscard]] VX_INLINE const T* end() const { return last + 1; } ///our last is inclusive
+
+			VX_INLINE const T& operator[](uint32 i)
+			{
+				VX_ASSERT(i < Size()); return first[i];
+			}
+
 		};
 
 		IslandRange<BodyID> IslandBodyIDsRange(uint32 island_idx) const;
@@ -110,6 +146,9 @@ namespace vx {
 		IslandRange<uint32> ContactConstraintIndicesIslandRange(uint32 island_idx) const;
 		IslandRange<uint32> IslandNonContactConstraintRowIndicesRange(uint32 island_idx) const;
 
+
+		void LogIslandProfiles(uint32 contact_constraint_count,
+			uint32 island_bodies_count, uint32 noncontact_count) const;
 
 
 		/// Raw
@@ -124,6 +163,8 @@ namespace vx {
 
 		const uint32* SortedIslandIndices() const { return mSortedIslandIndices.data(); }
 
+		const uint32* ConstraintIndicesIslands() const { return mConstraintIndicesIslands; }
+
 	private:
 		void FinaliseBodyIslands(const ConstraintSolver& constraint_solver, BodyManager& body_manager, const uint32 active_bodies_count, uint32* io_temp_active_bodies_island_indices, ScratchAllocator* scratchAllocator);
 		/// const i_temp_active_bodies_island_indices used to determine which island 
@@ -135,15 +176,24 @@ namespace vx {
 
 		void SortIslands(ScratchAllocator* scratchAllocator);
 	private:
-		/// list would be invalid if not participanting or static 
-		//uint32* mBodiesIdxs = nullptr;
+
+
+		/// PRESOLVER DATA
+		/// 
+		/// nb:
+		///		presolver data are no more intermiate (PROFILING)
+		///		retrived when profiling (debug) island details
+		///
+		/// active body link indicse
+		/// are generated during the body linking part of narrowphase
+		/// and used during finalisation to build islands 
+		/// and help constraints (contact and non contact/)
+		/// deciding whihch island group constraints to due linked bodies island
 		std::atomic<uint32>* mActiveBodyLinkIndices = nullptr; /// mBodyLinkIndexs
 		/// this is correspond to the step 
 		/// contact constraint in buffer 
 		/// link to active body
 		uint32* mContactConstraintBodyLinkIndices = nullptr;
-		uint32 mMaxContactConstraint = 256;
-
 		/// using this for now 
 		/// might later convert to a pipeline 
 		/// where Row are not allocated during prep'ing
@@ -157,33 +207,42 @@ namespace vx {
 			uint32 rowCount;
 		};
 		ConstraintRowEdge* mNonContactConstraintRowBodyLinkIndices = nullptr; ///later make this temporary step data; using scratch allocation
-		uint32 mMaxNonContactConstraint = 256;
 
+
+
+
+		/// only use this for validation
+		/// use indiecs & end to determine if an contraint is available 
+		/// in simulatrion /and specific island
 		std::atomic<uint32> mValidateStepMaxConstraint{ 0 };
 		std::atomic<uint32> mValidateStepMaxNonConstraint{ 0 };
 
 
-		//uint32* mIslandIdxs = nullptr;
-		std::vector<uint32> mIslandIdxs;
-
-
+		/// Island high-level
 		uint32 mIslandCount{ 0 };
+		std::vector<uint32> mIslandIdxs;
 		std::vector<uint32> mSortedIslandIndices;
 
 
-		/// sorted per island data
+		/// max island coordinator capacity 
+		uint32 mMaxBodies = 0xffffffff;
+		uint32 mMaxContactConstraints = 256;
+		uint32 mMaxNonContactConstraint = 256;
+
+
+		/// ISLAND DATA simulation step data 
 
 		/// convert to solver body index
-		BodyID* mBodyIDIslands = nullptr;
+		BodyID* mBodyIDIslands = nullptr; /// only uesd for put island bodies to sleep. 
+		/// solver body is the main body used during island solving 
 		SolverBodyIndex* mSolverBodyIndexIslands = nullptr;
 		//Solver body index end is equal tobody id end
 		//uint32* mSolverBodyIndexPerIslandIndexEnds = nullptr;
 		uint32* mBodyIDPerIslandIndexEnds = nullptr;
 
-
+		/// contact constraint island data 
 		uint32* mConstraintIndicesIslands = nullptr;
 		uint32* mConstraintIslandIndexEnds = nullptr;
-
 
 		uint32* mNonConstactConstraintRowIndicesIslands = nullptr;
 		uint32* mNonConstraintRowIslandIndexEnds = nullptr;
@@ -202,7 +261,7 @@ namespace vx {
 
 
 
-			enum class EStatus
+			enum class Status
 			{
 				Complete,
 				WaitingForBatches,
@@ -223,7 +282,7 @@ namespace vx {
 
 
 			bool IsIslandLarge(uint32 island_idx) const { return mIslandIsLarge[island_idx]; }
-			EStatus NextConstactConstraintBatchRange(uint32& split_island_idx, uint32 island_count,
+			Status NextConstactConstraintBatchRange(uint32& split_island_idx, uint32 island_count,
 				IslandRange<uint32>& island_contact_range, IslandRange<uint32>& island_noncontact_range,
 				int& batch_first_iteration, uint32& debug_bin, const uint32* sorted_island_indices);
 			void MarkConstactConstraintBatchRangeComplete(uint32 island_idx, uint32 process_count, uint32 velocity_iteration, bool& last_iteration, uint32 debug_bin);
@@ -287,7 +346,7 @@ namespace vx {
 				std::atomic<bool> mComplete = false;
 				std::atomic<bool> mFirstIteration = false;
 
-				EStatus NextConstactConstraintBatchRange(
+				Status NextConstactConstraintBatchRange(
 					uint32& o_contact_start, uint32& o_contact_end,
 					uint32& o_noncontact_start, uint32& o_noncontact_end, int& first_iteration, uint32& debug_bin);
 

@@ -104,7 +104,7 @@ void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::D
 
 	switch (app_constraint.type)
 	{
-	case vx::EConstraintType::Distance:
+	case vx::ConstraintType::Distance:
 	{
 		vx::DistanceConstraintSettings constraint_settings;
 		constraint_settings.localAnchorA = app_constraint.anchor_a;
@@ -118,12 +118,12 @@ void Scenario::CreateConstraint(const AppCreateConstraint& app_constraint, vx::D
 		mPhysicsWorld->CreateConstraintsT(&constraint, 1);
 		break;
 	}
-	case vx::EConstraintType::Point:
+	case vx::ConstraintType::Point:
 	{
 		vx::PointConstraintSettings constraint_settings;
 		constraint_settings.anchorA = app_constraint.anchor_a;
 		constraint_settings.anchorB = app_constraint.anchor_b;
-		constraint_settings.anchorPointFrame = vx::EConstraintFrame::Local;
+		constraint_settings.anchorPointFrame = vx::ConstraintFrame::Local;
 		constraint_settings.enableVelocityBias = app_constraint.enableVelocityBias;
 		constraint_settings.errorTreshold = app_constraint.errorTreshold;
 
@@ -176,44 +176,44 @@ bool Scenario::BlockedMouseCastRay()
 
 void Scenario::MouseClickCheck(float dt)
 {
-	//bool last_frame_active = (mMouseEvent == EClickEvent::Down ||
-	//	mMouseEvent == EClickEvent::Down);
+	//bool last_frame_active = (mMouseEvent == ClickEvent::Down ||
+	//	mMouseEvent == ClickEvent::Down);
 
-	bool clicked = Input::GetMousePressed(IKeyCode::Mouse0);
-	bool released = Input::GetMouse(IKeyCode::Mouse0);
+	bool clicked = Input::GetMousePressed(InputKeyCode::Mouse0);
+	bool released = Input::GetMouse(InputKeyCode::Mouse0);
 
 
 
 	switch (mMouseEvent)
 	{
-	case EClickEvent::None:
-		mMouseEvent = (clicked) ? EClickEvent::Down : EClickEvent::None;
+	case ClickEvent::None:
+		mMouseEvent = (clicked) ? ClickEvent::Down : ClickEvent::None;
 		break;
-	case EClickEvent::Down:
-		mMouseEvent = (released) ? EClickEvent::Up : EClickEvent::Held;
+	case ClickEvent::Down:
+		mMouseEvent = (released) ? ClickEvent::Up : ClickEvent::Held;
 		break;
-	case EClickEvent::Held:
-		mMouseEvent = (released) ? EClickEvent::Up : EClickEvent::Held;
+	case ClickEvent::Held:
+		mMouseEvent = (released) ? ClickEvent::Up : ClickEvent::Held;
 		break;
-	case EClickEvent::Up:
-		mMouseEvent = (clicked) ? EClickEvent::Down : EClickEvent::None;
+	case ClickEvent::Up:
+		mMouseEvent = (clicked) ? ClickEvent::Down : ClickEvent::None;
 	default:
 		break;
 	}
 
-	//if(mMouseEvent == EClickEvent::None)
+	//if(mMouseEvent == ClickEvent::None)
 	//	VX_LOG_DEBUG("Mouse Input: None");
-	//else if(mMouseEvent == EClickEvent::Down)
+	//else if(mMouseEvent == ClickEvent::Down)
 	//	VX_LOG_DEBUG("Mouse Input: Down");
-	//else if(mMouseEvent == EClickEvent::Held)
+	//else if(mMouseEvent == ClickEvent::Held)
 	//	VX_LOG_DEBUG("Mouse Input: Held");
-	//else if(mMouseEvent == EClickEvent::Up)
+	//else if(mMouseEvent == ClickEvent::Up)
 	//	VX_LOG_DEBUG("Mouse Input: Up");
-	////else if(mMouseEvent == EClickEvent::Up)
+	////else if(mMouseEvent == ClickEvent::Up)
 
 	//expriment
-	float dir = Input::GetKeyDown(IKeyCode::T) ? 1.0f :
-		Input::GetKeyDown(IKeyCode::Y) ? -1.0f : 0.0f;
+	float dir = Input::GetKeyDown(InputKeyCode::T) ? 1.0f :
+		Input::GetKeyDown(InputKeyCode::Y) ? -1.0f : 0.0f;
 
 	dir = Input::GetScrollWheel();
 	//VX_LOG_DEBUG("Mouse Input: ", dir);
@@ -228,7 +228,7 @@ void Scenario::MouseCastRay(bool physics_simulated)
 	if (mAppCamera == nullptr || mAppWindow == nullptr || mPhysicsWorld == nullptr) return;
 
 
-	if (mBody.IsValid() && mMouseEvent == EClickEvent::Held) return;
+	if (mBody.IsValid() && mMouseEvent == ClickEvent::Held) return;
 
 	vx::Vec3 cam_pos = mAppCamera->Position();
 	vx::Vec3 cam_fwd = mAppCamera->Forward();
@@ -270,7 +270,7 @@ void Scenario::MouseCastRay(bool physics_simulated)
 		///alway set this this
 		mMouseHoveringBody = hit.body; 
 
-		if (physics_simulated && !mBody.IsValid() && mMouseEvent != EClickEvent::None)
+		if (physics_simulated && !mBody.IsValid() && mMouseEvent != ClickEvent::None)
 		{
 			if (body.IsSleeping())
 				//mPhysicsWorld->ActivateBodies(&body.ID(), 1);
@@ -355,7 +355,7 @@ void Scenario::PostPhysicsStep(float /*dt*/)
 
 	if (mHasMouseConstraint && mMouseDragBody != nullptr)
 	{
-		if (mBody.IsValid() && mMouseDragConstraint && mMouseEvent == EClickEvent::Held)
+		if (mBody.IsValid() && mMouseDragConstraint && mMouseEvent == ClickEvent::Held)
 		{
 
 			vx::Vec3 cam_pos = mAppCamera->Position();
@@ -395,7 +395,7 @@ void Scenario::PostPhysicsStep(float /*dt*/)
 			}
 			mDebugGizmos->DrawLine(ray_cast.origin, end, vx::Colour::sCyan);
 		}
-		else if (mBody.IsValid() && mMouseDragConstraint && (mMouseEvent == EClickEvent::Up || mMouseEvent == EClickEvent::None))
+		else if (mBody.IsValid() && mMouseDragConstraint && (mMouseEvent == ClickEvent::Up || mMouseEvent == ClickEvent::None))
 		{
 			//vx::Body& body = mPhysicsWorld->GetBodyManager().GetBody(mBody);
 			//might just release key jolt body 
@@ -426,7 +426,7 @@ void Scenario::PostPhysicsStep(float /*dt*/)
 	}
 	else
 	{
-		if (mBody.IsValid() && mMouseEvent == EClickEvent::Held)
+		if (mBody.IsValid() && mMouseEvent == ClickEvent::Held)
 		{
 
 			vx::Body& body = mPhysicsWorld->GetBodyManager().GetBody(mBody);
@@ -477,7 +477,7 @@ void Scenario::PostPhysicsStep(float /*dt*/)
 			mDebugGizmos->DrawLine(ray_cast.origin, end, vx::Colour::sCyan);
 
 		}
-		else if (mBody.IsValid() && (mMouseEvent == EClickEvent::Up || mMouseEvent == EClickEvent::None))
+		else if (mBody.IsValid() && (mMouseEvent == ClickEvent::Up || mMouseEvent == ClickEvent::None))
 		{
 			vx::Body& body = mPhysicsWorld->GetBodyManager().GetBody(mBody);
 			//might just release key jolt body 

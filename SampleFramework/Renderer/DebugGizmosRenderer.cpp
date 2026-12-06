@@ -96,12 +96,12 @@ bool DebugGizmosRendererImpl::Init(ApplicationWindow* window)
 
 	vx::Ref<Shader> line_shader = vx::MakeRef<Shader>();
 	bool success = line_shader->Create("debug-line-shader",
-		"assets/shaders/debug/batchLines.vert", //vertex shader
-		"assets/shaders/debug/batchLines.frag"); //fragment shader
+		"Assets/shaders/debug/batchLines.vert", //vertex shader
+		"Assets/shaders/debug/batchLines.frag"); //fragment shader
 	vx::Ref<Shader> tri_shader = vx::MakeRef<Shader>();
 	success |= tri_shader->Create("debug-line-shader",
-		"assets/shaders/debug/DebugBatchTriangle.vert", //vertex shader
-		"assets/shaders/debug/DebugBatchTriangle.frag"); //fragment shader
+		"Assets/shaders/debug/DebugBatchTriangle.vert", //vertex shader
+		"Assets/shaders/debug/DebugBatchTriangle.frag"); //fragment shader
 
 	mTriVertexGrp.Generate(sizeof(Triangle) / 3, tri_shader);
 	mLineVertexGrp.Generate(sizeof(Line), line_shader);
@@ -542,7 +542,7 @@ void DebugGizmosRendererImpl::DrawBasis(const vx::Mat44 transform, float arrow_w
 }
 
 //template<template T>
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode T>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode T>
 void DebugGizmosRendererImpl::Upload(VertexGroup<T>& target_vertex_buff, uint32_t vertices_per_shape, size_t buffer_shape_count, const void* buffer_data)
 {
 	//GLCall(glBindVertexArray(target_vertex_buff.VAO));
@@ -772,7 +772,7 @@ bool DebugGizmosRendererImpl::Flush(IRenderTarget* render_target)
 	return true;
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _stride, Ref<Shader> _shader)
 {
 	stride = _stride;
@@ -784,7 +784,7 @@ void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _st
 	glNamedBufferData(VBO, stride * maxVertex, nullptr, GL_DYNAMIC_DRAW);
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage)
 {
 	stride = _stride;
@@ -797,7 +797,7 @@ void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Generate(GLsizei _st
 	glNamedBufferData(VBO, stride * maxVertex, data, usage);
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::BindLayout(const GPUVertexAttribute* attrib, int attrib_count, const GPUVertexAttributeDivisor* attrib_divs, int attrib_div_count)
 {
 	//also helps to link VAO to VBO
@@ -821,38 +821,38 @@ void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::BindLayout(const GPU
 	attributeDivisorCount = attrib_div_count;
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Bind()
 {
 	GLCall(glBindVertexArray(VAO));
 }
 
-template<DebugGizmosRendererImpl:: EVertexPrimitiveMode VertexPrimitive >
+template<DebugGizmosRendererImpl:: VertexPrimitiveMode VertexPrimitive >
 GLenum DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::GetGLPrimitiveMode()
 {
-	if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
+	if constexpr (VertexPrimitive == VertexPrimitiveMode::Lines)
 		return GL_POINTS;
-	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Lines)
+	else if constexpr (VertexPrimitive == VertexPrimitiveMode::Lines)
 		return GL_LINES;
-	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::Triangles)
+	else if constexpr (VertexPrimitive == VertexPrimitiveMode::Triangles)
 		return GL_TRIANGLES;
-	else if constexpr (VertexPrimitive == EVertexPrimitiveMode::TriangleStrip)
+	else if constexpr (VertexPrimitive == VertexPrimitiveMode::TriangleStrip)
 		return GL_TRIANGLE_STRIP;
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::DrawArray(int first, size_t count)
 {
 	glDrawArrays(GetGLPrimitiveMode(), first, GLsizei(count));
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::DrawArrayInstancedBase(int first, size_t instance_count, size_t primitive_count)
 {
 	glDrawArraysInstancedBaseInstance(GetGLPrimitiveMode(), 0, GLsizei(instance_count), GLsizei(primitive_count), first);
 }
 
-template<DebugGizmosRendererImpl::EVertexPrimitiveMode VertexPrimitive>
+template<DebugGizmosRendererImpl::VertexPrimitiveMode VertexPrimitive>
 void DebugGizmosRendererImpl::VertexGroup<VertexPrimitive>::Destroy()
 {
 	glDeleteBuffers(1, &VBO);

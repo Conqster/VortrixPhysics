@@ -19,7 +19,7 @@
 #define VX_PROFILING 1
 #if VX_PROFILING
 	#if defined(TRACY_ENABLE)
-		#define VX_USE_TRACY 1
+		#define VX_USE_TRACY 0
 	#endif // defined(TRACY_ENABLE)
 #endif // VX_PROFILING
 
@@ -35,6 +35,15 @@
 #endif // TEST_CONTACT_CONSTRAINT_MT
 
 #define VX_STRINGIFY(x) #x
+
+#ifndef VX_CONCAT_IMPL
+	#define VX_CONCAT_IMPL(a, b) a##b
+#endif // !VX_CONCAT_IMPL
+	#ifndef VX_CONCAT
+#define VX_CONCAT(a, b) VX_CONCAT_IMPL(a, b)
+#endif // !VX_CONCAT
+
+
 
 
 

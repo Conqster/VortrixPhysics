@@ -67,6 +67,8 @@ namespace vx
 		mTree.RemoveBody(id);
 	}
 
+
+#pragma optimize("", off)
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::ComputeCollidingPair(const PhysicsStepContext& physics_ctx, SimStep& io_sim_step)
 	{
@@ -110,13 +112,14 @@ namespace vx
 
 		mLastStep = static_cast<uint32>(physics_ctx.mStepIndex);
 	}
+#pragma optimize("", off)
 
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::DebugDraw(DebugGizmosRenderer* debug_renderer, const DrawSettings& settings)
 	{
 		VX_PROFILE_FUNCTION();
-		if(vx::Contains(settings.braodphaseFlags, EBroadphaseDrawFlag::LeafNodes) &&
-			vx::Contains(settings.braodphaseFlags, EBroadphaseDrawFlag::InternalNodes))
+		if(vx::Contains(settings.braodphaseFlags, BroadphaseDrawFlag::LeafNodes) &&
+			vx::Contains(settings.braodphaseFlags, BroadphaseDrawFlag::InternalNodes))
 		{
 			float thick[2] = { debug_renderer->GetLineWidth(), debug_renderer->GetLineWidth() * 1.75f };
 			for (const auto& node : mTree.GetNodes())
@@ -127,7 +130,7 @@ namespace vx
 			}
 			debug_renderer->SetLineWidth(thick[0]);
 		}
-		else if (Contains(settings.braodphaseFlags, EBroadphaseDrawFlag::LeafNodes))
+		else if (Contains(settings.braodphaseFlags, BroadphaseDrawFlag::LeafNodes))
 		{
 			const auto& leaf_node_ids = mTree.GetLeafNodeIDs();
 			for (size_t i = 0; i < static_cast<size_t>(mTree.GetLeafNodeCount()); ++i)

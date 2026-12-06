@@ -170,8 +170,8 @@ public:
 		{
 			mShader = new Shader();
 			mShader->Create("debug-shader",
-				"assets/shaders/debug/batchLines.vert", //vertex shader
-				"assets/shaders/debug/batchLines.frag"); //fragment shader
+				"Assets/shaders/debug/batchLines.vert", //vertex shader
+				"Assets/shaders/debug/batchLines.frag"); //fragment shader
 		}
 		return (mShader != nullptr);
 	}
@@ -251,7 +251,7 @@ private:
 #pragma region HelperStructure
 
 
-	enum class EVertexPrimitiveMode : uint8_t
+	enum class VertexPrimitiveMode : uint8_t
 	{
 		Points, 
 		Lines, 
@@ -274,7 +274,7 @@ private:
 		uint32_t divisor = 1;
 	};
 
-	template<EVertexPrimitiveMode VertexPrimitive>
+	template<VertexPrimitiveMode VertexPrimitive>
 	struct VertexGroup
 	{
 		unsigned int VAO = 0;
@@ -310,9 +310,9 @@ private:
 
 #pragma endregion
 	//probably have a pointer to this to have multiple debug giamos renderer but share GPU data{vertex & shader program)
-	VertexGroup<EVertexPrimitiveMode::TriangleStrip> mLineVertexGrp {};
+	VertexGroup<VertexPrimitiveMode::TriangleStrip> mLineVertexGrp {};
 	std::vector<Line> mLineBatches;
-	VertexGroup<EVertexPrimitiveMode::Triangles> mTriVertexGrp {};
+	VertexGroup<VertexPrimitiveMode::Triangles> mTriVertexGrp {};
 	std::vector<Triangle> mTriangleBatches;
 
 
@@ -329,7 +329,7 @@ public:
 	bool EndCurrentDrawCommand() override;
 
 	//template<template T>
-	template<EVertexPrimitiveMode T>
+	template<VertexPrimitiveMode T>
 	void Upload(VertexGroup<T>& target_vertex_buff, uint32_t vertices_per_shape, size_t buffer_shape_count, const void* buffer_data);
 
 	vx::Vec3 ComputeTriangleNormals(const Vec3& v0, const Vec3& v1, const Vec3& v2)

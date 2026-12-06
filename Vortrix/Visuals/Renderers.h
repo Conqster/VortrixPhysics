@@ -31,29 +31,29 @@ namespace vx {
 
 	struct AABB;
 	
-	enum class ERenderInstanceFlags : uint32;
+	enum class RenderInstanceFlags : uint32;
 
 	class Renderer : public NonCopyable
 	{
 	public:
 		virtual ~Renderer() = default;
 
-		virtual void SubmitSpherePrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
-		virtual void SubmitCubePrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
-		virtual void SubmitCapsulePrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
-		virtual void SubmitQuadPrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
-		virtual void SubmitQuadXZPrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
-		virtual void SubmitQuadXZDoubledSidedPrimitive(const RenderableEntity entity, const ERenderInstanceFlags flags) = 0;
+		virtual void SubmitSpherePrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
+		virtual void SubmitCubePrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
+		virtual void SubmitCapsulePrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
+		virtual void SubmitQuadPrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
+		virtual void SubmitQuadXZPrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
+		virtual void SubmitQuadXZDoubledSidedPrimitive(const RenderableEntity entity, const RenderInstanceFlags flags) = 0;
 
 		virtual void DrawText3D(const std::string_view& text,
 			const vx::Vec3& pos, float scale,
 			const vx::Colour& col,
-			ETextAlignment align) = 0;
+			TextAlignment align) = 0;
 	
 		virtual void DrawText3D_DynScale(const std::string_view& text,
 			const vx::Vec3& pos, float scale,
 			const vx::Colour& col,
-			ETextAlignment align) = 0;
+			TextAlignment align) = 0;
 	};
 
 	

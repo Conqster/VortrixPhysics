@@ -111,7 +111,7 @@ uint32 CharacterVertexCount(const std::string_view& text)
 }
 
 void Font::DrawText3D(const std::string_view& text, const vx::Vec3& pos, 
-	const vx::Vec3& rt, const vx::Vec3& up, float scale, const vx::Colour& col, ETextAlignment text_alignment)
+	const vx::Vec3& rt, const vx::Vec3& up, float scale, const vx::Colour& col, TextAlignment text_alignment)
 {
 
 	if (text.empty() || !mShader) return;
@@ -128,9 +128,9 @@ void Font::DrawText3D(const std::string_view& text, const vx::Vec3& pos,
 
 	static const Create_Func create_text_table[3] =
 	{
-		&Font::CreateString<ETextAlignment::Left>,
-		&Font::CreateString<ETextAlignment::Center>,
-		&Font::CreateString<ETextAlignment::Right>
+		&Font::CreateString<TextAlignment::Left>,
+		&Font::CreateString<TextAlignment::Center>,
+		&Font::CreateString<TextAlignment::Right>
 	};
 
 	(this->*create_text_table[int(text_alignment)])(text, pos, rt, up, scale, col);
@@ -205,18 +205,18 @@ void Font::DrawFrame()
 	mVertices.clear();
 }
 
-template<ETextAlignment TextAlign>
+template<TextAlignment TextAlign>
 void Font::CreateString(const std::string_view& text, const vx::Vec3& pos, 
 	const vx::Vec3& rt, const vx::Vec3& up, float scale, const vx::Colour& col)
 {
 	float x = 0;
-	if constexpr (TextAlign != ETextAlignment::Left)
+	if constexpr (TextAlign != TextAlignment::Left)
 	{
 		float total_width = 0;
 		for (char c : text) total_width += (mChars[c].advance * scale);
 
 		float x_offset = 0.0f;
-		if constexpr (TextAlign == ETextAlignment::Center) x_offset = -total_width * 0.5f;
+		if constexpr (TextAlign == TextAlignment::Center) x_offset = -total_width * 0.5f;
 		else x_offset = -total_width;
 
 		x = x_offset;

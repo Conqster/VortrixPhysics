@@ -8,7 +8,7 @@
 
 namespace vx {
 
-	enum class EConstraintType : uint8
+	enum class ConstraintType : uint8
 	{
 		Distance,
 		Point,
@@ -33,7 +33,7 @@ namespace vx {
 
 		virtual ~Constraint() = default;
 
-		virtual EConstraintType Type() const = 0;
+		virtual ConstraintType Type() const = 0;
 		virtual const char* TypeName() const = 0;
 
 		///assume all constraint are two bodies for now, until required not to be
@@ -71,7 +71,7 @@ namespace vx {
 		/// then Constraint could be added to list/graph for Geomteric/Position 
 		/// correction, i.e reducing the number of constraint loop is most are not 
 		/// hard/rigid constraint
-		EConstraintFlags mFlags = EConstraintFlags::SolveVelocity | EConstraintFlags::SolvePosition;
+		ConstraintFlags mFlags = ConstraintFlags::SolveVelocity | ConstraintFlags::SolvePosition;
 
 		friend ConstraintCoordinator;
 		Idx mConstraintIdx = kInvalidIdx;

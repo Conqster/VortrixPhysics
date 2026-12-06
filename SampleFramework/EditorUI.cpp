@@ -91,7 +91,7 @@ void EditorUI::TextColourWrapped(const vx::Colour col, const char* fmt, ...)
 }
 
 void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::Vec2& o_pos, vx::Vec2& o_size, 
-	EPanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen)
+	PanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen)
 {
 	VX_VARIABLE_PROFILE_FUNCTION();
 	VX_ASSERT(!mFrameWorkableScreenSize.IsZero());
@@ -139,33 +139,33 @@ void EditorUI::ResolvePanelPosSize(float target_width, float target_height, vx::
 
 	switch (screen_anchor)
 	{
-	case EPanelScreenAnchor::TopLeft:
+	case PanelScreenAnchor::TopLeft:
 		pos_offset = vx::Vec2(screen_padding);
 		break;
-	case EPanelScreenAnchor::BottomLeft:
+	case PanelScreenAnchor::BottomLeft:
 	{
 		const float disp_alongY = (frame_screen_height - mFrameMenuItemY) +// move point downward along Y & consider the menu height size
 			-(screen_padding + panel_size[1]);///take into account the bottom padding and panel size
 		pos_offset = vx::Vec2(screen_padding, disp_alongY);
 	}
 	break;
-	case EPanelScreenAnchor::HackTopRightConsiderPrimaryPanel:
+	case PanelScreenAnchor::HackTopRightConsiderPrimaryPanel:
 		frame_screen_width = vx::Min(mFramePrimaryPanelPos[0], frame_screen_width);
 
-	case EPanelScreenAnchor::TopRight:
+	case PanelScreenAnchor::TopRight:
 	{
 		float disp_alongX = (frame_screen_width)+ // move point downward along X
 			-(screen_padding + panel_size[0]);///take into account the bottom padding and panel size
 		pos_offset = vx::Vec2(disp_alongX, screen_padding);
 	}
 	break;
-	case EPanelScreenAnchor::BottomRight:
+	case PanelScreenAnchor::BottomRight:
 	{
 		vx::Vec2 disp = vx::Vec2(frame_screen_width, frame_screen_height - mFrameMenuItemY) - (vx::Vec2(screen_padding) + panel_size);
 		pos_offset = disp;
 	}
 		break;
-	case EPanelScreenAnchor::Center:
+	case PanelScreenAnchor::Center:
 	{
 		vx::Vec2 win_center = vx::Vec2(frame_screen_width, frame_screen_height) * 0.5f;
 		//vx::Vec2 disp = vx::Vec2(frame_screen_width, frame_screen_height - mFrameMenuItemY) - (vx::Vec2(screen_padding) + panel_size);
@@ -187,7 +187,7 @@ bool EditorUI::BeginPanel(const char* name, bool* p_open, ImGuiWindowFlags flags
 }
 
 bool EditorUI::BeginPanel_Cond(const char* name, bool* p_open, float target_width, float target_height,
-	EPanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags, ImGuiCond cond)
+	PanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags, ImGuiCond cond)
 {
 	vx::Vec2 pos;
 	vx::Vec2 size;
@@ -212,7 +212,7 @@ void EditorUI::EndPrimaryPanel()
 }
 
 bool EditorUI::BeginPanel(const char* name, bool* p_open, float target_width, float target_height,
-	EPanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags)
+	PanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags)
 {
 	return BeginPanel_Cond(name, p_open, target_width, target_height, screen_anchor, max_ratio_screen, flags, ImGuiCond_Appearing);
 }
@@ -223,7 +223,7 @@ void EditorUI::EndPanel()
 }
 
 bool EditorUI::BeginPrimaryPanel(const char* name, bool* p_open, float target_width, float target_height,
-	EPanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags)
+	PanelScreenAnchor screen_anchor, vx::Vec2 max_ratio_screen, ImGuiWindowFlags flags)
 {
 	VX_ASSERT(!mBeginPrimaryPanel);
 	mBeginPrimaryPanel = true;
@@ -247,7 +247,7 @@ void EditorUI::Initialise(GLFWwindow* glfw_win)
 
 	
 	///TO-DO: update the font an ui scale, when swicthing windo between monitors with different DPIs 
-	io.Fonts->AddFontFromFileTTF("assets/fonts/Inter_18pt-Regular.ttf", std::roundf(15.0f * x_scale));
+	io.Fonts->AddFontFromFileTTF("Assets/fonts/Inter_18pt-Regular.ttf", std::roundf(15.0f * x_scale));
 
 	ImGuiStyle* style = &ImGui::GetStyle();
 	if (x_scale != 0.0f)
@@ -475,7 +475,7 @@ void EditorUI::DrawBodyOverlayDetailsImpl(vx::Body& body, vx::BodyManager* body_
 
 	Vec3 p = body.Position();
 	TextColoured(kAccent, "Island Idx/Active Idx/Awake: %d / %d / %s", body.GetIslandIndex(), body.GetIndexInActiveBodies(), (body.mAwake) ? "true" : "false");
-	TextColoured(kAccent, "Body Type/Shape: %s / %s", vx::MotionTypeNames(body.MotionType()), body.GetShape()->ShapeTypeName());
+	TextColoured(kAccent, "Body Type/Shape: %s / %s", vx::MotionTypeNames(body.GetMotionType()), body.GetShape()->ShapeTypeName());
 	//ImGui::Text("Awake: %s", (body.mAwake) ? "true" : "false");
 
 	bool needs_activation = false;
@@ -551,7 +551,7 @@ void EditorUI::DrawBodyOverlayDetailsImpl(vx::Body& body, vx::BodyManager* body_
 			EditorUI::DragFloat("Squared Angular", &body.mMaxAngularVelocity);
 			ImGui::TreePop();
 		}
-		EDynamicsDofs _dof = body.GetAllowedDynamicsDof();
+		DynamicsDofs _dof = body.GetAllowedDynamicsDof();
 		DrawAllowedDofFlags(_dof);
 		body.SetAllowedDynamicsDof(_dof);
 	}
@@ -597,11 +597,11 @@ void EditorUI::DrawBodyOverlayDetailsImpl(vx::Body& body, vx::BodyManager* body_
 		ImGui::Text("Density: %f", shape->Density());
 		switch (shape->Type())
 		{
-		case EShapeType::Sphere: ImGui::Text("Radius %f", shape->HalfExtents().X());
+		case ShapeType::Sphere: ImGui::Text("Radius %f", shape->HalfExtents().X());
 			break;
-		case EShapeType::Box:
-		case EShapeType::Capsule:
-		case EShapeType::Plane:
+		case ShapeType::Box:
+		case ShapeType::Capsule:
+		case ShapeType::Plane:
 			ImGui::Text("Half Size %s", shape->HalfExtents().ToString().c_str());
 			break;
 		default:
@@ -639,7 +639,7 @@ void EditorUI::DrawBodyOverlayDetails(vx::BodyID& body_id, vx::PhysicsWorld* phy
 
 
 	auto& body = physics_world->GetBodyManager().GetBody(body_id);
-	(this->*draw_body_table[static_cast<int>(body.MotionType())])(
+	(this->*draw_body_table[static_cast<int>(body.GetMotionType())])(
 		body, &physics_world->GetBodyManager());
 		//body, physics_world->GetBodyManager().GetBodyDebugInfo(body_id));
 
@@ -676,8 +676,8 @@ void EditorUI::DrawBodiesOverlayItems(vx::BodyManager& body_manager, vx::Physics
 		ImGui::PushID(&p);
 		ImGui::SeparatorText(body_manager.GetBodyDebugName(id));
 		//draw_body_prop(p);
-		(this->*draw_body_table[static_cast<int>(p.MotionType())])(p, &body_manager);
-		//(this->*draw_body_table[static_cast<int>(p.MotionType())])(p, body_manager.GetBodyDebugInfo(p));
+		(this->*draw_body_table[static_cast<int>(p.GetMotionType())])(p, &body_manager);
+		//(this->*draw_body_table[static_cast<int>(p.EMotionType())])(p, body_manager.GetBodyDebugInfo(p));
 		if (ImGui::Button("Delete"))
 			physics_world->RemoveBody(id);
 		ImGui::PopID();
@@ -756,10 +756,10 @@ void EditorUI::DrawConstraintsOverlayItems(vx::BodyManager& body_manager, std::v
 
 		switch (c->Type())
 		{
-		case vx::EConstraintType::Distance:
+		case vx::ConstraintType::Distance:
 			DrawDistanceConstraintOverlayUniqueProps(*(vx::DistanceConstraint*)(c));
 			break;
-		case vx::EConstraintType::Point:
+		case vx::ConstraintType::Point:
 			DrawPointConstraintOverlayUniqueProps(*(vx::PointConstraint*)(c));
 			break;
 		}
@@ -945,7 +945,7 @@ bool EditorUI::InternalCombo(const char* label, int* current_item, const char* i
 	return value_changed;
 }
 
-void EditorUI::DrawBodyFlags(vx::EBodySimphaseFlags flags)
+void EditorUI::DrawBodyFlags(vx::BodySimphaseFlags flags)
 {
 
 	//auto Flag_Status = [&](const char* label, vx::EBodyDebugFlags bit, ImVec4 active_colour)
@@ -954,44 +954,44 @@ void EditorUI::DrawBodyFlags(vx::EBodySimphaseFlags flags)
 	//	};
 
 
-	auto Display_Bit = [&](const char* label, vx::EBodySimphaseFlags bit)
+	auto Display_Bit = [&](const char* label, vx::BodySimphaseFlags bit)
 	{
 		bool v = vx::Contains(flags, bit);
 		ImGui::Checkbox(label, &v);
 	};
 
 	ImGui::BeginDisabled();
-	Display_Bit("In Broadphase Pair", vx::EBodySimphaseFlags::InBroadphase);
-	Display_Bit("In Narrowphase", vx::EBodySimphaseFlags::InNarrowphase);
-	Display_Bit("Active Collision", vx::EBodySimphaseFlags::IsColliding);
-	Display_Bit("Static Contact", vx::EBodySimphaseFlags::IsTouchingStatic);
+	Display_Bit("In Broadphase Pair", vx::BodySimphaseFlags::InBroadphase);
+	Display_Bit("In Narrowphase", vx::BodySimphaseFlags::InNarrowphase);
+	Display_Bit("Active Collision", vx::BodySimphaseFlags::IsColliding);
+	Display_Bit("Static Contact", vx::BodySimphaseFlags::IsTouchingStatic);
 	ImGui::EndDisabled();
 }
 
-bool EditorUI::DrawAllowedDofFlags(vx::EDynamicsDofs& flags)
+bool EditorUI::DrawAllowedDofFlags(vx::DynamicsDofs& flags)
 {
 	if (ImGui::TreeNodeEx("Allowed Degrees of freedom", kTreeNodeFlags))
 	{
 		int _flags = int(flags);
-		bool toggled = ImGui::CheckboxFlags("All", &_flags, int(vx::EDynamicsDofs::All));
+		bool toggled = ImGui::CheckboxFlags("All", &_flags, int(vx::DynamicsDofs::All));
 		ImGui::Text("Translation: ");
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("X", &_flags, int(vx::EDynamicsDofs::TranslateX));
+		toggled |= ImGui::CheckboxFlags("X", &_flags, int(vx::DynamicsDofs::TranslateX));
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("Y", &_flags, int(vx::EDynamicsDofs::TranslateY));
+		toggled |= ImGui::CheckboxFlags("Y", &_flags, int(vx::DynamicsDofs::TranslateY));
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("Z", &_flags, int(vx::EDynamicsDofs::TranslateZ));
+		toggled |= ImGui::CheckboxFlags("Z", &_flags, int(vx::DynamicsDofs::TranslateZ));
 		ImGui::Text("Rotation:     "); //could be bothered to make table; space to align with translation
 		ImGui::PushID(&flags);
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("X", &_flags, int(vx::EDynamicsDofs::RotationX));
+		toggled |= ImGui::CheckboxFlags("X", &_flags, int(vx::DynamicsDofs::RotationX));
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("Y", &_flags, int(vx::EDynamicsDofs::RotationY));
+		toggled |= ImGui::CheckboxFlags("Y", &_flags, int(vx::DynamicsDofs::RotationY));
 		ImGui::SameLine();
-		toggled |= ImGui::CheckboxFlags("Z", &_flags, int(vx::EDynamicsDofs::RotationZ));
+		toggled |= ImGui::CheckboxFlags("Z", &_flags, int(vx::DynamicsDofs::RotationZ));
 		ImGui::PopID();
 
-		flags = vx::EDynamicsDofs(_flags);
+		flags = vx::DynamicsDofs(_flags);
 
 		ImGui::TreePop();
 		return toggled;

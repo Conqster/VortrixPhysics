@@ -258,7 +258,7 @@ namespace vx
 			explicit TimeTaken(const char* name,
 				float* duration,
 				bool log,
-				EProfileMode mode = EProfileMode::Deterministic) :
+				ProfileMode mode = ProfileMode::Deterministic) :
 				mStart({}),
 				mName(name),
 				mDurationMS(duration),
@@ -273,7 +273,7 @@ namespace vx
 			//TimeTaken(const char* name,
 			//	float* duration,
 			//	bool log,
-			//	EProfileMode mode = EProfileMode::Deterministic) :
+			//	ProfileMode mode = ProfileMode::Deterministic) :
 			//	mStart({}),
 			//	mName(name),
 			//	mDurationMS(duration),
@@ -285,7 +285,7 @@ namespace vx
 			//	Query();
 			//}
 			explicit TimeTaken(const char* name,
-				float* duration, EProfileMode mode = EProfileMode::Deterministic) :
+				float* duration, ProfileMode mode = ProfileMode::Deterministic) :
 				mStart({}),
 				mName(name),
 				mDurationMS(duration),
@@ -298,7 +298,7 @@ namespace vx
 			}
 
 			explicit TimeTaken(const char* name,
-				uint32_t sample_rate, EProfileMode mode = EProfileMode::Deterministic) :
+				uint32_t sample_rate, ProfileMode mode = ProfileMode::Deterministic) :
 				mStart({}),
 				mName(name),
 				mDurationMS(nullptr),
@@ -311,7 +311,7 @@ namespace vx
 			}
 
 
-			explicit TimeTaken(const char* name, EProfileMode mode = EProfileMode::Deterministic) :
+			explicit TimeTaken(const char* name, ProfileMode mode = ProfileMode::Deterministic) :
 				mStart({}),
 				mName(name),
 				mDurationMS(nullptr),
@@ -324,7 +324,7 @@ namespace vx
 			}
 
 			//void Query(const char* name, float* duration, bool b_log, 
-			//	EProfileMode mode, uint32_t sample_rate) 
+			//	ProfileMode mode, uint32_t sample_rate) 
 			void Query()
 			{
 				//Only profile if mode matches filter
@@ -336,12 +336,12 @@ namespace vx
 
 				switch (mMode)
 				{
-				case EProfileMode::Deterministic:
+				case ProfileMode::Deterministic:
 					//increment the counter for this scope
 					bActive = (++sScopeCounter[mName] % mSampleRate == 0);
 					break;
 
-				case EProfileMode::VariableRate:
+				case ProfileMode::VariableRate:
 					auto now = Clock::now();
 					float elapsed = std::chrono::duration<float>(now - sLastSampleTime[mName]).count();
 					if (elapsed > sSampleIntervalSeconds)
@@ -376,7 +376,7 @@ namespace vx
 			//set global rate
 			static void SetDefaultGlobalSampleRate(const uint32_t value) { sDefaultGlobalSampleRate = Max(value, uint(1)); }
 			static void SetSampleIntervalSeconds(const float value) { sSampleIntervalSeconds = value; }
-			static void SetProfileFilter(EProfileMode filter) { sActiveFilters = filter; }
+			static void SetProfileFilter(ProfileMode filter) { sActiveFilters = filter; }
 			static void SetAllowConsoleLog(bool value) { sAllowConsoleLog = value; }
 
 		private:
@@ -388,7 +388,7 @@ namespace vx
 			bool bLog = true;
 			uint32_t mSampleRate = 1;
 			bool bActive = false;
-			EProfileMode mMode = EProfileMode::Deterministic;
+			ProfileMode mMode = ProfileMode::Deterministic;
 
 
 			//static counter Per scope counter
@@ -396,7 +396,7 @@ namespace vx
 			inline static std::unordered_map<std::string_view, Clock::time_point> sLastSampleTime;
 			inline static uint32_t sDefaultGlobalSampleRate = 30; //every 30 physics step
 			inline static float sSampleIntervalSeconds = 0.5f;
-			inline static EProfileMode sActiveFilters = EProfileMode::All;
+			inline static ProfileMode sActiveFilters = ProfileMode::All;
 			inline static bool sAllowConsoleLog = true;
 		}; //TimeTaken struct
 
@@ -406,11 +406,10 @@ namespace vx
 	#define VX_SELECT_2(arg1, arg2, TARGET_MACRO, ...) TARGET_MACRO
 	
 	#define VX_PROFILER_FUNCTION_NO_PARAM(name, mode) \
-		Profiler::TimeTaken scope_time(name, mode)
+		Profiler::TimeTaken VX_CONCAT(scope_time_, __LINE__)(name, mode)
 	
 	#define VX_PROFILER_FUNCTION_WITH_PARAM(name, mode, ...) \
-		Profiler::TimeTaken scope_time(name, __VA_ARGS__, mode)
-	
+		Profiler::TimeTaken VX_CONCAT(scope_time_, __LINE__)(name, __VA_ARGS__, mode)
 	
 	
 	#if VX_USE_TRACY
@@ -431,22 +430,22 @@ namespace vx
 		
 		#define VX_PROFILE_SCOPE(name, ...) \
 			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-			(name, Profiler::EProfileMode::Deterministic, __VA_ARGS__) 
+			(name, Profiler::ProfileMode::Deterministic, __VA_ARGS__) 
 		
 		
 		#define VX_PROFILE_FUNCTION(...) \
 			EXPAND_MACRO(VX_SELECT_2(__FUNCTION__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-			(__FUNCTION__, Profiler::EProfileMode::Deterministic, __VA_ARGS__) )
+			(__FUNCTION__, Profiler::ProfileMode::Deterministic, __VA_ARGS__) )
 		
 		
 		
 		#define VX_VARIABLE_PROFILE_SCOPE(name, ...) \
 			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-				(name, Profiler::EProfileMode::VariableRate, __VA_ARGS__)
+				(name, Profiler::ProfileMode::VariableRate, __VA_ARGS__)
 		
 		#define VX_VARIABLE_PROFILE_FUNCTION(...) \
 			EXPAND_MACRO(VX_SELECT_2(__FUNCTION__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-				(__FUNCTION__, Profiler::EProfileMode::VariableRate, __VA_ARGS__) )
+				(__FUNCTION__, Profiler::ProfileMode::VariableRate, __VA_ARGS__) )
 	
 	#endif // VX_USE_TRACY
 	
@@ -455,8 +454,8 @@ namespace vx
 	#define SET_VX_PROFILER_FILTER(filter) Profiler::TimeTaken::SetProfileFilter(filter)
 	#define SET_VX_PROFILER_ALLOW_CONSOLE_LOG(value) Profiler::TimeTaken::SetAllowConsoleLog(value)
 	
-	#define VX_PROFILER_DETERMINISTIC Profiler::EProfileMode::Deterministic
-	#define VX_PROFILER_VARIABLERATE Profiler::EProfileMode::VariableRate
+	#define VX_PROFILER_DETERMINISTIC Profiler::ProfileMode::Deterministic
+	#define VX_PROFILER_VARIABLERATE Profiler::ProfileMode::VariableRate
 
 #else
 

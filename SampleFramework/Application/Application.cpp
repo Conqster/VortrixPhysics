@@ -349,13 +349,13 @@ void Application::DebugDrawWindow(bool* p_open)
 
 		if (ImGui::TreeNodeEx("Broadphase", EditorUI::kTreeNodeFlags))
 		{
-			bool _flag = vx::Contains(draw_settings.braodphaseFlags, vx::EBroadphaseDrawFlag::LeafNodes) &&
-				vx::Contains(draw_settings.braodphaseFlags, vx::EBroadphaseDrawFlag::InternalNodes);
+			bool _flag = vx::Contains(draw_settings.braodphaseFlags, vx::BroadphaseDrawFlag::LeafNodes) &&
+				vx::Contains(draw_settings.braodphaseFlags, vx::BroadphaseDrawFlag::InternalNodes);
 			if (ImGui::Checkbox("draw BVH Nodes", &_flag))
-				draw_settings.braodphaseFlags ^= vx::EBroadphaseDrawFlag::All;
-			_flag = vx::Contains(draw_settings.braodphaseFlags, (vx::EBroadphaseDrawFlag::LeafNodes | ~vx::EBroadphaseDrawFlag::InternalNodes));
+				draw_settings.braodphaseFlags ^= vx::BroadphaseDrawFlag::All;
+			_flag = vx::Contains(draw_settings.braodphaseFlags, (vx::BroadphaseDrawFlag::LeafNodes | ~vx::BroadphaseDrawFlag::InternalNodes));
 			if (ImGui::Checkbox("draw only BVH Leaf Nodes", &_flag))
-				draw_settings.braodphaseFlags ^= vx::EBroadphaseDrawFlag::LeafNodes;
+				draw_settings.braodphaseFlags ^= vx::BroadphaseDrawFlag::LeafNodes;
 			ImGui::TreePop();
 		}
 
@@ -432,7 +432,7 @@ void Application::DebugDrawWindow(bool* p_open)
 void Application::ProfilingCaptureWindow_WIP()
 {
 	if (mUI.BeginPanel("Profiling Capture Window", &mPhysicsUIPanels.profilingCaptureWindow,
-		1600, 500, EditorUI::EPanelScreenAnchor::TopLeft, vx::Vec2(0.35f, 0.5f)))
+		1600, 500, EditorUI::PanelScreenAnchor::TopLeft, vx::Vec2(0.35f, 0.5f)))
 	{
 		///quick hack 
 		static Scenario* curr_scenario;
@@ -578,13 +578,13 @@ void Application::TempPhysicsSettings(bool* p_open)
 			int v = (int)phy_settings.solver.restitutionCombineMode;
 			if (ImGui::Combo("Restitution Combine Mode", &v, vx::CoefficientCombineModeNames))
 			{
-				phy_settings.solver.restitutionCombineMode = (vx::ECombineMode)v;
+				phy_settings.solver.restitutionCombineMode = (vx::CombineMode)v;
 				mPhysicsWorld->SetRestitutionCombineMode(phy_settings.solver.restitutionCombineMode);
 			}
 			v = (int)phy_settings.solver.frictionCombineMode;
 			if (ImGui::Combo("Friction Combine Mode", &v, vx::CoefficientCombineModeNames))
 			{
-				phy_settings.solver.frictionCombineMode = (vx::ECombineMode)v;
+				phy_settings.solver.frictionCombineMode = (vx::CombineMode)v;
 				mPhysicsWorld->SetFrictionCombineMode(phy_settings.solver.frictionCombineMode);
 			}
 
@@ -702,7 +702,7 @@ Application::Application(const ApplicationSpecification& app_spec)
 	if (!wind_spec.iconPixel)
 	{
 		TextureFormat format = TextureFormat::RGBA8;
-		img_data = TextureLoader::LoadFromFile("assets/textures/icon48p.png", false, format);
+		img_data = TextureLoader::LoadFromFile("Assets/textures/icon48p.png", false, format);
 		wind_spec.iconWidth = vx::Clamp((int)img_data.width, 16, 48);
 		wind_spec.iconHeight = vx::Clamp((int)img_data.height, 16, 48);
 		wind_spec.iconPixel = (unsigned char*)img_data.pixels;
@@ -714,9 +714,9 @@ Application::Application(const ApplicationSpecification& app_spec)
 
 	TextureLoader::Free(img_data);
 
-	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("assets/textures/RagdollPreview.png", true, "Ragdoll"), EScenarioObjectType::Ragdoll });
-	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("assets/textures/JengaPreview.png", true, "Jenga"), EScenarioObjectType::Jenga });
-	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("assets/textures/BoxPyramidPreview.png", true, "BoxPyramid"), EScenarioObjectType::BoxPyramid });
+	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("Assets/textures/RagdollPreview.png", true, "Ragdoll"), ScenarioObjectType::Ragdoll });
+	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("Assets/textures/JengaPreview.png", true, "Jenga"), ScenarioObjectType::Jenga });
+	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("Assets/textures/BoxPyramidPreview.png", true, "BoxPyramid"), ScenarioObjectType::BoxPyramid });
 
 
 	if (!bFailLaunch)
@@ -1380,29 +1380,29 @@ void Application::UpdateCamera(float dt)
 		return;
 
 	if (mWindow.GetLockCursor())
-		mCamera.Rotate(Input::GetMouseAxisFloat(IAxis::Vertical), Input::GetMouseAxisFloat(IAxis::Horizontal));
+		mCamera.Rotate(Input::GetMouseAxisFloat(InputAxis::Vertical), Input::GetMouseAxisFloat(InputAxis::Horizontal));
 
 
-	bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
-	bool alt_pressed = Input::GetKey(IKeyCode::RightAlt) || Input::GetKey(IKeyCode::LeftAlt);
-	bool shift_pressed = Input::GetKey(IKeyCode::RightShift) || Input::GetKey(IKeyCode::LeftShift);
+	bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
+	bool alt_pressed = Input::GetKey(InputKeyCode::RightAlt) || Input::GetKey(InputKeyCode::LeftAlt);
+	bool shift_pressed = Input::GetKey(InputKeyCode::RightShift) || Input::GetKey(InputKeyCode::LeftShift);
 
 	if (ctr_pressed || alt_pressed || shift_pressed)
 		return;
 
 
 	//inputs
-	if (Input::GetKey(IKeyCode::A))
+	if (Input::GetKey(InputKeyCode::A))
 		mCamera.Translate(-mCamera.GetRight(), float(dt));
-	if (Input::GetKey(IKeyCode::D))
+	if (Input::GetKey(InputKeyCode::D))
 		mCamera.Translate(mCamera.GetRight(), float(dt));
-	if (Input::GetKey(IKeyCode::W))
+	if (Input::GetKey(InputKeyCode::W))
 		mCamera.Translate(mCamera.Forward(), float(dt));
-	if (Input::GetKey(IKeyCode::S))
+	if (Input::GetKey(InputKeyCode::S))
 		mCamera.Translate(-mCamera.Forward(), float(dt));
-	if (Input::GetKey(IKeyCode::Q))
+	if (Input::GetKey(InputKeyCode::Q))
 		mCamera.Translate(-mCamera.Up(), float(dt));
-	if (Input::GetKey(IKeyCode::E))
+	if (Input::GetKey(InputKeyCode::E))
 		mCamera.Translate(mCamera.Up(), float(dt));
 
 
@@ -1425,40 +1425,40 @@ void Application::CheckInputs()
 	
 
 	bool is_fullscreen = mWindow.IsFullScreen();
-	if (Input::GetKeyDown(IKeyCode::F11))
+	if (Input::GetKeyDown(InputKeyCode::F11))
 		mWindow.FullScreen(!is_fullscreen);
-	else if (is_fullscreen && Input::GetKeyDown(IKeyCode::Escape))
+	else if (is_fullscreen && Input::GetKeyDown(InputKeyCode::Escape))
 		mWindow.FullScreen(false);
 
-	if (Input::GetKeyDown(IKeyCode::F1))
+	if (Input::GetKeyDown(InputKeyCode::F1))
 		mPhysicsUIPanels.appHelpWindow = !mPhysicsUIPanels.appHelpWindow;
-	if (Input::GetKeyDown(IKeyCode::Tab))
+	if (Input::GetKeyDown(InputKeyCode::Tab))
 		mPhysicsUIPanels.enable = !mPhysicsUIPanels.enable;
 
-	bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
-	[[maybe_unused]] bool alt_pressed = Input::GetKey(IKeyCode::RightAlt) || Input::GetKey(IKeyCode::LeftAlt);
-	[[maybe_unused]] bool shift_pressed = Input::GetKey(IKeyCode::RightShift) || Input::GetKey(IKeyCode::LeftShift);
+	bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
+	[[maybe_unused]] bool alt_pressed = Input::GetKey(InputKeyCode::RightAlt) || Input::GetKey(InputKeyCode::LeftAlt);
+	[[maybe_unused]] bool shift_pressed = Input::GetKey(InputKeyCode::RightShift) || Input::GetKey(InputKeyCode::LeftShift);
 
-	if (ctr_pressed && Input::GetKeyDown(IKeyCode::R))
+	if (ctr_pressed && Input::GetKeyDown(InputKeyCode::R))
 	{
 		(mCurrScenario) ? mCurrScenario->OnClose() : void(0);
 		mPhysicsDebugState.triggerReset = true;
 	}
-	if (ctr_pressed && Input::GetKeyDown(IKeyCode::N))
+	if (ctr_pressed && Input::GetKeyDown(InputKeyCode::N))
 		mNewPhyObjectSettings.openWindow = !shift_pressed;
 
 	auto& physics_state = mPhysicsAppSetting.StateStats();
-	if (Input::GetKeyUp(IKeyCode::P) || Input::GetKeyUp(IKeyCode::Pause))
+	if (Input::GetKeyUp(InputKeyCode::P) || Input::GetKeyUp(InputKeyCode::Pause))
 		physics_state.paused = !physics_state.paused;
 		//mPhysicsDebugState.isStepPaused = !mPhysicsDebugState.isStepPaused;
 
-	if (Input::GetKeyUp(IKeyCode::F10))
-		physics_state.multipleStep = (Input::GetKey(IKeyCode::LeftShift)) ? physics_state.nStep : 1;
+	if (Input::GetKeyUp(InputKeyCode::F10))
+		physics_state.multipleStep = (Input::GetKey(InputKeyCode::LeftShift)) ? physics_state.nStep : 1;
 
-	if (ctr_pressed && Input::GetKeyUp(IKeyCode::V))
+	if (ctr_pressed && Input::GetKeyUp(InputKeyCode::V))
 		mWindow.SetVSync(!mWindow.GetVSync());
 
-	if (Input::GetMousePressed(IKeyCode::MouseRightButton))
+	if (Input::GetMousePressed(InputKeyCode::MouseRightButton))
 		mWindow.ToggleLockCursor();
 }
 
@@ -1506,7 +1506,7 @@ void Application::OnRenderer()
 
 				mRenderer.SubmitCubePrimitive({ nullptr, M, true, true,
 						vx::Colour(0.0f, 0.0f, 0.8f, 0.2f), true
-					}, vx::ERenderInstanceFlags::CastShadow | vx::ERenderInstanceFlags::ReceiveShadow);
+					}, vx::RenderInstanceFlags::CastShadow | vx::RenderInstanceFlags::ReceiveShadow);
 			}
 		}
 
@@ -1517,12 +1517,12 @@ void Application::OnRenderer()
 			const Vec3 pos = (mNewPhyObjectSettings.spawnFromView) ? mCamera.Position() + dir * mNewPhyObjectSettings.offsetFromView : vx::Vec3::Zero();
 			vx::Mat44 M = vx::Mat44::Translation(pos);
 
-			vx::ERenderInstanceFlags flags = vx::ERenderInstanceFlags::None;//vx::ERenderInstanceFlags::CastShadow | vx::ERenderInstanceFlags::ReceiveShadow;
+			vx::RenderInstanceFlags flags = vx::RenderInstanceFlags::None;//vx::RenderInstanceFlags::CastShadow | vx::RenderInstanceFlags::ReceiveShadow;
 			vx::Colour col = vx::Colour(0.0f, 0.0f, 0.8f, 0.2f);
 
 			
 
-			if(mNewPhyObjectSettings.bodyShape == vx::EShapeType::Sphere)
+			if(mNewPhyObjectSettings.bodyShape == vx::ShapeType::Sphere)
 			{
 				vx::Vec3 scale = vx::Vec3::LoadFloat3Raw(mNewPhyObjectSettings.halfExtents) * 2.0f;
 				M = M.MultiplyAffine(Mat44::Scale(scale));
@@ -1530,7 +1530,7 @@ void Application::OnRenderer()
 				mRenderer.SubmitSpherePrimitive({ nullptr, M, true, true,
 						col, true}, flags);
 			}
-			else if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Box)
+			else if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Box)
 			{
 				vx::Vec3 scale = vx::Vec3::LoadFloat3Raw(mNewPhyObjectSettings.halfExtents) * 2.0f;
 				M = M.MultiplyAffine(Mat44::Scale(scale));
@@ -1538,7 +1538,7 @@ void Application::OnRenderer()
 				mRenderer.SubmitCubePrimitive({ nullptr, M, true, true,
 					col, true }, flags);
 			}
-			else if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Capsule)
+			else if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Capsule)
 			{
 				vx::Vec3 scale = vx::Vec3::LoadFloat3Raw(mNewPhyObjectSettings.halfExtents) * Vec3(2.0f, 1.0f, 2.0f);
 				M = M.MultiplyAffine(Mat44::Scale(scale));
@@ -1546,7 +1546,7 @@ void Application::OnRenderer()
 				mRenderer.SubmitCapsulePrimitive({ nullptr, M, true, true,
 					col, true }, flags);
 			}
-			else if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Plane)
+			else if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Plane)
 			{
 				vx::Vec3 scale = vx::Vec3::LoadFloat3Raw(mNewPhyObjectSettings.halfExtents) * 2.0f;
 				M = M.MultiplyAffine(Mat44::Scale(scale));
@@ -1592,11 +1592,11 @@ void Application::OnRenderer()
 					vx::IslandCoordinator::IslandRange<vx::uint32> contact_island = mPhysicsWorld->GetIslandCoordinator()->ContactConstraintIndicesIslandRange(island);
 
 					//vx::uint32 curr_body_count = 0;
-					for (const vx::uint32* constraint_idx = contact_island.begin; constraint_idx < contact_island.end; ++constraint_idx)
+					for (const vx::uint32* constraint_idx = contact_island.first; constraint_idx < contact_island.last; ++constraint_idx)
 					{
 						auto* constraint = mPhysicsWorld->ContactConstraintCoordinator()->GetContactConstraint(*constraint_idx);
 
-						vx::ERenderInstanceFlags flags = vx::ERenderInstanceFlags::CastShadow;
+						vx::RenderInstanceFlags flags = vx::RenderInstanceFlags::CastShadow;
 						vx::Vec3 scale = vx::Vec3(0.5f);
 
 						vx::Vec3 pos0 = vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(0).cacheLocalPoint->localPoint0);
@@ -1633,7 +1633,7 @@ void Application::OnRenderer()
 						{
 							mRenderer.SubmitSpherePrimitive(
 								{ nullptr, M.MultiplyAffine(Mat44::Scale(scale)), true,
-									true, vx::Colour::sOrange,  (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+									true, vx::Colour::sOrange,  (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 						}
 
 						if (mPhysicsWorld->Settings()->drawSettings->drawPerIslandConstraintGroupPlane)
@@ -1657,7 +1657,7 @@ void Application::OnRenderer()
 							//					M = Mat44::RotationTranslation(q, pos);
 							mRenderer.SubmitQuadXZDoubledSidedPrimitive(
 								{ nullptr, M.MultiplyAffine(Mat44::Scale(2.0f)), true,
-									true, vx::Colour::sOrange,  (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+									true, vx::Colour::sOrange,  (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 						}
 
 
@@ -1677,13 +1677,13 @@ void Application::OnRenderer()
 					{
 						vx::IslandCoordinator::IslandRange<vx::uint32> constraint_island_grp = mPhysicsWorld->GetIslandCoordinator()->GetSplitter().ContactConstraintIndicesIslandRange(island, i);
 
-						if (constraint_island_grp.begin == nullptr) continue;						
+						if (constraint_island_grp.first == nullptr) continue;						
 						
 						
 						//if (!constraint_island_grp.Valid()) continue;
 
-						//for (const uint32* idx = constraint_island_grp.begin, *idx_end = constraint_island_grp.begin + constraint_island_grp.Size(); idx < idx_end; ++idx)
-						for (const uint32* idx = constraint_island_grp.begin; idx < constraint_island_grp.end; ++idx)
+						//for (const uint32* idx = constraint_island_grp.first, *idx_end = constraint_island_grp.first + constraint_island_grp.Size(); idx < idx_end; ++idx)
+						for (const uint32* idx = constraint_island_grp.first; idx < constraint_island_grp.last; ++idx)
 						{
 
 							uint32 constraint_idx = *idx;
@@ -1693,7 +1693,7 @@ void Application::OnRenderer()
 							vx::Colour constraint_grp_col = vx::Colour::RandomColour(i);
 							constraint_grp_col.SetAlpha(mPhysicsWorld->Settings()->drawSettings->drawPerIslandConstraintGroupColourAlpha);
 
-							vx::ERenderInstanceFlags flags = vx::ERenderInstanceFlags::CastShadow;
+							vx::RenderInstanceFlags flags = vx::RenderInstanceFlags::CastShadow;
 							vx::Vec3 scale = vx::Vec3(mPhysicsWorld->Settings()->drawSettings->drawPerIslandConstraintGroupPointSize);
 
 							vx::Vec3 pos0 = vx::Vec3::LoadFloat3Raw(constraint->PointConstraint(0).cacheLocalPoint->localPoint0);
@@ -1731,7 +1731,7 @@ void Application::OnRenderer()
 							{
 								//mRenderer.SubmitSpherePrimitive(
 								//	{ nullptr, M.MultiplyAffine(Mat44::Scale(scale)), true,
-								//		true, constraint_grp_col,  (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+								//		true, constraint_grp_col,  (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 
 								//mDebugGizmos->DrawSphere(pos, scale.X(), constraint_grp_col);
 								//mDebugGizmos->DrawWireSphere(pos, scale.X(), constraint_grp_col);
@@ -1759,7 +1759,7 @@ void Application::OnRenderer()
 								//					M = Mat44::RotationTranslation(q, pos);
 								mRenderer.SubmitQuadXZDoubledSidedPrimitive(
 									{ nullptr, M.MultiplyAffine(Mat44::Scale(2.0f)), true,
-										true, constraint_grp_col,  (int(flags & ERenderInstanceFlags::UseTexture) == 0) }, flags);
+										true, constraint_grp_col,  (int(flags & RenderInstanceFlags::UseTexture) == 0) }, flags);
 							
 								mDebugGizmos->DrawArrow(pos, pos + (n * 3.0f), X, 0.2f, 0.5f, constraint_grp_col);
 							}
@@ -2157,7 +2157,7 @@ void Application::SubmitRenderObjects()
 	{
 		vx::Mat44 trans = vx::Quat::FromAxisAngle(-vx::Vec3::Right(), vx::DegToRad(90.0f)).GetRotationMat44().ScaledLocal(vx::Vec3(100.0f));
 		mRenderer.SubmitQuadPrimitive({ nullptr, trans,
-			true, false, vx::Colour(0.7f, 0.7f, 0.7f, 1.0f), false }, vx::ERenderInstanceFlags::CastShadow | vx::ERenderInstanceFlags::ReceiveShadow);
+			true, false, vx::Colour(0.7f, 0.7f, 0.7f, 1.0f), false }, vx::RenderInstanceFlags::CastShadow | vx::RenderInstanceFlags::ReceiveShadow);
 	}
 
 	//as particle
@@ -2178,7 +2178,7 @@ void Application::SubmitRenderObjects()
 					true,
 					vx::Colour(0.0f, 1.0f, 0.0f, 1.0f),
 					true
-				}, vx::ERenderInstanceFlags::CastShadow | vx::ERenderInstanceFlags::ReceiveShadow);
+				}, vx::RenderInstanceFlags::CastShadow | vx::RenderInstanceFlags::ReceiveShadow);
 		}
 	}
 
@@ -2195,7 +2195,7 @@ void Application::SubmitRenderObjects()
 				test_tranform,
 				true, true,
 				vx::Colour(0.0f, 1.0f, 0.0f, 1.0f), true
-			}, vx::ERenderInstanceFlags::CastShadow | vx::ERenderInstanceFlags::ReceiveShadow);
+			}, vx::RenderInstanceFlags::CastShadow | vx::RenderInstanceFlags::ReceiveShadow);
 	}
 }
 
@@ -2351,10 +2351,10 @@ void Application::OnDrawImGuiOverlays()
 			ImGui::MenuItem("Joints", nullptr, &constraint_draw.drawConstraints);
 
 			ImGui::Separator();
-			bool _flag = vx::Contains(draw_settings.braodphaseFlags, vx::EBroadphaseDrawFlag::LeafNodes) &&
-				vx::Contains(draw_settings.braodphaseFlags, vx::EBroadphaseDrawFlag::InternalNodes);
+			bool _flag = vx::Contains(draw_settings.braodphaseFlags, vx::BroadphaseDrawFlag::LeafNodes) &&
+				vx::Contains(draw_settings.braodphaseFlags, vx::BroadphaseDrawFlag::InternalNodes);
 			if (ImGui::MenuItem("BVH Nodes", nullptr, &_flag))
-				draw_settings.braodphaseFlags ^= vx::EBroadphaseDrawFlag::All;
+				draw_settings.braodphaseFlags ^= vx::BroadphaseDrawFlag::All;
 			ImGui::MenuItem("World Queries AABB", nullptr, &draw_settings.drawWalkedTreeQuery);
 
 			ImGui::Separator();
@@ -2425,7 +2425,7 @@ void Application::OnDrawImGuiOverlays()
 	if(open_profiler_panel)
 	{
 		if (mUI.BeginPanel("Profiler", &open_profiler_panel, 
-			1600, 300, EditorUI::EPanelScreenAnchor::BottomLeft, 
+			1600, 300, EditorUI::PanelScreenAnchor::BottomLeft, 
 			vx::Vec2(3.1f, 1.5f)/ 4.0f, ImGuiWindowFlags_NoTitleBar))
 		{
 			DrawProfilePanel();
@@ -2486,7 +2486,7 @@ void Application::OnDrawImGuiOverlays()
 	if(mPhysicsUIPanels.scenariosInspection)
 	{
 		if (mUI.BeginPanel("Scenarions Inspection", &mPhysicsUIPanels.scenariosInspection,
-			450, 900, EditorUI::EPanelScreenAnchor::TopLeft,
+			450, 900, EditorUI::PanelScreenAnchor::TopLeft,
 			1.0f / vx::Vec2(4.0f, 2.0f)))
 			ScenariosInspectionPanel_Details();
 		ImGui::End();
@@ -2520,7 +2520,7 @@ void Application::OnDrawImGuiOverlays()
 		ImGuiWindowFlags global_win_flags = ImGuiWindowFlags_NoBackground;
 		global_win_flags = ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoTitleBar;
 		if(mUI.BeginPrimaryPanel("##SimDetailPanel", &open_sim_detail_overlay, 360, float(mWindow.Width()),
-			EditorUI::EPanelScreenAnchor::TopRight, vx::Vec2(1.0f, 1.0f), global_win_flags))
+			EditorUI::PanelScreenAnchor::TopRight, vx::Vec2(1.0f, 1.0f), global_win_flags))
 		//if (ImGui::Begin("##SimulationDetailOverlay", &open_sim_detail_overlay, global_win_flags))
 		{
 			SimulationDetailOverlay();
@@ -2585,7 +2585,7 @@ void Application::OnDrawImGuiOverlays()
 					vx::BVHBroadphase<AABB>* broad_phase;// = mPhysicsWorld->GetBVH_AABB_Broadphase();
 					{
 						auto* _v = mPhysicsWorld->GetBroadphase();
-						if (_v->Type() != vx::EBroadphaseType::BVH)
+						if (_v->Type() != vx::BroadphaseType::BVH)
 							return;
 						broad_phase = reinterpret_cast<vx::BVHBroadphase<AABB>*>(_v);
 					}
@@ -2861,8 +2861,8 @@ void Application::SimulationDetailOverlay()
 				"Using mouse hover to capture bodies, with Ctrl + A. Current Hovered Body: %d", 
 				mCurrScenario->mMouseHoveringBody.ID());
 
-			bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
-			if (ctr_pressed && Input::GetKey(IKeyCode::A))
+			bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
+			if (ctr_pressed && Input::GetKey(InputKeyCode::A))
 				selected_body = mCurrScenario->mMouseHoveringBody;
 		}
 		else
@@ -2877,20 +2877,20 @@ void Application::SimulationDetailOverlay()
 
 		if (ImGui::TreeNodeEx("Apply Force/Impluse", EditorUI::kTreeNodeFlags))
 		{
-			static IKeyCode key_code = IKeyCode::KP_2;
+			static InputKeyCode key_code = InputKeyCode::KP_2;
 			int v = (int)InputSystem::KeyCodeToIndex(key_code);
 			if (ImGui::Combo("Keycodes", &v, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size()))
-				key_code = InputSystem::KeyIndexToCode(IKeyIndex(v));
+				key_code = InputSystem::KeyIndexToCode(InputKeyIndex(v));
 
 			ImGui::Text("Use Ctrl + %s, to apply force", InputSystem::IKeyCodeNames[v].data());
 
 			ImGui::Text("Use Ctrl + ");
 			ImGui::SameLine();
-			int apply_impulse_keyidx = (int)InputSystem::KeyCodeToIndex(IKeyCode::B);
+			int apply_impulse_keyidx = (int)InputSystem::KeyCodeToIndex(InputKeyCode::B);
 			ImGui::Combo("for Impulse", &apply_impulse_keyidx, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size());
 			ImGui::Text("Use Ctrl + ");
 			ImGui::SameLine();
-			int apply_force_keyidx = (int)InputSystem::KeyCodeToIndex(IKeyCode::M);
+			int apply_force_keyidx = (int)InputSystem::KeyCodeToIndex(InputKeyCode::M);
 			ImGui::Combo("for Force", &apply_force_keyidx, InputSystem::IKeyCodeNamesChar.data(), (int)InputSystem::IKeyCodeNamesChar.size());
 
 
@@ -2898,7 +2898,7 @@ void Application::SimulationDetailOverlay()
 
 			ImGui::Text("Body A: %d", selected_body);
 
-			bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
+			bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
 
 			if (selected_body.IsValid())
 			{
@@ -2950,11 +2950,11 @@ void Application::SimulationDetailOverlay()
 
 				if (ctr_pressed)
 				{
-					if (Input::GetKey(InputSystem::KeyIndexToCode(IKeyIndex(apply_impulse_keyidx))))
+					if (Input::GetKey(InputSystem::KeyIndexToCode(InputKeyIndex(apply_impulse_keyidx))))
 						mPhysicsWorld->ApplyImpulse(selected_body, apply_dir * impulse);
 
 
-					if (Input::GetKey(InputSystem::KeyIndexToCode(IKeyIndex(apply_force_keyidx))))
+					if (Input::GetKey(InputSystem::KeyIndexToCode(InputKeyIndex(apply_force_keyidx))))
 						mPhysicsWorld->AddForce(selected_body, apply_dir * force);
 				}
 			}
@@ -2974,7 +2974,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 {
 	vx::Vec2 pos;
 	vx::Vec2 size;
-	mUI.ResolvePanelPosSize(450, 900, pos, size, EditorUI::EPanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
+	mUI.ResolvePanelPosSize(450, 900, pos, size, EditorUI::PanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
 	ImGui::SetNextWindowPos(ImVec2(pos[0], pos[1]), ImGuiCond_Appearing);
 	ImGui::SetNextWindowSize(ImVec2(size[0], size[1]), ImGuiCond_Appearing);
 
@@ -3045,15 +3045,15 @@ void Application::ApplicationDetailPanel(bool* p_open)
 
 		if (ImGui::TreeNodeEx("Rendering", EditorUI::kTreeNodeFlags))
 		{
-			auto Render_Inst_Ops = [](ERenderInstanceFlags& flags)
+			auto Render_Inst_Ops = [](RenderInstanceFlags& flags)
 				{
-					ImGui::CheckboxFlags("Cast Shadow", (vx::uint32*)&flags, vx::uint32(ERenderInstanceFlags::CastShadow));
-					ImGui::CheckboxFlags("Receive Shadow", (vx::uint32*)&flags, vx::uint32(ERenderInstanceFlags::ReceiveShadow));
-					ImGui::CheckboxFlags("Use Texture", (vx::uint32*)&flags, vx::uint32(ERenderInstanceFlags::UseTexture));
-					ImGui::CheckboxFlags("Wireframe", (vx::uint32*)&flags, vx::uint32(ERenderInstanceFlags::Wireframe));
+					ImGui::CheckboxFlags("Cast Shadow", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::CastShadow));
+					ImGui::CheckboxFlags("Receive Shadow", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::ReceiveShadow));
+					ImGui::CheckboxFlags("Use Texture", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::UseTexture));
+					ImGui::CheckboxFlags("Wireframe", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::Wireframe));
 				};
 
-			ERenderInstanceFlags* render_inst_flags[4] =
+			RenderInstanceFlags* render_inst_flags[4] =
 			{
 				&mPhysicsRenderSettings.sphereInstanceFlags,
 				&mPhysicsRenderSettings.boxInstanceFlags,
@@ -3237,7 +3237,7 @@ void Application::DrawProfilePanel()
 		}
 
 		// Ensure sample buffers exist and update them from profiles
-		for (const auto& [name, data] : profiles)
+		for (const auto& [data, name] : profiles)
 		{
 			if (!Filter_Pass(name, filter))
 				continue;
@@ -3329,7 +3329,7 @@ void Application::DrawProfilePanel()
 					continue;
 
 				// Stable color via hash -> HSV
-				uint32_t h = std::hash<std::string_view>{}(name);
+				size_t h = std::hash<std::string_view>{}(name);
 				float hue = (h & 0xFFFF) / float(0xFFFF);
 				ImU32 col = ImColor::HSV(hue, 0.7f, 0.9f);
 
@@ -3459,7 +3459,7 @@ void Application::DrawProfilePanel()
 		//bool profile_timer_open = ImGui::TreeNodeEx("Profile Timers", EditorUI::kTreeNodeFlags | ImGuiTreeNodeFlags_DefaultOpen);
 
 		// Ensure sample buffers exist and update them from profiles
-		for (const auto& [name, data] : profiles)
+		for (const auto& [data, name] : profiles)
 		{
 			if (!Filter_Pass(name, filter))
 				continue;
@@ -3493,7 +3493,7 @@ void Application::DrawProfilePanel()
 			vx::BVHBroadphase<AABB>* broad_phase;// = mPhysicsWorld->GetBVH_AABB_Broadphase();
 			{
 				auto* _v = mPhysicsWorld->GetBroadphase();
-				if (_v->Type() != vx::EBroadphaseType::BVH)
+				if (_v->Type() != vx::BroadphaseType::BVH)
 					return;
 				broad_phase = static_cast<vx::BVHBroadphase<AABB>*>(_v);
 			}
@@ -3678,7 +3678,7 @@ void Application::CreateNewCustomPhysicsObject()
 					static bool spawn_cam_pos = false;
 					switch (obj.mObjectType)
 					{
-					case EScenarioObjectType::Ragdoll:
+					case ScenarioObjectType::Ragdoll:
 					{
 						static vx::RagdollSettings ragdoll_settings;
 
@@ -3694,16 +3694,16 @@ void Application::CreateNewCustomPhysicsObject()
 						ImGui::SliderFloat("limbs offset", &ragdoll_settings.limbsOffset, 0.0f, 2.0f);
 						ImGui::Checkbox("Split Torso", &ragdoll_settings.splitTorso);
 
-						if (ragdoll_settings.mShapesType != vx::EShapeType::Box)
+						if (ragdoll_settings.mShapesType != vx::ShapeType::Box)
 						{
 							ImGui::SameLine();
 							ImGui::TextColored(ImVec4(1, 1, 0, 1), "Only support Box split torso");
 						}
 
 						constexpr const char* sp_type_names[] = { "Box", "Capsule" };
-						int curr_sp_type = (ragdoll_settings.mShapesType != vx::EShapeType::Capsule) ? 0 : 1;
+						int curr_sp_type = (ragdoll_settings.mShapesType != vx::ShapeType::Capsule) ? 0 : 1;
 						if (ImGui::Combo("Shape Type", &curr_sp_type, sp_type_names, IM_ARRAYSIZE(sp_type_names)))
-							ragdoll_settings.mShapesType = (curr_sp_type == 0) ? vx::EShapeType::Box : vx::EShapeType::Capsule;
+							ragdoll_settings.mShapesType = (curr_sp_type == 0) ? vx::ShapeType::Box : vx::ShapeType::Capsule;
 
 						if (!mPhysicsWorld)
 							ImGui::TextColored(ImVec4(1, 0, 0, 1), "No Physics World");
@@ -3711,7 +3711,7 @@ void Application::CreateNewCustomPhysicsObject()
 						if (ImGui::Button("Spawn"))
 						{
 							/// hack to prevent defaulting to split box torso
-							if (ragdoll_settings.mShapesType == EShapeType::Capsule && ragdoll_settings.splitTorso)
+							if (ragdoll_settings.mShapesType == ShapeType::Capsule && ragdoll_settings.splitTorso)
 							{
 								vx::RagdollSettings settings = ragdoll_settings;
 								settings.splitTorso = false;
@@ -3722,7 +3722,7 @@ void Application::CreateNewCustomPhysicsObject()
 						}
 						break;
 					}
-					case EScenarioObjectType::Jenga:
+					case ScenarioObjectType::Jenga:
 					{
 						static Scenario::ScenarioJengaSetting jenga_settings;
 
@@ -3778,20 +3778,20 @@ void Application::CreateNewCustomPhysicsObject()
 
 						static int counts[] = { 1, 10, 10 };
 
-						enum class EType : vx::uint8 {
+						enum class Type : vx::uint8 {
 							Pyramid1D,
 							Wall,
 							Ziggurat,
 							Ramp
 						};
 
-						static EType structure_type = EType::Pyramid1D;
+						static Type structure_type = Type::Pyramid1D;
 
 						constexpr const char* structure_type_names[] = { "Pyramid1D", "Wall", "Ziggurat", "Ramp"};
 						int curr_structure_type = int(structure_type);
 						if (ImGui::Combo("Shape Type", &curr_structure_type, structure_type_names, IM_ARRAYSIZE(structure_type_names)))
 						{
-							structure_type = EType(curr_structure_type);
+							structure_type = Type(curr_structure_type);
 							updated = true;
 						}
 
@@ -3815,7 +3815,7 @@ void Application::CreateNewCustomPhysicsObject()
 
 						switch (structure_type)
 						{
-						case EType::Pyramid1D:
+						case Type::Pyramid1D:
 						{
 							structure_config.GetSize = [&](int layer)
 								{
@@ -3825,13 +3825,13 @@ void Application::CreateNewCustomPhysicsObject()
 							structure_config.GetOffset = {};
 							break;
 						}
-						case EType::Wall:
+						case Type::Wall:
 						{
 							structure_config.GetSize = {};
 							structure_config.GetOffset = {};
 							break;
 						}
-						case EType::Ziggurat:
+						case Type::Ziggurat:
 						{
 							structure_config.GetSize = [&](int layer)
 								{
@@ -3842,7 +3842,7 @@ void Application::CreateNewCustomPhysicsObject()
 							structure_config.GetOffset = {};
 							break;
 						}
-						case EType::Ramp:
+						case Type::Ramp:
 						{
 							structure_config.GetSize = [&](int layer)
 								{
@@ -3968,16 +3968,16 @@ void Application::DrawUI_LightingPanel()
 
 
 
-vx::RefConst<vx::Shape> Application::TryGetCreatedShape(const vx::Float3& he, float density, const vx::EShapeType shape_type) const
+vx::RefConst<vx::Shape> Application::TryGetCreatedShape(const vx::Float3& he, float density, const vx::ShapeType shape_type) const
 {
-	auto CompareProp = [](const vx::RefConst<vx::Shape>& shape, const vx::Float3& he, float p, const vx::EShapeType shape_type)
+	auto CompareProp = [](const vx::RefConst<vx::Shape>& shape, const vx::Float3& he, float p, const vx::ShapeType shape_type)
 		{
 			if (!shape) return false;
 
 			vx::Float3 halfExtents;
 			shape->HalfExtents().Store(halfExtents);
 			float density = shape->Density();
-			vx::EShapeType shapeType = shape->Type();
+			vx::ShapeType shapeType = shape->Type();
 
 
 			return halfExtents == he &&
@@ -3995,7 +3995,7 @@ void Application::PhysicsInteraction()
 {
 	if (!mPhysicsWorld && !mParticleWorld) return;
 
-	bool create_obj = Input::GetKeyDown(IKeyCode::Space) || (mNewPhyObjectSettings.allowKeyHeld && Input::GetKey(IKeyCode::Space));
+	bool create_obj = Input::GetKeyDown(InputKeyCode::Space) || (mNewPhyObjectSettings.allowKeyHeld && Input::GetKey(InputKeyCode::Space));
 	
 	if (create_obj)
 	{
@@ -4005,7 +4005,7 @@ void Application::PhysicsInteraction()
 		const Vec3 position = (mNewPhyObjectSettings.spawnFromView) ? mCamera.Position() + dir * mNewPhyObjectSettings.offsetFromView : vx::Vec3::Zero();
 		const Vec3 impluse = dir * ((mNewPhyObjectSettings.applyImpulseAndVel) ? mNewPhyObjectSettings.impulse : 0.0f);
 
-		if (mPhysicsWorld != nullptr && mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::EType::Body)
+		if (mPhysicsWorld != nullptr && mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::Type::Body)
 		{
 			vx::BodySettings body_settings = (mNewPhyObjectSettings.isDynamic) ?
 				vx::BodySettings::DefaultDynamicConstruct() : vx::BodySettings::DefaultStaticConstruct();
@@ -4049,7 +4049,7 @@ void Application::PhysicsInteraction()
 					if (body_settings.mass > 0.0f) //to support deprecated method
 						density = body_settings.density;
 
-				if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Box)
+				if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Box)
 				{
 					vx::BoxShapeSettings settings(vx::Vec3::LoadFloat3Raw(mNewPhyObjectSettings.halfExtents));
 
@@ -4058,7 +4058,7 @@ void Application::PhysicsInteraction()
 						settings.SetDensity(body_settings.density);
 					body_settings.shape = vx::MakeRef<BoxShape>(settings);
 				}
-				else if (mNewPhyObjectSettings.bodyShape == vx::EShapeType::Capsule)
+				else if (mNewPhyObjectSettings.bodyShape == vx::ShapeType::Capsule)
 				{
 					auto& he = mNewPhyObjectSettings.halfExtents;
 					float actual_half_height = he.y * 0.5f;
@@ -4147,7 +4147,7 @@ void Application::PhysicsInteraction()
 void Application::DrawHelpWindow(bool& p_open)
 {
 	if(mUI.BeginPanel("Controls", &p_open, 400, 480, 
-		EditorUI::EPanelScreenAnchor::Center, 
+		EditorUI::PanelScreenAnchor::Center, 
 		vx::Vec2(1.0f), ImGuiWindowFlags_NoCollapse))
 	//if (ImGui::Begin("Help", &p_open))
 	{
@@ -4260,7 +4260,7 @@ void Application::DrawBVHNodesOverlay(bool& open)
 	vx::BVHBroadphase<AABB>* broad_phase = nullptr;
 	{
 		auto* _v = mPhysicsWorld->GetBroadphase();
-		if (_v->Type() != vx::EBroadphaseType::BVH)
+		if (_v->Type() != vx::BroadphaseType::BVH)
 			return;
 		broad_phase = static_cast<vx::BVHBroadphase<AABB>*>(_v);
 	}
@@ -4501,7 +4501,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	/// N dynamic body
 	/// 
 	/// 
-	enum class ESelectType : uint8
+	enum class SelectType : uint8
 	{
 		First,
 		Last,
@@ -4511,7 +4511,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 		"First Dynamic Body\0"
 		"Last Dynamic Body\0"
 		"\0";
-	static ESelectType type_select;
+	static SelectType type_select;
 
 	static bool new_select = true;
 	new_select |= EditorUI::Combo("Selection Config", type_select, Select_Bodies_Type_Names);
@@ -4524,7 +4524,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	if (new_select)
 	{
 		mExternalEffectDynamicBodyInfo.ClearSelect();
-		int i = (type_select == ESelectType::First) ? 0 : int(mPhysicsWorld->Bodies().size() - last_n_bodies);
+		int i = (type_select == SelectType::First) ? 0 : int(mPhysicsWorld->Bodies().size() - last_n_bodies);
 		vx::BodyID first_selected_body;
 
 		bool found_first = false;
@@ -4559,7 +4559,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 
 	}
 
-	enum class EForceImpluseMode : vx::uint8
+	enum class ForceImpluseMode : vx::uint8
 	{
 		Directional,
 		Camera_Axes,
@@ -4571,7 +4571,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 		"Camera Axes\0"
 		"World Axes\0""\0";
 
-	enum class EAxis : vx::uint8
+	enum class Direction : vx::uint8
 	{
 		Right,
 		Up,
@@ -4583,12 +4583,12 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 		"Up\0"
 		"Forward\0""\0";
 
-	static EForceImpluseMode force_impluse_mode;
-	static EAxis axis = EAxis::Right;
+	static ForceImpluseMode force_impluse_mode;
+	static Direction axis = Direction::Right;
 
 	//int enum_v = int(force_impluse_mode);
 	EditorUI::Combo("Apply Force Impluse Mode", force_impluse_mode, ApplyForceImpluseMode);
-	if (force_impluse_mode != EForceImpluseMode::Directional)
+	if (force_impluse_mode != ForceImpluseMode::Directional)
 		EditorUI::Combo("Axis Mode Names", axis, Axis_Mode_Names);
 
 	using Drag_Value_Edit = bool(*)(const char*, float*, float, float, float, const char*, int);
@@ -4635,14 +4635,14 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	
 	static vx::Vec3 impluse(1.0f);
 	static vx::Vec3 force(1.0f);
-	int type3 = int(force_impluse_mode != EForceImpluseMode::Directional);
+	int type3 = int(force_impluse_mode != ForceImpluseMode::Directional);
 	drag_value_edit[type3]("Impulse", &impluse[0], 0.1f, (0.0f), (0.0f), "%.3f", 0);
 	ImGui::SameLine(); 
 	if (ImGui::Button("Apply Impluse"))
 	{
 		vx::Vec3 dir = direction_axes[int(force_impluse_mode)][int(axis)];
 
-		if (force_impluse_mode != EForceImpluseMode::Directional)
+		if (force_impluse_mode != ForceImpluseMode::Directional)
 			impluse = impluse.SplatX();
 		(dir * impluse).Store(mExternalEffectDynamicBodyInfo.impluse);
 		mExternalEffectDynamicBodyInfo.pending = true;
@@ -4653,7 +4653,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	{
 		vx::Vec3 dir = direction_axes[int(force_impluse_mode)][int(axis)];
 
-		if (force_impluse_mode != EForceImpluseMode::Directional)
+		if (force_impluse_mode != ForceImpluseMode::Directional)
 			force = force.SplatX();
 		(dir * force).Store(mExternalEffectDynamicBodyInfo.force);
 		mExternalEffectDynamicBodyInfo.pending = true;
@@ -4662,7 +4662,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 	{
 		vx::Vec3 dir = direction_axes[int(force_impluse_mode)][int(axis)];
 
-		if (force_impluse_mode != EForceImpluseMode::Directional)
+		if (force_impluse_mode != ForceImpluseMode::Directional)
 		{
 			impluse = impluse.SplatX();
 			force = force.SplatX();
@@ -4691,7 +4691,7 @@ void Application::CreateNewPhysicsBodyWindow()
 		constexpr const char* type_names[] = { "Body", "Particle" };
 		int curr_type = static_cast<int>(mNewPhyObjectSettings.type);
 		if (ImGui::Combo("Type", &curr_type, type_names, IM_ARRAYSIZE(type_names)))
-			mNewPhyObjectSettings.type = static_cast<CreatePhysicsObjectSettings::EType>(curr_type);
+			mNewPhyObjectSettings.type = static_cast<CreatePhysicsObjectSettings::Type>(curr_type);
 
 		ImGui::Checkbox("Allow key held", &mNewPhyObjectSettings.allowKeyHeld);
 
@@ -4699,26 +4699,26 @@ void Application::CreateNewPhysicsBodyWindow()
 		ImGui::Checkbox("Show Spawn Preview", &mNewPhyObjectSettings.showSpawnPreview);
 
 		//ImGui::SeparatorText("New Physics Body");
-		if (mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::EType::Body)
+		if (mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::Type::Body)
 		{
 			constexpr const char* sp_type_names[] = { "Sphere", "Box", "Capsule"};
 			int curr_sp_type = static_cast<int>(mNewPhyObjectSettings.bodyShape);
 			if (ImGui::Combo("Body Shape Type", &curr_sp_type, sp_type_names, IM_ARRAYSIZE(sp_type_names)))
 			{
-				mNewPhyObjectSettings.bodyShape = static_cast<vx::EShapeType>(curr_sp_type);
+				mNewPhyObjectSettings.bodyShape = static_cast<vx::ShapeType>(curr_sp_type);
 				///alway reset when shape type change to prevent bugs 
 				mNewPhyObjectSettings.halfExtents = Float3{ 0.5f };
 				switch (mNewPhyObjectSettings.bodyShape)
 				{
-				case vx::EShapeType::Sphere:
+				case vx::ShapeType::Sphere:
 					mNewPhyObjectSettings.inertia = vx::BodySettings::UnitSphereinteriatensor();
 					mNewPhyObjectSettings.halfExtents = Float3{ 0.5f };
 					break;
-				case vx::EShapeType::Box:
+				case vx::ShapeType::Box:
 					mNewPhyObjectSettings.inertia = vx::BodySettings::UnitBoxinteriatensor();
 					mNewPhyObjectSettings.halfExtents = Float3{ 0.5f };
 					break;
-				case vx::EShapeType::Capsule:
+				case vx::ShapeType::Capsule:
 					mNewPhyObjectSettings.inertia = vx::BodySettings::UnitCapsuleinteriatensor();
 					mNewPhyObjectSettings.halfExtents = Float3{ 0.5f, 1.0f, 0.5f };// convert to the actual half extent along y
 					break;
@@ -4733,13 +4733,13 @@ void Application::CreateNewPhysicsBodyWindow()
 			bool updated_halfextent = false;
 			switch (mNewPhyObjectSettings.bodyShape)
 			{
-			case vx::EShapeType::Sphere: 
+			case vx::ShapeType::Sphere: 
 				updated_halfextent |= ImGui::DragFloat("Radius (m)", &mNewPhyObjectSettings.halfExtents[0], 0.1f, 0.0f);
 				break;
-			case vx::EShapeType::Box: 
+			case vx::ShapeType::Box: 
 				updated_halfextent |= ImGui::DragFloat3("Half Extents", &mNewPhyObjectSettings.halfExtents[0], 0.1f, 0.0f);
 				break;
-			case vx::EShapeType::Capsule: 
+			case vx::ShapeType::Capsule: 
 				updated_halfextent |= ImGui::DragFloat("Radius (m)", &mNewPhyObjectSettings.halfExtents[0], 0.1f, 0.0f);
 				
 				updated_halfextent |= ImGui::DragFloat("Half Capsule height (m)", &mNewPhyObjectSettings.halfExtents[1], 0.1f, 0.0f);
@@ -4790,7 +4790,7 @@ void Application::CreateNewPhysicsBodyWindow()
 			ImGui::Checkbox("Dynamic", &mNewPhyObjectSettings.isDynamic);
 		}
 
-		if (mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::EType::Particle)
+		if (mNewPhyObjectSettings.type == CreatePhysicsObjectSettings::Type::Particle)
 		{
 			ImGui::Checkbox("Attach With Last Particle", &mNewPhyObjectSettings.attachWithLast);
 			ImGui::Separator();
@@ -4827,7 +4827,7 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 {
 	vx::Vec2 pos;
 	vx::Vec2 _size;
-	mUI.ResolvePanelPosSize(450, 900, pos, _size, EditorUI::EPanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
+	mUI.ResolvePanelPosSize(450, 900, pos, _size, EditorUI::PanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
 	ImGui::SetNextWindowPos(ImVec2(pos[0], pos[1]), ImGuiCond_Appearing);
 	ImGui::SetNextWindowSize(ImVec2(_size[0], _size[1]), ImGuiCond_Appearing);
 
@@ -4956,7 +4956,7 @@ void Application::PhysicsIslandCoordImGuiWindow()
 	const float half_screen_sizeX = float(mWindow.Width()) * 0.75f;
 	const float half_screen_sizeY = float(mWindow.Height()) * 0.5f;
 	if (mUI.BeginPanel("Island Coordinator WIP", &mPhysicsUIPanels.islandCoord,
-		half_screen_sizeX, half_screen_sizeY, EditorUI::EPanelScreenAnchor::BottomLeft,
+		half_screen_sizeX, half_screen_sizeY, EditorUI::PanelScreenAnchor::BottomLeft,
 		vx::Vec2(0.75f, 0.5f), ImGuiWindowFlags_NoBackground))
 	{
 		ImGui::Text("Bodies Active count: %d", mPhysicsWorld->GetBodyManager().NumActiveBodies());
@@ -5166,11 +5166,11 @@ void Application::PhysicsIslandCoordBuilderTab()
 			{
 				vx::IslandCoordinator::IslandRange<uint32> constraint_island = mPhysicsWorld->GetIslandCoordinator()->ContactConstraintIndicesIslandRange(island);
 
-				if (constraint_island.begin == nullptr) continue;//should break
+				if (constraint_island.first == nullptr) continue;//should break
 
 				vx::Colour col = vx::Colour::RandomColour(island);
 
-				for (const uint32* constraint_idx = constraint_island.begin; constraint_idx < constraint_island.end; ++constraint_idx)
+				for (const uint32* constraint_idx = constraint_island.first; constraint_idx < constraint_island.last; ++constraint_idx)
 				{
 
 					ImGui::TableNextRow();
@@ -5239,11 +5239,11 @@ void Application::PhysicsIslandCoordBuilderTab()
 			{
 				vx::IslandCoordinator::IslandRange<uint32> constraint_island = mPhysicsWorld->GetIslandCoordinator()->IslandNonContactConstraintRowIndicesRange(island);
 
-				if (constraint_island.begin == nullptr) continue;//should break
+				if (constraint_island.first == nullptr) continue;//should break
 
 				vx::Colour col = vx::Colour::RandomColour(island);
 
-				for (const uint32* constraint_idx = constraint_island.begin; constraint_idx < constraint_island.end; ++constraint_idx)
+				for (const uint32* constraint_idx = constraint_island.first; constraint_idx < constraint_island.last; ++constraint_idx)
 				{
 					ImGui::TableNextRow();
 
@@ -5480,7 +5480,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 				vx::IslandCoordinator::IslandRange<vx::BodyID> bodyid_island = mPhysicsWorld->GetIslandCoordinator()->IslandBodyIDsRange(island);
 
 				vx::uint32 curr_body_count = 0;
-				for (const BodyID* bodyid = bodyid_island.begin; bodyid < bodyid_island.end; ++bodyid)
+				for (const BodyID* bodyid = bodyid_island.first; bodyid < bodyid_island.last; ++bodyid)
 				{
 					if (!bodyid->IsValid()) continue;
 
@@ -5597,7 +5597,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 						if (!constraint_island_grp.Valid() || i >= constraint_island_grp.Size())
 							continue;
 
-						uint32 constraint_idx = *(constraint_island_grp.begin + i);
+						uint32 constraint_idx = *(constraint_island_grp.first + i);
 						//auto* constraint = mPhysicsWorld->ContactConstraintCoordinator()->GetContactConstraint(*(constraint_island_grp.begin + i));
 
 						ImGui::TableSetColumnIndex(1 + bin_grp);
@@ -5703,8 +5703,8 @@ void Application::PhysicsIslandCoordSplitterTab()
 						if (!constraint_island_grp.Valid() || i >= constraint_island_grp.Size())
 							continue;
 
-						uint32 constraint_idx = *(constraint_island_grp.begin + i);
-						//auto* constraint = mPhysicsWorld->ContactConstraintCoordinator()->GetContactConstraint(*(constraint_island_grp.begin + i));
+						uint32 constraint_idx = *(constraint_island_grp.first + i);
+						//auto* constraint = mPhysicsWorld->ContactConstraintCoordinator()->GetContactConstraint(*(constraint_island_grp.first + i));
 
 						ImGui::TableSetColumnIndex(1 + bin_grp);
 						ImGui::Text("%d", constraint_idx);
@@ -6002,15 +6002,15 @@ void Application::CreateConstraintsWindow()
 		{
 			ImGui::Text("Current Hovered Body: %d", mCurrScenario->mMouseHoveringBody.ID());
 
-			bool ctr_pressed = Input::GetKey(IKeyCode::RightControl) || Input::GetKey(IKeyCode::LeftControl);
-			if (ctr_pressed && Input::GetKey(IKeyCode::A))
+			bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
+			if (ctr_pressed && Input::GetKey(InputKeyCode::A))
 			{
 				if (mAppCreateConstraint.body_b != mCurrScenario->mMouseHoveringBody)
 					mAppCreateConstraint.body_a = mCurrScenario->mMouseHoveringBody;
 				else
 					VX_LOG_WARN("Cant assign same body to two constraints");
 			}
-			if (ctr_pressed && Input::GetKey(IKeyCode::B))
+			if (ctr_pressed && Input::GetKey(InputKeyCode::B))
 			{
 				if (mAppCreateConstraint.body_a != mCurrScenario->mMouseHoveringBody)
 					mAppCreateConstraint.body_b = mCurrScenario->mMouseHoveringBody;
@@ -6047,15 +6047,15 @@ void Application::CreateConstraintsWindow()
 		VX_ASSERT(curr_sp_type < 2);
 		if (ImGui::Combo("Type", &curr_sp_type, sp_type_names, IM_ARRAYSIZE(sp_type_names)))
 		{
-			mAppCreateConstraint.type = static_cast<vx::EConstraintType>(curr_sp_type);
+			mAppCreateConstraint.type = static_cast<vx::ConstraintType>(curr_sp_type);
 
-			if (mAppCreateConstraint.type == vx::EConstraintType::Distance)
+			if (mAppCreateConstraint.type == vx::ConstraintType::Distance)
 				mAppCreateConstraint.SwitchDefaultDistance();
-			else if (mAppCreateConstraint.type == vx::EConstraintType::Point)
+			else if (mAppCreateConstraint.type == vx::ConstraintType::Point)
 				mAppCreateConstraint.SwitchDefaultPoint();
 		}
 
-		if(mAppCreateConstraint.type == vx::EConstraintType::Distance)
+		if(mAppCreateConstraint.type == vx::ConstraintType::Distance)
 		{
 			ImGui::DragFloat("Min Distance", &mAppCreateConstraint.min_dist, 0.1f);
 			ImGui::DragFloat("Max Distance", &mAppCreateConstraint.max_dist, 0.1f);
@@ -6066,7 +6066,7 @@ void Application::CreateConstraintsWindow()
 
 			ImGui::DragFloat("Damping Ratio", &mAppCreateConstraint.damping, 0.01f);
 		}
-		else if (mAppCreateConstraint.type == vx::EConstraintType::Point)
+		else if (mAppCreateConstraint.type == vx::ConstraintType::Point)
 		{
 			ImGui::Checkbox("Enable Velocity Bias", &mAppCreateConstraint.enableVelocityBias);
 			ImGui::DragFloat("Error Threshold", &mAppCreateConstraint.errorTreshold, 0.01f);

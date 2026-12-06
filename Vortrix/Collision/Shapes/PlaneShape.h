@@ -24,13 +24,13 @@ namespace vx {
 	{
 	public:
 		explicit PlaneShape(const Vec3& nor, float half_extent) :
-			Shape(EShapeType::Plane), mNormal(nor), mHalfExtent(half_extent)
+			Shape(ShapeType::Plane), mNormal(nor), mHalfExtent(half_extent)
 		{
 			ComputeLocalBounds();
 		}
 
 		explicit PlaneShape(const PlaneShapeSettings& settings) :
-			Shape(EShapeType::Plane, settings), mNormal(settings.mNormal), mHalfExtent(settings.mHalfExtent), mConstant(settings.mConstant)
+			Shape(ShapeType::Plane, settings), mNormal(settings.mNormal), mHalfExtent(settings.mHalfExtent), mConstant(settings.mConstant)
 		{
 			ComputeLocalBounds();
 		}

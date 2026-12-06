@@ -38,7 +38,7 @@ void QuickErrorCallback(int error, const char* desc)
 #define ANSI_RESET_COLOUR "\033[0m"
 
 
-enum class ESeverityLvl : uint8_t
+enum class SeverityLvl : uint8_t
 {
 	High = 3,
 	Meduim = 2,
