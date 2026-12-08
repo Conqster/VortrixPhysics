@@ -95,49 +95,31 @@ namespace vx {
 		template<typename T>
 		struct IslandRange
 		{
-			IslandRange(const T* _begin, const T* _end) : first(_begin), last(_end) {}
+			IslandRange(const T* begin, const T* end) : first(begin), last(end) {}
 			/// [first,last)
 			const T* first; ///inclusive
 			/// [first,last)
 			const T* last; ///exclusive
 
+			VX_INLINE bool Empty() const { return (Size() == 0); }
 
-			bool IsNull() const
-			{
-				return first == nullptr &&
-					last == nullptr;
-			}
-
-			bool Empty() const { return IsNull(); }
-
-			bool Valid() const
+			VX_INLINE bool Valid() const
 			{
 				/// actual a null is still a valid 
 				/// it meaans an empty range
 				/// 
 				/// an actuall bug is if one is null
-				return !IsNull();//&&
-					//end > first; //
+				return (first != nullptr && last != nullptr) &&
+					last >= first;
 			}
-			uint32 Size() const
-			{
-				if (IsNull()) return 0;
-
-				VX_ASSERT((first != nullptr && last != nullptr) &&
-							last >= first);
-				
-				return static_cast<uint32>(last - first);
-			}
+			uint32 Size() const { VX_ASSERT(Valid()); return static_cast<uint32>(last - first); }
 
 			/// unchecked begin
 			[[nodiscard]] VX_INLINE const T* begin() const { return first; }
 			/// unchecked end
-			[[nodiscard]] VX_INLINE const T* end() const { return last + 1; } ///our last is inclusive
+			[[nodiscard]] VX_INLINE const T* end() const { return last; }
 
-			VX_INLINE const T& operator[](uint32 i)
-			{
-				VX_ASSERT(i < Size()); return first[i];
-			}
+			VX_INLINE const T& operator[](uint32 i) { VX_ASSERT(i < Size()); return first[i]; }
 
 		};
 

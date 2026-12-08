@@ -56,7 +56,25 @@ namespace vx {
 		}
 
 
+		template<typename T>
+		static StackString ToString(const T& value)
+		{
+			char tmp[N];
+			size_t len = 0;
+			if constexpr (std::is_integral_v<T>)
+				len = size_t(snprintf(tmp, sizeof(tmp), "%lld", (long long)value));
+			else if constexpr (std::is_floating_point_v<T>)
+				len = size_t(snprintf(tmp, sizeof(tmp), "%g", (double)value));
+			else if constexpr (Has_ToChar<T>::value)
+				len = ToChar(value, tmp, sizeof(tmp));
+			else
+			{
+				//static_assert(sizeof(T) == 0, "Unsuppoted type for StackString <<");
+				len = 0;
+			}
 
+			return StackString(tmp);
+		}
 
 
 		void Append(const char* src, size_t len)

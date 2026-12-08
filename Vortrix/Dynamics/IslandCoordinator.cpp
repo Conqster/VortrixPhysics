@@ -11,8 +11,6 @@
 
 #include <unordered_set>
 
-#include <functional>
-
 namespace vx {
 
 	IslandCoordinator::~IslandCoordinator()
@@ -84,14 +82,6 @@ namespace vx {
 
 	uint32 IslandCoordinator::ComputeActiveBodyLowestIdx(uint32 idx)
 	{
-		//		uint32 v = mBodiesIdxs[idx];
-
-		//while (mBodiesIdxs[v] != v)
-		//	v = mBodiesIdxs[v];
-		
-		//return v;
-
-
 		uint32 v = idx;
 		while (true)
 		{
@@ -105,17 +95,6 @@ namespace vx {
 
 	void IslandCoordinator::LinkBodies(uint32 body_activeA, uint32 body_activeB)
 	{
-		//uint32 l0 = ComputeActiveBodyLowestIdx(body_activeA);
-		//uint32 l1 = ComputeActiveBodyLowestIdx(body_activeB);
-		
-		//if (l0 > l1)
-		//	std::swap(l0, l1);
-		
-		//mBodiesIdxs[l1] = l0;
-		
-		//mBodiesIdxs[body_activeA] = l0;
-		//mBodiesIdxs[idx1] = l0;
-
 		uint32 l0 = body_activeA;
 		uint32 l1 = body_activeB;
 
@@ -669,12 +648,18 @@ namespace vx {
 		);
 	}
 
-	template<typename T>
-	void PrintOz(const uint32 island_count, const uint32 total_in_island, const T* elem_buffer,
-		std::function<IslandCoordinator::IslandRange<T>(uint32)> get_elem_island_range)
+	template<typename T, typename RangeFn>
+	void DumpIslandPartition(const uint32 island_count, const uint32 total_in_island,
+		const T* elem_buffer, RangeFn get_elem_island_range)
 	{
-		StackString<2056> txt("[");
-		txt << "[count:" << total_in_island << "| ";
+		if constexpr (std::is_same_v<T, SolverBodyIndex>)
+		{
+			VX_LOG_DEBUG("#   - invalid solver body - 0xffffffff - ", SolverBodyIndex::kInvalidIndex);
+			VX_LOG_DEBUG("# body does not participates in solver stage");
+		}
+
+		StackString<2056> txt("[count");
+		txt << total_in_island << "| ";
 		for (size_t elem_island_idx = 0;
 			elem_island_idx < total_in_island;
 			++elem_island_idx)
@@ -684,7 +669,12 @@ namespace vx {
 			else if constexpr (std::is_same_v<T, BodyID>)
 				txt << " " << elem_buffer[elem_island_idx].Idx();
 			else if constexpr (std::is_same_v<T, SolverBodyIndex>)
-				txt << " " << elem_buffer[elem_island_idx].Value();
+			{
+				if (elem_buffer[elem_island_idx].IsValid())
+					txt << " " << (elem_buffer[elem_island_idx].Value());
+				else
+					txt << " #";
+			}
 			else
 				VX_ASSERT(false);
 		}
@@ -704,13 +694,14 @@ namespace vx {
 				for (uint32 elem_idx_offset = 0;
 					elem_idx_offset < elem_island.Size(); ++elem_idx_offset)
 					txt << " " << elem_island[elem_idx_offset];
+						//elem_island[elem_idx_offset] : "#");
 
 				if (elem_island.Size() > 0)
 				{
 					txt << "]";
 					txt << "\tfirst:" << *elem_island.first;
 					txt << ",last v:" << *(elem_island.last - 1);
-					txt << ",end:" << *(elem_island.last);
+					txt << ",end:" << *elem_island.last;
 				}
 				else
 					txt << " -]\tfirst: null,last:null";
@@ -728,14 +719,23 @@ namespace vx {
 			}
 			else if constexpr (std::is_same_v<T, SolverBodyIndex>)
 			{
-				for (uint32 body_idx_offset = 0;
-					body_idx_offset < elem_island.Size(); ++body_idx_offset)
-					txt << " " << elem_island[body_idx_offset].Value();
+				for (uint32 elem_idx_offset = 0;
+					elem_idx_offset < elem_island.Size(); ++elem_idx_offset)
+					txt << " " << (elem_island[elem_idx_offset].IsValid() ?
+						StackString<16>::ToString(elem_island[elem_idx_offset].Value()) : StackString<16>("#"));
 
-				txt << "]";
-				txt << "\tfirst:" << elem_island.first->Value();
-				txt << ",last v:" << (elem_island.last - 1)->Value();
-				txt << ",end:" << (elem_island.last)->Value();
+				if (elem_island.Size() > 0)
+				{
+					txt << "]";
+					txt << "\tfirst:" << (elem_island.first->IsValid() ?
+						StackString<16>::ToString(elem_island.first->Value()) : StackString<16>("#"));
+					txt << ",last v:" << ((elem_island.last - 1)->IsValid() ?
+						StackString<16>::ToString((elem_island.last - 1)->Value()) : StackString<16>("#"));
+					txt << ",end:" << (elem_island.last->IsValid() ?
+						StackString<16>::ToString(elem_island.last->Value()) : StackString<16>("#"));
+				}
+				else
+					txt << " -]\tfirst: null,last:null";
 			}
 			else
 				VX_ASSERT(false);
@@ -749,13 +749,13 @@ namespace vx {
 
 
 	void IslandCoordinator::LogIslandProfiles(uint32 contact_constraint_count, 
-		uint32 island_bodies_count, uint32 /*noncontact_count*/) const
+		uint32 island_bodies_count, uint32 noncontact_count) const
 	{
 		VX_LOG_DEBUG("======================================================");
 		VX_LOG_DEBUG("Contact island");
 		VX_LOG_DEBUG("======================================================");
 		
-		PrintOz<uint32>(mIslandCount, contact_constraint_count, ConstraintIndicesIslands(),
+		DumpIslandPartition<uint32>(mIslandCount, contact_constraint_count, ConstraintIndicesIslands(),
 			[this](uint32 idx) {
 				return IslandCoordinator::ContactConstraintIndicesIslandRange(idx); 
 			}
@@ -765,7 +765,7 @@ namespace vx {
 		VX_LOG_DEBUG("Bodies to island");
 		VX_LOG_DEBUG("======================================================");
 		
-		PrintOz<BodyID>(mIslandCount, island_bodies_count, BodyIDIslands(),
+		DumpIslandPartition<BodyID>(mIslandCount, island_bodies_count, BodyIDIslands(), 
 			[this](uint32 idx) {
 				return IslandCoordinator::IslandBodyIDsRange(idx);
 			});
@@ -774,18 +774,19 @@ namespace vx {
 		VX_LOG_DEBUG("SolverBody island");
 		VX_LOG_DEBUG("======================================================");
 		
-		PrintOz<SolverBodyIndex>(mIslandCount, island_bodies_count, SolverBodyIndexIslands(),
+		DumpIslandPartition<SolverBodyIndex>(mIslandCount, island_bodies_count, SolverBodyIndexIslands(),
 			[this](uint32 idx) {
 			return IslandCoordinator::IslandSolverBodyIndicesRange(idx);
-
 		});
 
-		//VX_LOG_DEBUG("======================================================");
-		//VX_LOG_DEBUG("Non contact island");
-		//VX_LOG_DEBUG("======================================================");
+		VX_LOG_DEBUG("======================================================");
+		VX_LOG_DEBUG("Non contact island");
+		VX_LOG_DEBUG("======================================================");
 		
-		//PrintOz(mIslandCount, noncontact_count, BodyIDIslands(),
-		//	{ IslandCoordinator::IslandBodyIDsRange });
+		DumpIslandPartition(mIslandCount, noncontact_count, mNonConstactConstraintRowIndicesIslands,
+			[this](uint32 idx){
+				return IslandCoordinator::IslandNonContactConstraintRowIndicesRange(idx);
+			});
 
 
 	}
