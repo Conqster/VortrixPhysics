@@ -307,7 +307,7 @@ namespace vx
 	}
 
 	template<Axis Swizzle_X, Axis Swizzle_Y>
-	VX_INLINE [[nodiscard]] Vec2 Vec2::Swizzle() const
+	[[nodiscard]] VX_INLINE Vec2 Vec2::Swizzle() const
 	{
 		VX_ASSERT(Swizzle_X <= Axis::Y &&
 			Swizzle_Y <= Axis::Y , "Vec2 swizzle Z&W is invalid");
@@ -364,7 +364,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	VX_INLINE Vec2 vx::operator*(const float lhs, const Vec2& rhs)
+	VX_INLINE Vec2 operator*(const float lhs, const Vec2& rhs)
 	{
 		return rhs * lhs;
 	}
@@ -389,7 +389,7 @@ namespace vx
 		return Vec2(x * inv, y * inv);
 #endif // VX_SIMD_SSE
 	}
-	VX_INLINE Vec2 vx::operator/(const float lhs, const Vec2& rhs)
+	VX_INLINE Vec2 operator/(const float lhs, const Vec2& rhs)
 	{
 #ifdef VX_SIMD_SSE
 		return Vec2(_mm_div_ps(_mm_set1_ps(lhs), rhs.Value()));

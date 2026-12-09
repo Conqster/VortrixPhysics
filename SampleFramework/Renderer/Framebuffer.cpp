@@ -2,7 +2,6 @@
 
 #include "SampleFramework/VxGLPlatform.h"
 
-template class RenderTarget<TextureRTDesc, RenderbufferRTDesc>;
 
 bool Renderbuffer::CreateRenderTarget(uint32_t w, uint32_t h, TextureFormat internal_format)
 {
@@ -180,3 +179,5 @@ inline void RenderTarget<ColourDesc, DepthDesc>::Bind(uint32_t x_offset, uint32_
 
 	if (mBindCallback) mBindCallback(this);
 }
+
+template class RenderTarget<TextureRTDesc, RenderbufferRTDesc>;

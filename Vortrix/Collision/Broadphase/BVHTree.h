@@ -30,6 +30,11 @@ namespace vx
 
 		void Init(BodyManager* in_body_manager, uint node_limit = 512);
 
+		///to ensure no type declaration/scope issue
+#if defined(VX_PROFILE_BROAD)
+		struct BVHStats;
+#endif
+
 		struct BVHContext
 		{
 			BVHTree* tree;
@@ -51,10 +56,10 @@ namespace vx
 
 			Node() = default;
 			Node(NodeID _parent, BoundType _bounds, Body* _body) :
-				children{ kInvalidNode, kInvalidNode },
-				parent(_parent),
 				bounds(_bounds),
-				body(_body) {
+				body(_body),
+				children{ kInvalidNode, kInvalidNode },
+				parent(_parent){ 
 			}
 
 			///alignment for cache line
@@ -269,7 +274,15 @@ namespace vx
 		void RebuildBruteforceInsertion();
 		void RebuildAllSAH(uint32 max_nodes);
 
-		BVHContext GetContext() { return { this, &mStats }; }
+		BVHContext GetContext() 
+		{
+			///to ensure no type declaration/scope issue
+#if defined(VX_PROFILE_BROAD)
+			return { this, &mStats }; 
+#else
+			return { this }; 
+#endif
+		}
 
 		/// already allocate new node but use below to assign datas
 		/// like parent, etc

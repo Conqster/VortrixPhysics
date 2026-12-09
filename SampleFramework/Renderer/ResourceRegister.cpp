@@ -6,7 +6,6 @@
 
 #include "Texture.h"
 
-template class ResourceRegistry<Texture>;
 
 template<typename AssetType>
 void ResourceRegistry<AssetType>::Unregister(AssetType* assets)
@@ -34,3 +33,5 @@ void ResourceRegistry<AssetType>::Unregister(AssetType* assets)
 	assets->mRegisterIdx = kInvalidIdx;
 	mAssets.pop_back();
 }
+
+template class ResourceRegistry<Texture>;

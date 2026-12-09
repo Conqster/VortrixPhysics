@@ -4,7 +4,7 @@
 
 #pragma once
 #include "StackString.h"
-#include "Maths/Vec3.h"
+#include "Vortrix/Maths/Vec3.h"
 
 
 namespace vx {

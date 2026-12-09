@@ -22,8 +22,9 @@ option(PROFILE_SOLVER "Profile Constraint Solver" ON)
 
 option(USE_TRACY_PROFILER "Enable Tracy Profiler" ON)
 
-option(USE_SSE "Enable SSE Optimisation" ON)
-option(USE_AVX2 "Enable AVX2 & FMA Optimisation" ON) #only use for fmadd... at the moment
+option(USE_SSE "Enable SSE Optimisations" ON)
+option(USE_SSE4 "Enable SS4.1 Optimisations" ON)
+option(USE_AVX2 "Enable AVX2 & FMA Optimisations" ON) #only use for fmadd... at the moment
 
 #later
 #option(BUILD_TESTS "build unit tests" ON)
@@ -47,10 +48,16 @@ if(MSVC)
 
 	#/EHsc for std::vector
 	#Base flags
-	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /MP /nologo /Zc:inline /fp:fast /fp:except- /Gm- /GR- /EHsc")
+	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /MP /nologo /Zc:inline /fp:except- /Gm- /GR- /EHsc")
 	
-	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zc:sizedDealloc") 
-
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zc:sizedDealloc")
+	if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
+		message(STATUS "under MSVC machine compiler detects MSVC")
+		set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /fp:fast")
+	elseif("${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+		message(STATUS "under MSVC machine complier detects Clang")
+		set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /fp:precise")
+	endif()
 	
 	#if(GENERATE_DEBUG_SYMBOLS)
 	#	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zi")
@@ -70,7 +77,7 @@ if(MSVC)
 	#common optimisation block
 	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} /O2 /Oi /Ot")
 	
-	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /nologo /GS /fp:fast /fp:except- /Gm- /RTC1" CACHE STRING "" FORCE)
+	set(CMAKE_CXX_FLAGS_DEBUG "/Zi /nologo /GS /fp:except- /Gm- /RTC1" CACHE STRING "" FORCE)
 	set(CMAKE_EXE_LINKER_FLAGS_DEBUG "/DEBUG:FULL " CACHE STRING "" FORCE)
 		 
 	#Development (Release speed + uProf/VTune profiling)

@@ -3,7 +3,12 @@
 // SPDX-License-Identifier: MIT
 
 #include "PendulumScenario.h"
-#include <external/imgui/imgui.h>
+
+VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+
+#include <External/imgui/imgui.h>
+
+VX_CLANG_SUPPRESS_WARNING_POP
 
 #include "SampleFramework/EditorUI.h"
 
@@ -139,7 +144,7 @@ void Ext_DrawAnimGraphSubDivision(ImVec2 min, ImVec2 size, ImDrawList* draw_list
 
     float graph_origin = 0.0f;
     float graph_step = 1.0f;
-    int graph_step_count = 20;
+    size_t graph_step_count = 20;
     v.clear();
     v.reserve(graph_step_count);
     for (size_t i = 0; i < graph_step_count; i++)

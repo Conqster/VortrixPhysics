@@ -11,9 +11,9 @@
 	#include <windows.h>
 #else
 #error "Unsupported polatform"
-#endif _WIN32
+#endif //_WIN32
 
 #include <GL/glew.h>
 
 #define GLFW_INCLUDE_NONE
-#include <glfw/glfw3.h>
+#include <GLFW/glfw3.h>

@@ -13,8 +13,6 @@
 
 namespace vx
 {
-	template class BVHBroadphase<AABB>;
-
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::Init(BodyManager* in_body_manager, const BroadphaseInitInfo& info)
 	{
@@ -105,7 +103,7 @@ namespace vx
 			VX_LOG_INFO("Rebuilding BVH");
 		}
 
-		auto bvh_ctx = mTree.GetContext();
+		//auto bvh_ctx = mTree.GetContext();
 		//out_pairs.reserve(bvh_ctx.stats->leafCount);
 
 		mTree.ComputeCollidingPairs(physics_ctx, io_sim_step);
@@ -212,5 +210,7 @@ namespace vx
 
 		mTree.CastRay(ray_cast, world_ray_ctx);
 	}
+
+	template class BVHBroadphase<AABB>;
 }
 

@@ -148,11 +148,11 @@ namespace vx
 
 			unsigned int detection_count = 0;
 
-			for (int i = 0; i < mParticlePool->size(); ++i)
+			for (size_t i = 0; i < mParticlePool->size(); ++i)
 			{
 
 				const Particle& bodyA = (*mParticlePool)[i];
-				for (int j = i + 1; j < mParticlePool->size(); ++j)
+				for (size_t j = i + 1; j < mParticlePool->size(); ++j)
 				{
 					if (i == j)
 					{

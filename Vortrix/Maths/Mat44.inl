@@ -587,17 +587,17 @@ namespace vx
 		c = _mm_mul_ps(c, inv_det);
 
 		/// transpose
-		result.mFloats[0] = a.m128_f32[0];
-		result.mFloats[4] = a.m128_f32[1];
-		result.mFloats[8] = a.m128_f32[2];
+		result.mFloats[0] = SIMD_COMPONENT(a, 0);
+		result.mFloats[4] = SIMD_COMPONENT(a, 1);
+		result.mFloats[8] = SIMD_COMPONENT(a, 2);
 
-		result.mFloats[1] = b.m128_f32[0];
-		result.mFloats[5] = b.m128_f32[1];
-		result.mFloats[9] = b.m128_f32[2];
+		result.mFloats[1] = SIMD_COMPONENT(b, 0);
+		result.mFloats[5] = SIMD_COMPONENT(b, 1);
+		result.mFloats[9] = SIMD_COMPONENT(b, 2);
 
-		result.mFloats[2] = c.m128_f32[0];
-		result.mFloats[6] = c.m128_f32[1];
-		result.mFloats[10] = c.m128_f32[2];
+		result.mFloats[2] = SIMD_COMPONENT(c, 0);
+		result.mFloats[6] = SIMD_COMPONENT(c, 1);
+		result.mFloats[10] = SIMD_COMPONENT(c, 2);
 
 		return result;
 #else
@@ -684,17 +684,17 @@ namespace vx
 		c = _mm_mul_ps(c, inv_det);
 
 		/// transpose
-		result.mFloats[0] = a.m128_f32[0];
-		result.mFloats[4] = a.m128_f32[1];
-		result.mFloats[8] = a.m128_f32[2];
+		result.mFloats[0] = SIMD_COMPONENT(a, 0);
+		result.mFloats[4] = SIMD_COMPONENT(a, 1);
+		result.mFloats[8] = SIMD_COMPONENT(a, 2);
 
-		result.mFloats[1] = b.m128_f32[0];
-		result.mFloats[5] = b.m128_f32[1];
-		result.mFloats[9] = b.m128_f32[2];
+		result.mFloats[1] = SIMD_COMPONENT(b, 0);
+		result.mFloats[5] = SIMD_COMPONENT(b, 1);
+		result.mFloats[9] = SIMD_COMPONENT(b, 2);
 
-		result.mFloats[2] = c.m128_f32[0];
-		result.mFloats[6] = c.m128_f32[1];
-		result.mFloats[10] = c.m128_f32[2];
+		result.mFloats[2] = SIMD_COMPONENT(c, 0);
+		result.mFloats[6] = SIMD_COMPONENT(c, 1);
+		result.mFloats[10] = SIMD_COMPONENT(c, 2);
 
 
 		/// t'(inverse tranlation upper right (1x3)) = -R-1 * t
@@ -850,7 +850,7 @@ namespace vx
 		/// 
 		/// x'y'z' = X + Y + Z
 		/// 
-		__m128 v = rhs.Value();
+		///__m128 v = rhs.Value();
 		__m128 r = _mm_mul_ps(mCol[0].Value(), _mm_set1_ps(rhs.X()));
 		r = _mm_add_ps(r, _mm_mul_ps(mCol[1].Value(), _mm_set1_ps(rhs.Y())));
 		r = _mm_add_ps(r, _mm_mul_ps(mCol[2].Value(), _mm_set1_ps(rhs.Z())));

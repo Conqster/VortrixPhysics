@@ -102,6 +102,13 @@ GLint GLConvert::Format(TextureFormat fmt)
 	case TextureFormat::Depth24: return GL_DEPTH_COMPONENT24;
 	case TextureFormat::Depth32F: return GL_DEPTH_COMPONENT32F;
 	case TextureFormat::Depth24Stencil8: return GL_DEPTH24_STENCIL8;
+
+	case TextureFormat::Default:
+	case TextureFormat::DefaultByte:
+	case TextureFormat::DefaultShort:
+	case TextureFormat::DefaultFloat:
+	VX_LOG_WARN("Unsupported format, defaulting to GL_RGBA");
+	return GL_RGBA;
 	}
 
 
@@ -119,6 +126,10 @@ GLint GLConvert::PxFormat(PixelFormat fmt)
 	case PixelFormat::RGBA: return GL_RGBA;
 	case PixelFormat::Depth: return GL_DEPTH_COMPONENT;
 	case PixelFormat::DepthStencil: return GL_DEPTH_STENCIL;
+
+	case PixelFormat::Default:
+		VX_LOG_WARN("Unsupported pixel format, defaulting to GL_RGBA");
+		return GL_RGBA;
 	}
 
 	VX_LOG_WARN("Unsupported pixel format, defaulting to GL_RGBA");

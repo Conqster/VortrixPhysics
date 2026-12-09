@@ -136,7 +136,7 @@ namespace vx
 	{
 #if VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_ZO
 		return Perspective_ZO(fov, aspect, zNearOffset, zFar);
-#else VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_NO
+#elif VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_NO
 		return Perspective_NO(fov, aspect, zNear, zFar);
 #endif // VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_ZO
 
@@ -206,7 +206,7 @@ namespace vx
 	{
 #if VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_ZO
 		return Orthographic_ZO(left, right, bottom, top, zNearOffset, zFar);
-#else VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_NO
+#elif VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_NO
 		return Orthographic_NO(left, right, bottom, top, zNear, zFar);
 #endif // VX_RENDER_CLIP_SPACE == VX_RENDER_CLIP_SPACE_ZO
 	}

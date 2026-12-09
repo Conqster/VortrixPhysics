@@ -34,7 +34,7 @@ namespace vx
 
 
 	namespace internals {
-		static void DefaultAssertHandler(const char* expr, const char* message,
+		[[maybe_unused]] static void DefaultAssertHandler(const char* expr, const char* message,
 			const unsigned int lvl, const char* file, unsigned int line, const char* func);
 	}
 

@@ -5,7 +5,11 @@
 #include "RagdollScenario.h"
 #include "Vortrix/PhysicsWorld.h"
 
-#include "external/imgui/imgui.h"
+VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+
+#include "External/imgui/imgui.h"
+
+VX_CLANG_SUPPRESS_WARNING_POP
 
 #include "Vortrix/Dynamics/RagdollBuilder.h"
 

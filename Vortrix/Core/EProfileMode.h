@@ -44,7 +44,7 @@ namespace vx
 		inline bool Any(const ProfileMode& bits)
 		{
 			using underlying_t = std::underlying_type_t<ProfileMode>;
-			return static_cast<uint8_t>(bits) != 0;
+			return static_cast<underlying_t>(bits) != 0;
 		}
 	}
 }

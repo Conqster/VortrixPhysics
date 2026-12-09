@@ -49,7 +49,7 @@ namespace vx {
 		virtual const char* Name() const override { return "Box"; }
 		virtual Vec3 HalfExtents() const override { return Vec3(mHalfExtent); }
 
-		virtual AABB LocalBounds() const;
+		virtual AABB LocalBounds() const override;
 		std::array<Vec3, 8> GetCorners() const;
 		std::array<Vec3, 8> GetCornersWS(const Mat44& in_transform) const;
 

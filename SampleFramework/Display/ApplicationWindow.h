@@ -42,14 +42,14 @@ public:
 	float AspectRatio() {return (float)mWindowWidth / (float)mWindowHeight;}
 
 	void ToggleLockCursor();
-	inline bool const GetLockCursor() const { return mLockCursor; }
+	inline bool GetLockCursor() const { return mLockCursor; }
 
 	void ChangeWindowTitle(const char* name);
 	const char* FullTitle() const;
 	inline const char* BaseTitle() const { return mBaseTitle.c_str();}
 
 	inline bool GetVSync() const { return mVSync; }
-	void const SetVSync(bool value);
+	void SetVSync(bool value);
 
 	static bool SupportsBindless() { return sSupportsBindless; }
 

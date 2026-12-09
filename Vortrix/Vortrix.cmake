@@ -31,6 +31,11 @@ if(USE_AVX2)
 	target_compile_options(Vortrix PRIVATE "/arch:AVX2")
 endif()
 
+if(USE_SSE4)
+	target_compile_options(Vortrix PUBLIC -msse4.1)
+	target_compile_definitions(Vortrix PUBLIC VX_USE_SSE4)
+endif()
+
 
 if(PROFILE_NARROW)
 	target_compile_definitions(Vortrix PUBLIC VX_PROFILE_NARROW)
@@ -49,11 +54,12 @@ endif()
 #	/vortrix
 target_include_directories(Vortrix PUBLIC ${VX_ROOT_DIR})
 
+
 # for now add trace profile to vortrix as public; making easy for easy ref		
 if(USE_TRACY_PROFILER)
 
-	set(TRACY_ZIP_SRC "${CMAKE_CURRENT_SOURCE_DIR}/external/TracyProfiler.zip")
-	set(TRACY_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/external")
+	set(TRACY_ZIP_SRC "${CMAKE_CURRENT_SOURCE_DIR}/External/TracyProfiler.zip")
+	set(TRACY_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/External")
 	
 	
 	if(NOT EXISTS "${TRACY_TARGET_DIR}/TracyProfiler")
@@ -68,13 +74,31 @@ if(USE_TRACY_PROFILER)
 		message(STATUS "Folder already extracted, skipping.")
 	endif()
 	
+	set(TRACY_CLIENT_SRC
+		"${TRACY_TARGET_DIR}/TracyProfiler/TracyClient.cpp"
+		#"${TRACY_TARGET_DIR}/TracyProfiler/client/TracyProfiler.cpp"
+		)
+	
 	# need to include TracyClient.cpp
-	target_sources(Vortrix PRIVATE ${TRACY_TARGET_DIR}/TracyProfiler/TracyClient.cpp)
-	source_group(TREE "${TRACY_TARGET_DIR}/TracyProfiler" PREFIX "TracyClient" FILES "${TRACY_TARGET_DIR}/TracyProfiler/TracyClient.cpp")
+	target_sources(Vortrix PRIVATE ${TRACY_CLIENT_SRC})
+	source_group(TREE "${TRACY_TARGET_DIR}/TracyProfiler" 
+		PREFIX "TracyClient" 
+		#FILES "${TRACY_TARGET_DIR}/TracyProfiler/TracyClient.cpp")
+		FILES ${TRACY_CLIENT_SRC})
 	
 	# unzip trace profiler folder
-	target_compile_definitions(Vortrix PUBLIC VX_ENABLE_TRACY)
-	target_compile_definitions(Vortrix PUBLIC TRACY_ENABLE)
+	target_compile_definitions(Vortrix PUBLIC
+		VX_ENABLE_TRACY
+		TRACY_ENABLE
+	)
+	
+	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+		set_source_files_properties(${TRACY_CLIENT_SRC}
+			PROPERTIES COMPILE_OPTIONS 
+			#"-Wno-error=missing-field-initializers;-Wno-error=unused-parameter;-Wno-unused-function"
+			"-Wno-missing-field-initializers;-Wno-unused-parameter;-Wno-unused-function"
+			)
+	endif()
 endif()
 												
 												

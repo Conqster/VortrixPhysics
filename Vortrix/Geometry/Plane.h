@@ -31,7 +31,7 @@ namespace vx
 		//retrive 
 		const Vec3 GetNormal() const { return mNormal; }
 		void SetNormal(const Vec3& nor) { mNormal = nor; }
-		const float GetConstant() const { return mConstant; }
+		float GetConstant() const { return mConstant; }
 		void SetConstant(float d) { mConstant = d; }
 
 		const std::tuple<Vec3, float> GetNormalAndConstant() const { return { mNormal, mConstant }; }

@@ -4671,6 +4671,7 @@ bool ImGui::InputTextEx(const char* label, const char* hint, char* buf, int buf_
     // Process callbacks and apply result back to user's buffer.
     const char* apply_new_text = NULL;
     int apply_new_text_length = 0;
+
     if (g.ActiveId == id)
     {
         IM_ASSERT(state != NULL);

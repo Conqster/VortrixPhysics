@@ -22,7 +22,7 @@
 
 #if defined(TRACY_ENABLE)
 #if VX_USE_TRACY
-#include "external/TracyProfiler/tracy/Tracy.hpp"
+#include "External/TracyProfiler/tracy/Tracy.hpp"
 #endif // VX_USE_TRACY
 
 #endif // defined(TRACY_ENABLE)
@@ -259,7 +259,8 @@ namespace vx
 				float* duration,
 				bool log,
 				ProfileMode mode = ProfileMode::Deterministic) :
-				mStart({}),
+				//mStart({}),
+				mStart(std::chrono::time_point<Clock>{}),
 				mName(name),
 				mDurationMS(duration),
 				bLog(log),
@@ -286,7 +287,7 @@ namespace vx
 			//}
 			explicit TimeTaken(const char* name,
 				float* duration, ProfileMode mode = ProfileMode::Deterministic) :
-				mStart({}),
+				mStart(std::chrono::time_point<Clock>{}),
 				mName(name),
 				mDurationMS(duration),
 				bLog(true),
@@ -299,7 +300,7 @@ namespace vx
 
 			explicit TimeTaken(const char* name,
 				uint32_t sample_rate, ProfileMode mode = ProfileMode::Deterministic) :
-				mStart({}),
+				mStart(std::chrono::time_point<Clock>{}),
 				mName(name),
 				mDurationMS(nullptr),
 				bLog(true),
@@ -312,7 +313,7 @@ namespace vx
 
 
 			explicit TimeTaken(const char* name, ProfileMode mode = ProfileMode::Deterministic) :
-				mStart({}),
+				mStart(std::chrono::time_point<Clock>{}),
 				mName(name),
 				mDurationMS(nullptr),
 				bLog(true),
@@ -342,6 +343,7 @@ namespace vx
 					break;
 
 				case ProfileMode::VariableRate:
+				{
 					auto now = Clock::now();
 					float elapsed = std::chrono::duration<float>(now - sLastSampleTime[mName]).count();
 					if (elapsed > sSampleIntervalSeconds)
@@ -349,6 +351,10 @@ namespace vx
 						sLastSampleTime[mName] = now;
 						bActive = true;
 					}
+				}
+					break;
+				case ProfileMode::None:
+				case ProfileMode::All:
 					break;
 				}
 

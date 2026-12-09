@@ -31,7 +31,7 @@ void SimpleBasicScenario::Init(vx::PhysicsWorld* i_world)
 		mAppCamera->SetState(cam_state);
 	}
 
-	static float no_static_bodies = 0.0f;
+	//static float no_static_bodies = 0.0f;
 
 	bool create_capsules = true;
 	bool create_boxes = true;

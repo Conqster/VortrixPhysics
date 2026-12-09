@@ -55,7 +55,7 @@ namespace vx::Particles
 		mGravity = gravity;
 
 		//collision 
-		Plane plane = Plane::CreateFromPointAndNormal(Vec3::Zero(), Vec3(0.707f, 0.707f, 0.0f));
+		//Plane plane = Plane::CreateFromPointAndNormal(Vec3::Zero(), Vec3(0.707f, 0.707f, 0.0f));
 		mGroundContact.Initialise(&mParticles/*, plane*/);
 		mParticle2ParticleContact.Initialise(&mParticles);
 
@@ -169,7 +169,7 @@ namespace vx::Particles
 		//reserve a size dynamically based on the number of particles
 		size_t contact_counts = mParticles.size() * 2;
 		world_contact_infos.reserve(contact_counts);
-		unsigned int detection_count = mGroundContact.Intersections(world_contact_infos, static_cast<float>(contact_counts));
+		[[maybe_unused]] unsigned int detection_count = mGroundContact.Intersections(world_contact_infos, static_cast<float>(contact_counts));
 		detection_count = mParticle2ParticleContact.Intersections(world_contact_infos, static_cast<float>(contact_counts));
 		//Resolve detections
 		mContactSolverManager.ResolveContacts(world_contact_infos, time_step);
@@ -204,7 +204,7 @@ namespace vx::Particles
 		mContraintSolvers->OnDebugGizmos(debug_renderer);
 	}
 
-	inline const bool ParticleWorld::ParticleLimitReached() const
+	inline bool ParticleWorld::ParticleLimitReached() const
 	{
  		return (mMaxParticle >= kParticleLimit) && (mParticles.size() >= mMaxParticle);
 	}

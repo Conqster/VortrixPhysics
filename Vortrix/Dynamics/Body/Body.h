@@ -293,7 +293,8 @@ namespace vx
 		void WakeUp(bool reset_timer = true)
 		{
 			mAwake = (mMotionType != EMotionType::Static) ? true : false;
-			(reset_timer) ? mSleepTimer = 0.0f : (void)0;
+			(reset_timer) ? (mSleepTimer = 0.0f) : (0.0f);
+			//(reset_timer) ? mSleepTimer = 0.0f : (void)0;
 		}
 		void WakeUp(const Vec3& jolt)
 		{

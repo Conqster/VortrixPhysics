@@ -3,4 +3,4 @@
 // SPDX-License-Identifier: MIT
 
 #define STB_IMAGE_IMPLEMENTATION
-#include "external/stb_image/stb_image.h"
+#include "External/stb_image/stb_image.h"

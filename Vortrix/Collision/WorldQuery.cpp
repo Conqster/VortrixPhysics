@@ -14,6 +14,7 @@
 
 #include "RayCast.h"
 
+
 namespace vx {
 
 	//struct RayShapeDispatch
@@ -64,7 +65,7 @@ namespace vx {
 		Vec3 n = plane->Normal();
 
 		Vec3 origin = local_cast.origin;
-		Vec3 disp = local_cast.displacement;
+		//Vec3 disp = local_cast.displacement;
 
 		//float t = (d - n.Dot(origin) / n.Dot(disp));
 		float t = (d - n.Dot(origin) * n.Dot(local_cast.invDisplacement));
@@ -99,6 +100,8 @@ namespace vx {
 		/// d *= (up_axis_mask - Vec3(1.0f)) * Vec3(-1.0f))
 		/// float = Vec4::Dot(d, d)
 		
+		VX_CLANG_SUPPRESS_WARNING_PUSH("-Wmicrosoft-goto")
+
 		float a = Vec4::Dot(Vec4(d.X(), 0.0f, d.Z(), 0.0f), Vec4(d.X(), 0.0f, d.Z(), 0.0f));
 		if (a < 1e-8f) goto hemisphere_test; //parallel
 
@@ -132,6 +135,8 @@ namespace vx {
 		// HEMISPHERE TEST
 		//////////////////////////////////////
 		hemisphere_test:
+
+		VX_CLANG_SUPPRESS_WARNING_POP
 		
 		Vec3 tip_pt = Vec3::Up() * height * ((hit_y > 0) ? 1.0f : -1.0f);
 

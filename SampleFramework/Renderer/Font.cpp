@@ -5,7 +5,7 @@
 #include "Font.h"
 
 #define STB_TRUETYPE_IMPLEMENTATION
-#include "external/stb_truetype.h"
+#include "External/stb_truetype.h"
 
 #include "Shader.h"
 #include <array>
@@ -213,7 +213,7 @@ void Font::CreateString(const std::string_view& text, const vx::Vec3& pos,
 	if constexpr (TextAlign != TextAlignment::Left)
 	{
 		float total_width = 0;
-		for (char c : text) total_width += (mChars[c].advance * scale);
+		for (unsigned char c : text) total_width += scale * (mChars[c].advance);
 
 		float x_offset = 0.0f;
 		if constexpr (TextAlign == TextAlignment::Center) x_offset = -total_width * 0.5f;
@@ -227,7 +227,7 @@ void Font::CreateString(const std::string_view& text, const vx::Vec3& pos,
 	char prev = 0;
 	for (char c : text)
 	{
-		if (c < 32 || c >= kCharCount)continue;
+		if (c < 32 || (int)c >= kCharCount)continue;
 
 		const Character& ch = mChars[(int)c];
 
@@ -272,7 +272,7 @@ void Font::CreateString(const std::string_view& text, const vx::Vec3& pos,
 		PushVertex(p2, u1, v0, col);//top rigth
 		PushVertex(p3, u0, v0, col);//top left
 
-		int kern = (prev) ? mKernTable[prev][c] : 0;
+		int kern = (prev) ? static_cast<int>(mKernTable[(unsigned char)prev][(unsigned char)c]) : 0;
 
 		x += (ch.advance + (kern)) *scale;
 		prev = c;

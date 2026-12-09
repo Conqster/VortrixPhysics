@@ -19,10 +19,10 @@ namespace vx::Particles
 	public:
 		ParticleGravitySolver() = default;
 		ParticleGravitySolver(ParticlePool* particles, const Vec3& gravity = Vec3(0.0f, -9.8f, 0.0f)) :
-			mParticles(particles), mGravity(gravity) {
+			mGravity(gravity), mParticles(particles){
 		}
 		virtual void UpdateSolver(float time_step) override;
-		virtual void DebugGizmos(DebugGizmosRenderer* debug_renderer = nullptr);
+		virtual void DebugGizmos(DebugGizmosRenderer* debug_renderer = nullptr) override;
 
 		void SetParticle(ParticlePool* p_particle_pool);
 		void SetGravity(const Vec3& gravity);

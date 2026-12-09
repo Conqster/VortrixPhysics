@@ -28,8 +28,6 @@
 
 namespace vx
 {
-	template class BVHTree<AABB>;
-
 
 	template<typename BoundType>
 	void BVHTree<BoundType>::Init(BodyManager* in_body_manager, uint node_limit)
@@ -793,7 +791,7 @@ namespace vx
 			};
 
 
-		auto Remove_Tracking_Node = [&](NodeID node_id) -> bool
+		[[maybe_unused]] auto Remove_Tracking_Node = [&](NodeID node_id) -> bool
 			{
 				Node& node = new_nodes[node_id];
 				if (node.leafNodeIdx <= 0) return false;
@@ -859,7 +857,7 @@ namespace vx
 				}
 
 				//compute centroid bounds
-				BoundType centroid_bounds = build_proxies[start].bounds;
+				[[maybe_unused]] BoundType centroid_bounds = build_proxies[start].bounds;
 				Vec3 min_c = build_proxies[start].centroid;
 				Vec3 max_c = build_proxies[start].centroid;
 				for (size_t i = start + 1; i < end; ++i)
@@ -1133,6 +1131,11 @@ namespace vx
 
 		return text;
 	}
+#endif // defined(VX_PROFILE_BROAD)
+
+	template class BVHTree<AABB>;
+#if  defined(VX_PROFILE_BROAD)
+	template StackString<512> BVHTree<AABB>::BVHStats::AsString() const;
 #endif // defined(VX_PROFILE_BROAD)
 } ///namespace vx
 

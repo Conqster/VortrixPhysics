@@ -206,7 +206,7 @@ namespace vx
 		VX_INLINE Vec4 FlipSign() const;
 		//template<int X, int Y, int Z, int W>
 		template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z, Axis Swizzle_W>
-		VX_INLINE [[nodiscard]] Vec4 Swizzle() const;
+		[[nodiscard]] VX_INLINE Vec4 Swizzle() const;
 
 		/// Component-wise Reciprocal
 		/// @returns a reciprocated vector of this vector (1/this)

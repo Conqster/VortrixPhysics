@@ -7,6 +7,7 @@
 
 
 //#include "EditorUI.h"
+class EditorUI;
 
 namespace vx::Particles
 {
@@ -15,11 +16,11 @@ namespace vx::Particles
 	public:
 		Particle() = default;
 		Particle(Vec3 pos, float mass = 1.0f, float gravity_scale = 1.0f, float damping = 0.95) : 
-			mPosition(pos), mMass(mass),
-			mGravityScale(gravity_scale), mDamping(damping) {
+			mDamping(damping), mMass(mass), 
+			mGravityScale(gravity_scale), mPosition(pos) {
 			mInverseMass = static_cast<float>((mass > 0.0) ? 1.0 / mass : 0.0);
 		}
-		friend class EditorUI;
+		friend EditorUI;
 	private:
 		Vec3 mVelocity = Vec3(0.0f);
 
@@ -74,7 +75,7 @@ namespace vx::Particles
 			mDamping = damping;
 		}
 
-		const bool HasFiniteMass() const { return mInverseMass > 0.0; }
+		bool HasFiniteMass() const { return mInverseMass > 0.0; }
 		float Mass() { return mMass; }
 		float InverseMass() { return mInverseMass; }
 		Vec3 GetVelocity() const { return mVelocity; }

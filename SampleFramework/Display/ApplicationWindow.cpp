@@ -230,7 +230,7 @@ const char* ApplicationWindow::FullTitle() const
 	return glfwGetWindowTitle(mWindow);
 }
 
-void const ApplicationWindow::SetVSync(bool value)
+void ApplicationWindow::SetVSync(bool value)
 {
 	if (mVSync != value)
 	{
@@ -445,14 +445,14 @@ void ApplicationWindow::OnWindowResizeCallback(GLFWwindow* window, int width, in
 		win->mWindowResizeListener(width, height);
 }
 
-void ApplicationWindow::OnWindowPosCallback(GLFWwindow* window, int, int)
+void ApplicationWindow::OnWindowPosCallback(GLFWwindow* /*window*/, int, int)
 {
-	if (ApplicationWindow* win = (ApplicationWindow*)glfwGetWindowUserPointer(window))
-	{
-		//win->mWindowPos[0] = x;
-		//win->mWindowPos[1] = y;
+	//if (ApplicationWindow* win = (ApplicationWindow*)glfwGetWindowUserPointer(window))
+	//{
+	//	//win->mWindowPos[0] = x;
+	//	//win->mWindowPos[1] = y;
 
-	}
+	//}
 }
 
 void ApplicationWindow::OnWindowMinimisedCallback(GLFWwindow* window, int iconified)

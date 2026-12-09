@@ -71,10 +71,11 @@ namespace vx {
 			mActiveBodyLinkIndices[i] = i;
 
 
-		mIslandCount = { 0 };
-		mValidateStepMaxConstraint = { 0 };
+		mIslandCount = 0;
+		mValidateStepMaxConstraint = 0;
 
-		mValidateStepMaxNonConstraint = { 0 };
+
+		mValidateStepMaxNonConstraint = 0;
 
 		//mIslandIdxs.clear();
 		mIslandIdxs.resize(body_count, 0);
@@ -783,7 +784,7 @@ namespace vx {
 		VX_LOG_DEBUG("Non contact island");
 		VX_LOG_DEBUG("======================================================");
 		
-		DumpIslandPartition(mIslandCount, noncontact_count, mNonConstactConstraintRowIndicesIslands,
+		DumpIslandPartition<uint32>(mIslandCount, noncontact_count, mNonConstactConstraintRowIndicesIslands,
 			[this](uint32 idx){
 				return IslandCoordinator::IslandNonContactConstraintRowIndicesRange(idx);
 			});
@@ -1341,7 +1342,7 @@ namespace vx {
 
 			///quick reset 
 			mIslandSplitBins2[island_idx].mNumActiveBins = 0;
-			mIslandSplitBins2[island_idx].mTotalBatchProcessed ={ 0 };
+			mIslandSplitBins2[island_idx].mTotalBatchProcessed = 0;
 			//mIslandSplitBins2[island_idx].mNext = { 0 };
 			//mIslandSplitBins2[island_idx].mCurrBin = 0;
 			mIslandSplitBins2[island_idx].mCurrBinNext = 0;
@@ -1556,7 +1557,7 @@ namespace vx {
 				/// left over into non parallel bin
 				if (remainder > 0)
 				{
-					VX_ASSERT(remainder == contact_bin.size() - max_multiple);
+					VX_ASSERT(remainder == int(contact_bin.size() - max_multiple));
 
 					///start from batch last 
 					for (uint32 j = max_multiple; j < (max_multiple + remainder); ++j)
@@ -1595,7 +1596,7 @@ namespace vx {
 				/// left over into non parallel bin
 				if (remainder > 0)
 				{
-					VX_ASSERT(remainder == non_contact_bin.size() - max_multiple);
+					VX_ASSERT(remainder == int(non_contact_bin.size() - max_multiple));
 
 					///start from batch last 
 					for (uint32 j = max_multiple; j < (max_multiple + remainder); ++j)

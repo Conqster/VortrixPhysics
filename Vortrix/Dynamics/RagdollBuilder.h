@@ -61,7 +61,7 @@ namespace vx
 	public:
 		RagdollBuilder(PhysicsWorld* physics_world) : mPhysicsWorld(physics_world) {}
 
-		enum class RagdollLimbsShape
+		enum class RagdollLimbsShape : uint32
 		{
 			Box_Head = 0,
 			Box_Torso,
@@ -112,7 +112,7 @@ namespace vx
 
 		RefConst<Shape> GetLimbShapePart(RagdollLimbsShape part)
 		{
-			VX_ASSERT(int(part) < mCacheLimbShapes.size());
+			VX_ASSERT(uint32(part) < mCacheLimbShapes.size());
 			return mCacheLimbShapes[int(part)];
 		}
 

@@ -112,7 +112,7 @@ namespace vx {
 
 
 
-		bool RequiresPositionCorrection()
+		bool RequiresPositionCorrection() override
 		{
 			return Contains(ConstraintFlags::SolvePosition, mFlags);
 		}

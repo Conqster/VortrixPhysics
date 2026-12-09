@@ -281,7 +281,7 @@ static void ExportProfilingDataToCSV(
 
 	auto broadphase_intergration_stats = get_stats(broadphase_integration_key);
 
-	auto broadphase_stats = get_stats(broadphase_key);
+	[[maybe_unused]] auto broadphase_stats = get_stats(broadphase_key);
 
 	auto integrate_bodies_acc_stats = get_stats(intergrate_bodies_acc_key);
 	auto narrowphase_island_stats = get_stats(narrowphase_island_building_key);

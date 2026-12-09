@@ -60,7 +60,7 @@ namespace vx {
 		static StackString ToString(const T& value)
 		{
 			char tmp[N];
-			size_t len = 0;
+			[[maybe_unused]] size_t len = 0;
 			if constexpr (std::is_integral_v<T>)
 				len = size_t(snprintf(tmp, sizeof(tmp), "%lld", (long long)value));
 			else if constexpr (std::is_floating_point_v<T>)

@@ -223,7 +223,7 @@ namespace vx
 		VX_INLINE Broadphase* GetBroadphase() { return mBroadphase; }
 		//VX_INLINE BVHBroadphase<AABB>* GetBVH_AABB_Broadphase() { return mBroadphase->AsBVH_AABB(); }
 		const BroadphasePair* BroadphasePairsPtr() const { return mSimStep.broadphasePair; }
-		const uint32 BroadphasePairsCount() const { return mSimStep.broadphasePairCount; }
+		uint32 BroadphasePairsCount() const { return mSimStep.broadphasePairCount; }
 
 
 		/// Narrowphase

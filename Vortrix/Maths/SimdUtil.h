@@ -3,8 +3,19 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include "Core.h"
+#include "Vortrix/Core/Core.h"
 #include "Axis.h"
+
+
+/// Clang implements __m128 as a native vector type 
+/// and does not expose MSVC's m128_f32 union member. 
+/// Use native vector indexing instead
+#if defined(VX_COMPILER_MSVC)
+	#define SIMD_COMPONENT(v, i) v.m128_f32[i]
+#elif defined(VX_COMPILER_CLANG)
+	#define SIMD_COMPONENT(v, i) v[i]
+#endif // defined(VX_COMPILER_MSVC)
+
 
 namespace vx::simd {
 
@@ -89,6 +100,20 @@ namespace vx::simd {
 	VX_INLINE __m128 Xor(const __m128& v, const __m128& mask)
 	{
 		return _mm_xor_ps(v, mask);
+	}
+
+	template<int Mask = 0xff>
+	[[nodiscard]] VX_INLINE __m128 Dot(__m128 a, __m128 b)
+	{
+#ifdef VX_USE_SSE4
+		return _mm_dp_ps(a, b, Mask);
+#else
+		__m128 mul = _mm_mul_ps(a, b);
+		mul = _mm_hadd_ps(mul, mul);
+		mul = _mm_hadd_ps(mul, mul);
+		return mul;
+#endif // VX_USE_SSE4
+
 	}
 
 

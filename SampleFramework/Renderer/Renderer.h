@@ -352,7 +352,7 @@ private:
 		/// > 1 
 		/// in model shading, receives shadow
 		RenderInstanceFlags flags = RenderInstanceFlags::CastShadow | RenderInstanceFlags::ReceiveShadow;
-		uint32_t padding;
+		uint32_t padding = 0;
 	};
 
 	struct Instances

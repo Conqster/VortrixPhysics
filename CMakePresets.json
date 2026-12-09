@@ -21,6 +21,12 @@
             "name": "vs2026-x64",
             "inherits": "base-x64",
             "generator": "Visual Studio 18 2026"
+        },
+        {
+            "name": "vs2026-x64-clang",
+            "inherits": "base-x64",
+            "generator": "Visual Studio 18 2026",
+            "toolset": "ClangCL"
         }
 
     ]

@@ -6,10 +6,13 @@
 
 #include "VxGLPlatform.h"
 
+VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
 
-#include <external/imgui/imgui.h>
-#include <external/imgui/imgui_impl_glfw.h>
-#include <external/imgui/imgui_impl_opengl3.h>
+#include <External/imgui/imgui.h>
+#include <External/imgui/imgui_impl_glfw.h>
+#include <External/imgui/imgui_impl_opengl3.h>
+
+VX_CLANG_SUPPRESS_WARNING_POP
 
 #include <SampleFramework/SampleFramework.h>
 #include "Vortrix/Particles/Particle.h"
@@ -17,7 +20,7 @@
 
 #include "Vortrix/Collision/Shapes/Shape.h"
 
-#include "Renderer/Texture.h"
+#include "SampleFramework/Renderer/Texture.h"
 
 #include "Vortrix/Dynamics/Body/BodyManager.h"
 #include "Vortrix/PhysicsWorld.h"
@@ -422,7 +425,9 @@ void EditorUI::DrawParticlesOverlayItems(std::vector<vx::Particles::Particle>& p
 	/// the 4 bytes could be used for flags etc
 struct BodyEulerAngle
 {
-	VX_SUPPRESS_WARNING_PUSH(4201)
+	//VX_CLANG_SUPPRESS_WARNING_PUSH("-Wgnu-anonymous-struct")
+	//VX_CLANG_SUPPRESS_WARNING("-Wnested-anon-types")
+	VX_SUPPRESS_WARNINGS_PUSH
 	union
 	{
 		struct { float pitch, yaw, roll; };
@@ -734,7 +739,7 @@ void EditorUI::DrawPointConstraintOverlayUniqueProps(vx::PointConstraint& constr
 void EditorUI::DrawConstraintsOverlayItems(vx::BodyManager& body_manager, std::vector<vx::Constraint*>& constraints)
 {
 	vx::uint32 count = 0;
-	for(int i = 0; i < constraints.size(); ++i)
+	for(size_t i = 0; i < constraints.size(); ++i)
 	{
 		vx::Constraint* c = constraints[i];
 		ImGui::PushID(c);

@@ -13,7 +13,8 @@ namespace vx::Particles
 	{
 		for (auto& p : *mParticles)
 		{
-			if (&p && p.HasFiniteMass())
+			///if (&p && p.HasFiniteMass())
+			if (p.HasFiniteMass()) 
 			{
 				//f(N->kgms^-2) = ma = mg 
 				p.AddForce(p.Mass() * mGravity);
@@ -31,7 +32,8 @@ namespace vx::Particles
 			{
 #define DEBUG_STATIC 0
 #if !DEBUG_STATIC
-				if (&p && !p.HasFiniteMass())
+				//if (&p && !p.HasFiniteMass())
+				if (!p.HasFiniteMass())
 					continue;
 #endif // DEBUG_STATIC
 

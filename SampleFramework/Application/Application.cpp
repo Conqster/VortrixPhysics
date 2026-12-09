@@ -23,9 +23,13 @@
 
 #include "Vortrix/Geometry/OBB.h"
 
-#include <external/imgui/imgui.h>
-#include <external/imgui/imgui_impl_glfw.h>
-#include <external/imgui/imgui_impl_opengl3.h>
+VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+
+#include <External/imgui/imgui.h>
+#include <External/imgui/imgui_impl_glfw.h>
+#include <External/imgui/imgui_impl_opengl3.h>
+
+VX_CLANG_SUPPRESS_WARNING_POP
 
 #include "Vortrix/Dynamics/Body/Body.h"
 
@@ -553,12 +557,12 @@ void Application::TempPhysicsSettings(bool* p_open)
 					ImGui::Text("Number of Contacts: %d", solver_stat.numContactConstraints);
 					ImGui::Text("Number of Persistent Contacts: %d", solver_stat.numPersistentContact);
 
-					ImGui::Text("Total Kinetic Work: %d", solver_stat.totalKineticWork);
-					ImGui::Text("Total Step Kinetic Work: %d", solver_stat.totalStepKineticWork);
-					ImGui::Text("Max Attained Kinetic Work: %d", solver_stat.maxAttainedKineticWork);
+					ImGui::Text("Total Kinetic Work: %f", solver_stat.totalKineticWork);
+					ImGui::Text("Total Step Kinetic Work: %f", solver_stat.totalStepKineticWork);
+					ImGui::Text("Max Attained Kinetic Work: %f", solver_stat.maxAttainedKineticWork);
 
-					ImGui::Text("Total Step Work Loss: %d", solver_stat.totalStepWorkLoss);
-					ImGui::Text("Total Step Work Gain: %d", solver_stat.totalStepWorkGain);
+					ImGui::Text("Total Step Work Loss: %f", solver_stat.totalStepWorkLoss);
+					ImGui::Text("Total Step Work Gain: %f", solver_stat.totalStepWorkGain);
 
 					ImGui::End();
 				}
@@ -1639,7 +1643,7 @@ void Application::OnRenderer()
 						if (mPhysicsWorld->Settings()->drawSettings->drawPerIslandConstraintGroupPlane)
 						{
 							vx::Vec3 n = constraint->Normal();
-							vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
+							//vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
 
 							//vx::Vec3 axis = vx::Vec3::Cross(vx::Vec3::Up(), n);
 							//float angle = vx::ACos(vx::Vec3::Dot(vx::Vec3::Up(), n));
@@ -1741,7 +1745,7 @@ void Application::OnRenderer()
 							if(mPhysicsWorld->Settings()->drawSettings->drawPerIslandConstraintGroupPlane)
 							{
 								vx::Vec3 n = constraint->Normal();
-								vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
+								//vx::Vec3 X_axis = bA.Orientation().RotateAxisX().Dot(n) * bA.GetShape()->HalfExtents();
 
 								//vx::Vec3 axis = vx::Vec3::Cross(vx::Vec3::Up(), n);
 								//float angle = vx::ACos(vx::Vec3::Dot(vx::Vec3::Up(), n));
@@ -1877,7 +1881,7 @@ void Application::OnRenderer()
 			{
 				Vec3 disp = rBw - rAw;
 				float curr_dist = disp.Length();
-				Vec3 nor = (curr_dist > kEpsilon) ? disp / curr_dist : Vec3::Up();
+				//Vec3 nor = (curr_dist > kEpsilon) ? disp / curr_dist : Vec3::Up();
 
 				Colour line_col = Colour(0.3f);
 				if (mAppCreateConstraint.min_dist != mAppCreateConstraint.max_dist)
@@ -2065,7 +2069,7 @@ void Application::OnApplicationDebugDraw()
 		//vx::Vec3 right = forward.NormalisedPerpendicular();
 		vx::Vec3 world_up = Abs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() : vx::Vec3::Right();
 		vx::Vec3 right = world_up.Cross(forward).Normalised();
-		vx::Vec3 up = right.Cross(forward).Normalised();
+		//vx::Vec3 up = right.Cross(forward).Normalised();
 
 
 		/// start dynamic draws
@@ -2094,9 +2098,9 @@ void Application::OnApplicationDebugDraw()
 		///DRAW LIGHT DIRECTION WITH ARROW AND DISC
 		vx::Vec3 light_gizmo_origin(mLightDebugProps.worldRefOrigin + (-light_dir * mLightDebugProps.lightGizmosBaseOffset));
 		float light_half_size = mLightDebugProps.halfSize - 0.35f;
-		vx::Vec3 abituary = vx::Abs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() :
-			vx::Abs(light_dir.X()) < 0.99f ? vx::Vec3::Right() :
-			vx::Vec3::Forward();
+		//vx::Vec3 abituary = vx::Abs(light_dir.Y()) < 0.99f ? vx::Vec3::Up() :
+		//	vx::Abs(light_dir.X()) < 0.99f ? vx::Vec3::Right() :
+		//	vx::Vec3::Forward();
 		//vx::Vec3 light_dir_2_view = abituary.Cross(light_dir);
 		vx::Vec3 light_dir_2_view = mCamera.GetRight();
 		if (Abs(light_dir_2_view.Dot(light_dir)) > 0.99f)
@@ -2237,7 +2241,7 @@ void Application::OnDrawImGuiOverlays()
 	//static bool open_create_new_body_win = false;
 	static bool open_app_win = true;
 	static bool open_imgui_demo = false;
-	static bool open_physics_collision_menu = false;
+	//static bool open_physics_collision_menu = false;
 	static bool show_broadphase_insight = false;
 	static bool open_phy_bvh_tree_debug = false;
 
@@ -2451,16 +2455,16 @@ void Application::OnDrawImGuiOverlays()
 			{
 				vx::StackString<32> text("Num Bodies: ");
 				text << mPhysicsWorld->GetBodyManager().BodyCount();
-				ImGui::Text(text.Data());
+				ImGui::Text("%s", text.Data());
 				
 				uint32 num_active_bodies = mPhysicsWorld->NumActiveBodies();
 				text.Clear();
 				text << "Num Active Bodies: " << num_active_bodies;
-				ImGui::Text(text.Data());
+				ImGui::Text("%s", text.Data());
 
 				text.Clear();
 				text << "Active Ratio: " << float(num_active_bodies) / float(mPhysicsWorld->Bodies().size());
-				ImGui::Text(text.Data());
+				ImGui::Text("%s", text.Data());
 				ImGui::Separator();
 				for (size_t i = 0; i < (size_t)num_active_bodies; ++i)
 				{
@@ -2469,7 +2473,7 @@ void Application::OnDrawImGuiOverlays()
 					label << active_bodies[i].ID() <<
 						",Idx_" << active_bodies[i].Idx();// <<//;
 						//",gen_" << active_bodies[i].Generation();
-					ImGui::Text(label.Data());
+					ImGui::Text("%s", label.Data());
 				}
 			}
 			else
@@ -2581,7 +2585,7 @@ void Application::OnDrawImGuiOverlays()
 			{
 				if (ImGui::TreeNodeEx("Broadphase Stat", EditorUI::kTreeNodeFlags))
 				{
-					ImGui::Text("Bodies count: %llu", static_cast<uint>(mPhysicsWorld->Bodies().size()));
+					ImGui::Text("Bodies count: %u", static_cast<uint>(mPhysicsWorld->Bodies().size()));
 					vx::BVHBroadphase<AABB>* broad_phase;// = mPhysicsWorld->GetBVH_AABB_Broadphase();
 					{
 						auto* _v = mPhysicsWorld->GetBroadphase();
@@ -2592,7 +2596,7 @@ void Application::OnDrawImGuiOverlays()
 					if (broad_phase != nullptr)
 					{
 						auto stat = broad_phase->GetTreeStat().stats;
-						ImGui::Text(stat->AsString().Data());
+						ImGui::Text("%s", stat->AsString().Data());
 						float balance_due_depth = broad_phase->GetTreeStat().tree->ComputeDepthImbalance();
 						ImGui::TextColored(((balance_due_depth < 0.5) ? ImVec4(0.0, 1.0, 0.0, 1.0) :
 							((balance_due_depth > 0.8) ? ImVec4(1.0, 0.0, 0.0, 1.0) :
@@ -2606,9 +2610,9 @@ void Application::OnDrawImGuiOverlays()
 				if (ImGui::TreeNodeEx("Broadphase Pair", EditorUI::kTreeNodeFlags | ImGuiTreeNodeFlags_DefaultOpen))
 				{
 					uint32 bp_count = mPhysicsWorld->BroadphasePairsCount();
-					ImGui::Text("Pair count: %llu", static_cast<uint>(bp_count));
+					ImGui::Text("Pair count: %u", static_cast<uint>(bp_count));
 					int idx = 0;
-
+					
 					const vx::BodyManager& body_manager = mPhysicsWorld->GetBodyManager();
 					const auto* bps = mPhysicsWorld->BroadphasePairsPtr();
 					for (const BroadphasePair* bp = bps, *bp_end = bps + bp_count; bp < bp_end; ++bp)
@@ -2801,7 +2805,7 @@ void Application::SimulationDetailOverlay()
 	auto& phy_settings = *mPhysicsWorld->Settings();
 	vx::uint32 curr_thread_count = mPhysicsWorld->GetTaskCoordinator()->MaxConcurrency();
 	ImGui::Text("Physics Max Concurrency: %d", curr_thread_count);
-	ImGui::Text("Steps: %d", mPhysicsWorld->Context()->mStepIndex);
+	ImGui::Text("Steps: %llu", mPhysicsWorld->Context()->mStepIndex);
 	ImGui::Separator();
 
 	static int freq_idx = (int)std::log2((float)mPhysicsAppSetting.Rate() / 30.0f);
@@ -2896,7 +2900,7 @@ void Application::SimulationDetailOverlay()
 
 			ImGui::Separator();
 
-			ImGui::Text("Body A: %d", selected_body);
+			ImGui::Text("Body A: %d", selected_body.ID());
 
 			bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
 
@@ -2980,7 +2984,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 
 	if (ImGui::Begin("Application", p_open))
 	{
-		static bool in_ms = false;
+		//static bool in_ms = false;
 		ImGui::Text("V-Sync: %s", (mWindow.GetVSync() ? "True" : "False"));
 		ImGui::Text("%.2f%ms.", (float)mFrameDeltaTime * 1000);
 		EditorUI::SliderFloat("Time Scale", &mTimeScale, 0.0f, 1.0f);
@@ -3322,7 +3326,7 @@ void Application::DrawProfilePanel()
 			// Draw each profile line. Use deterministic color per name (hash).
 			std::vector<float> used_label_ys;
 			used_label_ys.reserve(profile_samples.size());
-			int colour_index = 0;
+
 			for (auto& [name, samples] : profile_samples)
 			{
 				if (!Filter_Pass(name, filter))
@@ -3376,7 +3380,6 @@ void Application::DrawProfilePanel()
 				ImVec2 textPos(graph_pos.x + graph_size.x + 6.0f, label_y - ImGui::GetTextLineHeight() * 0.5f);
 				drawList->AddText(textPos, col, std::string(name).c_str());
 
-				++colour_index;
 			}
 
 			// Advance frame index (do this once per frame)
@@ -3464,14 +3467,15 @@ void Application::DrawProfilePanel()
 			if (!Filter_Pass(name, filter))
 				continue;
 
+
 			//if (profile_timer_open)
 			//{
-				ImVec4 col = data.avgMs < 0.1 ? ImVec4(0, 1, 0, 1)
+			ImVec4 col = data.avgMs < 0.1 ? ImVec4(0, 1, 0, 1)
 					: data.avgMs < 0.5 ? ImVec4(1, 1, 0, 1)
 					: ImVec4(1, 0, 0, 1);
 
 
-				ImGui::TextColored(col, "%-40s last: %.4f avg: %.4f max: %.4f (samples: %llu)",
+			ImGui::TextColored(col, "%-40s last: %.4f avg: %.4f max: %.4f (samples: %llu)",
 					name.data(), data.lastMs,
 					data.avgMs, data.maxMs, data.samples);
 			//}
@@ -3489,7 +3493,7 @@ void Application::DrawProfilePanel()
 			EditorUI::TextColoured(vx::Colour::sRed, "Physics World does not exist");
 		else
 		{
-			ImGui::Text("Bodies count: %llu", static_cast<uint>(mPhysicsWorld->Bodies().size()));
+			ImGui::Text("Bodies count: %u", static_cast<uint>(mPhysicsWorld->Bodies().size()));
 			vx::BVHBroadphase<AABB>* broad_phase;// = mPhysicsWorld->GetBVH_AABB_Broadphase();
 			{
 				auto* _v = mPhysicsWorld->GetBroadphase();
@@ -3500,7 +3504,7 @@ void Application::DrawProfilePanel()
 			if (broad_phase)
 			{
 				auto stat = broad_phase->GetTreeStat().stats;
-				ImGui::Text(stat->AsString().Data());
+				ImGui::Text("%s", stat->AsString().Data());
 				float balance_due_depth = broad_phase->GetTreeStat().tree->ComputeDepthImbalance();
 				ImGui::TextColored(((balance_due_depth < 0.5) ? ImVec4(0.0, 1.0, 0.0, 1.0) :
 					((balance_due_depth > 0.8) ? ImVec4(1.0, 0.0, 0.0, 1.0) :
@@ -3620,7 +3624,7 @@ void Application::CreateNewCustomPhysicsObject()
 				}
 
 				ImGui::SameLine();
-				ImGui::Text(tex->DebugName().data());
+				ImGui::Text("%s", tex->DebugName().data());
 
 				return selected;
 			};
@@ -3758,19 +3762,28 @@ void Application::CreateNewCustomPhysicsObject()
 						//VX_ASSERT_WARN("UNKNOWN object type");
 
 
-						static Scenario::StructureConfig structure_config = {
-								vx::Vec3(1, 10, 10),
-								vx::Vec3(0.5f),
-								vx::Vec3(0.0f, 0.5f, 0.0f),
-							structure_config.GetSize = [&](int layer)
-								{
-									//vx::Vec3& c = structure_config.count;
-									//return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
+						//static Scenario::StructureConfig structure_config = {
+						//		vx::Vec3(1, 10, 10),
+						//		vx::Vec3(0.5f),
+						//		vx::Vec3(0.0f, 0.5f, 0.0f),
+						//	structure_config.GetSize = [&](int layer)
+						//		{
+						//			//vx::Vec3& c = structure_config.count;
+						//			//return vx::Vec2(c.X(), c.Z()) - vx::Vec2(0.0f, layer);
 
-									const vx::Vec3& c = structure_config.count;
-									float step = float(layer) * 0.5f;
-									return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);
-								}
+						//			const vx::Vec3& c = structure_config.count;
+						//			float step = float(layer) * 0.5f;
+						//			return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);
+						//		}
+						//};
+
+						static Scenario::StructureConfig structure_config = {
+								vx::Vec3(1, 10, 10), vx::Vec3(0.5f), vx::Vec3(0.0f, 0.5f, 0.0f),
+								[&](int layer){
+								const vx::Vec3& c = structure_config.count;
+								float step = float(layer) * 0.5f;
+								return vx::Vec2(c.X(), c.Z()) - vx::Vec2(step, step);},
+							nullptr, nullptr
 						};
 						//structure_config.count = vx::Vec3(1, 10, 10);
 						static bool first_call = true;
@@ -3810,7 +3823,7 @@ void Application::CreateNewCustomPhysicsObject()
 						ImGui::SliderFloat("Bodies restitution", &bodies_restitution, 0.0f, 1.0f);
 
 						ImGui::Spacing();
-						ImGui::Text("Bodies Count: %d", mSampleStructure.positions.size());
+						ImGui::Text("Bodies Count: %u", (uint32)mSampleStructure.positions.size());
 						ImGui::Spacing();
 
 						switch (structure_type)
@@ -3916,7 +3929,7 @@ void Application::DrawUI_LightingPanel()
 	{
 		bool changed = EditorUI::DragFloat("Pitch", &angles[0], 1.0f);
 		changed |= EditorUI::DragFloat("Yaw", &angles[1], 1.0f);
-		ImGui::Text("Roll: %d", angles.Z());
+		ImGui::Text("Roll: %f", angles.Z());
 		if (changed)
 		{
 			angles.SetZ(0.0f);
@@ -4043,7 +4056,7 @@ void Application::PhysicsInteraction()
 			else
 			{
 
-				float density = 0.0f;
+				[[maybe_unused]] float density = 0.0f;
 				if (body_settings.motionType == EMotionType::Dynamic)
 					//for old deprecated
 					if (body_settings.mass > 0.0f) //to support deprecated method
@@ -4529,7 +4542,7 @@ void Application::DrawApplyExternalEffectDynamicBody(bool* p_open)
 
 		bool found_first = false;
 		//for (;i < mPhysicsWorld->GetBodies().size();++i)
-		for (int steps = 0; steps < mPhysicsWorld->Bodies().size(); i = (i + 1) % mPhysicsWorld->Bodies().size(), ++steps)
+		for (size_t steps = 0; steps < mPhysicsWorld->Bodies().size(); i = (i + 1) % mPhysicsWorld->Bodies().size(), ++steps)
 		{
 			if (mPhysicsWorld->Bodies()[i].IsDynamic())
 			{
@@ -4833,7 +4846,7 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 
 	if(ImGui::Begin("Renderer Resources", p_open))
 	{
-		ImVec2 win_size = ImGui::GetWindowSize();
+		//ImVec2 win_size = ImGui::GetWindowSize();
 		//float target_img_width = win_size.x * 0.75f;
 		static ImVec2 preview_img_size = ImVec2(200, 200);
 		static bool unified_size = true;
@@ -5953,7 +5966,7 @@ void Application::PhysicsIslandCoordSplitterTab()
 
 								const auto* contact_corrd = mPhysicsWorld->GetConstraintSolver()->GetLinearRowPtr() + constraint_solver_idx;
 
-								ImGui::Text("%d; %d", contact_corrd->bodyAidx, contact_corrd->bodyBidx);
+								ImGui::Text("%d; %d", contact_corrd->bodyAidx.Value(), contact_corrd->bodyBidx.Value());
 							}
 						}
 					}

@@ -100,7 +100,7 @@ namespace vx {
 		/// ensure mThreadTaskHead data is int/ trivial 
 		//std::fill(mThreadTaskHead, &mThreadTaskHead[kMaxThreads + 1], 0);
 		std::memset(mThreadTaskHead, 0, sizeof(mThreadTaskHead));
-#endif LOCKFREE_CAS_QUEUE
+#endif ///LOCKFREE_CAS_QUEUE
 
 
 
@@ -845,7 +845,7 @@ namespace vx {
 			}
 
 		}
-#endif LOCKFREE_CAS_QUEUE
+#endif ///LOCKFREE_CAS_QUEUE
 		mMainThreadWaitingTask.store(false, std::memory_order_relaxed);
 		THREAD_LOG_MSG("Thread Work finished !!!!!!!\n");
 

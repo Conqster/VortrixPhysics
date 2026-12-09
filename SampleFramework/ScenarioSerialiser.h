@@ -4,8 +4,8 @@
 
 #pragma once
 
-#include <external/json/single_include/nlohmann/json_fwd.hpp>
-#include <external/json/single_include/nlohmann/json.hpp>
+#include <External/json/single_include/nlohmann/json_fwd.hpp>
+#include <External/json/single_include/nlohmann/json.hpp>
 
 #include <fstream>
 

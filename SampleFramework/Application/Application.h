@@ -234,7 +234,7 @@ private:
 
 	double mFrameDeltaTime = 0.0f;
 	double mLastFrameTime = 0.0f;
-	double mMaxAttainedFrameDeltaTime = 0.0f;
+	[[maybe_unused]] double mMaxAttainedFrameDeltaTime = 0.0f;
 	float mTimeScale = 1.0f;
 
 	void UpdateCamera(float dt);

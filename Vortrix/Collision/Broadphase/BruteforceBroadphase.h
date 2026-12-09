@@ -4,13 +4,13 @@
 
 #pragma once
 
-#include "Broadphase.h"
-#include "BroadphasePair.h"
+#include "Vortrix/Collision/Broadphase/Broadphase.h"
+#include "Vortrix/Collision/Broadphase/BroadphasePair.h"
 
-#include "Dynamics/Body/Body.h"
+#include "Vortrix/Dynamics/Body/Body.h"
 #include "Vortrix/Visuals/Renderers.h"
 
-#include "Dynamics/Body/BodyManager.h"
+#include "Vortrix/Dynamics/Body/BodyManager.h"
 
 #include "Vortrix/SimulationContexts.h"
 #include "Vortrix/Core/Colours.h"
@@ -79,7 +79,21 @@ namespace vx
 					aabb.mMax, Colour(0.0f, 0.0f, 1.0f));
 		}
 
+		void SetBoundThreshold(float /*v*/) override
+		{
+			VX_ASSERT(false);
+		}
 
+
+		void CastRay(const RayCast& /*ray_cast*/, WorldRayCastQuery& /*world_ray_ctx*/) const override
+		{
+			VX_ASSERT(false);
+		}
+
+
+#if defined(VX_PROFILE_BROAD)
+		BroadphaseType Type() const override { return BroadphaseType::Bruteforce; }
+#endif // defined(VX_PROFILE_BROAD)
 	private:
 		std::vector<AABB> mFrameAABBs;
 	};

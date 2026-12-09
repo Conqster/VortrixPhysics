@@ -11,7 +11,11 @@
 #include "Vortrix/Collision/Shapes/BoxShape.h"
 #include "Vortrix/Collision/Shapes/CapsuleShape.h"
 
-#include "external/imgui/imgui.h"
+VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+
+#include <External/imgui/imgui.h>
+
+VX_CLANG_SUPPRESS_WARNING_POP
 
 #include "Vortrix/Dynamics/Constraints/DistanceConstraint.h"
 #include "Vortrix/Dynamics/ConstraintCoordinator.h"
@@ -19,7 +23,6 @@
 #include "SampleFramework/EditorUI.h"
 #include "SampleFramework/Display/ApplicationWindow.h"
 
-#include <external/imgui/imgui.h>
 
 void RopeSetting(vx::DistanceConstraintSettings& constraint_settings)
 {
@@ -202,8 +205,8 @@ void JointScenario::ConstaintPanel(vx::DistanceConstraint& constraint)
 
 	const auto& body_manager = mPhysicsWorld->GetBodyManager();
 	ImGui::Text("Body A: [%s], id: %d \nBody B: [%s], id: %d", 
-		body_manager.GetBodyDebugName(bA), bA.ID(),
-		body_manager.GetBodyDebugName(bB), bB.ID() );
+		body_manager.GetBodyDebugName(bA), bA.ID().ID(),
+		body_manager.GetBodyDebugName(bB), bB.ID().ID() );
 
 	vx::Vec3 _p = constraint.LocalAnchorA();
 	if (ImGui::DragFloat3("Local Anchor A", &_p[0], 0.01f))

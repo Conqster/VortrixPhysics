@@ -101,7 +101,7 @@ namespace vx {
 			mComplete = true;
 		}
 	private:
-		Task* mTask;
+		[[maybe_unused]] Task* mTask;
 		std::vector<Task*> mDependees;
 		bool mComplete = false;
 	};
@@ -164,7 +164,7 @@ namespace vx {
 		}
 
 		void EnqueueTask(Task* task) override { ImmediateTaskProcess(task); delete task; }
-		void EnqueueTasks(Task** tasks, uint32_t count);
+		void EnqueueTasks(Task** tasks, uint32_t count) override;
 
 		uint32 MaxConcurrency() const override { return 1; }
 

@@ -25,6 +25,7 @@ namespace vx
 		Vec2(float _x, float _y) : x(_x), y(_y){}
 		explicit Vec2(float scalar) : x(scalar), y(scalar){}
 		Vec2(const Vec2& rhs) = default;
+		Vec2& operator=(const Vec2& rhs) = default;
 		explicit Vec2(VType vec) { Store(vec); }
 
 		/// @return x component value
@@ -160,10 +161,10 @@ namespace vx
 
 		/// swizzle (shhuffle) components
 		template<Axis Swizzle_X, Axis Swizzle_Y>
-		VX_INLINE [[nodiscard]] Vec2 Swizzle() const;
+		[[nodiscard]] VX_INLINE Vec2 Swizzle() const;
 
 		template<int X, int Y>
-		VX_INLINE [[nodiscard]] static Vec2 Swizzle(const vx::Vec2& a, const vx::Vec2& b)
+		[[nodiscard]] VX_INLINE static Vec2 Swizzle(const vx::Vec2& a, const vx::Vec2& b)
 		{
 			VX_ASSERT(X >= 0 && X < 4, "");
 			VX_ASSERT(Y >= 0 && Y < 4, "");

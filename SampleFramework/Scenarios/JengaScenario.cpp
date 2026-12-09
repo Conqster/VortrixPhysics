@@ -23,8 +23,8 @@ void JengaScenario::Init(vx::PhysicsWorld* i_world)
 
 
 
-	float half_size = 0.5f;
-	vx::Vec3 half_extents = vx::Vec3(half_size);
+	//float half_size = 0.5f;
+	//vx::Vec3 half_extents = vx::Vec3(half_size);
 	//half_extents = vx::Vec3(0.25, 0.5f, 1.5f);
 
 	vx::BodySettings body_setting = vx::BodySettings::DefaultDynamicConstruct();

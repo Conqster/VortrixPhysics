@@ -110,7 +110,7 @@ namespace vx {
 		//	return body_manager->GetBody(solver_body.bodyID);
 		//}
 
-		const void AttemptGetLinear1DRowBodies(const BodyManager* body_manager, uint32 idx, const Body*& body_a, const Body*& body_b) const
+		void AttemptGetLinear1DRowBodies(const BodyManager* body_manager, uint32 idx, const Body*& body_a, const Body*& body_b) const
 		{ 
 			VX_ASSERT(idx < mLinear1DRowsCounts); 
 

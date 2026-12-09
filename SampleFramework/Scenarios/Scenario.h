@@ -4,7 +4,7 @@
 
 #pragma once
 
-#include "Vortrix/Maths/Core.h"
+#include "Vortrix/Maths/Common.h"
 #include "Vortrix/Maths/Vec3.h"
 
 #include "Vortrix/Core/Colours.h"

@@ -81,7 +81,7 @@ protected:
 
 struct TextureAttachment : public IAttachment
 {
-	TextureAttachment(Texture* texture) : mTexture(texture), IAttachment(AttachmentType::Texture){}
+	TextureAttachment(Texture* texture) : IAttachment(AttachmentType::Texture), mTexture(texture){}
 	TextureAttachment() : IAttachment(AttachmentType::Texture) {}
 	~TextureAttachment() = default;
 
@@ -95,18 +95,18 @@ struct TextureAttachment : public IAttachment
 	uint32 ID() const override { return mTexture->ID(); }
 	uint32 Width() const override { return mTexture->Width(); }
 	uint32 Height() const override { return mTexture->Height(); }
-	TextureFormat Format() const { return mTexture->InternalFormat(); }
+	TextureFormat Format() const override { return mTexture->InternalFormat(); }
 	void Bind(unsigned int slot = 0) override { mTexture->Bind(slot); }
-	AttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mTexture->InternalFormat()); }
+	AttachmentBufferType BufferType() const override { return AttachmentTypeFromFormat(mTexture->InternalFormat()); }
 	void Set(Texture* tex) { mTexture = tex; }
 
-	const void* GetBuffer() const { return mTexture; }
+	const void* GetBuffer() const override { return mTexture; }
 };
 
 
 struct RenderbufferAttachment : public IAttachment
 {
-	RenderbufferAttachment(Renderbuffer* render_buff) : mRenderbuffer(render_buff), IAttachment(AttachmentType::Renderbuffer){}
+	RenderbufferAttachment(Renderbuffer* render_buff) : IAttachment(AttachmentType::Renderbuffer), mRenderbuffer(render_buff){}
 	RenderbufferAttachment() : IAttachment(AttachmentType::Renderbuffer) {}
 	~RenderbufferAttachment() = default;
 
@@ -120,12 +120,12 @@ struct RenderbufferAttachment : public IAttachment
 	uint32 ID() const override { return mRenderbuffer->ID(); }
 	uint32 Width() const override { return mRenderbuffer->Width(); }
 	uint32 Height() const override { return mRenderbuffer->Height(); }
-	TextureFormat Format() const { return mRenderbuffer->InternalFormat(); }
+	TextureFormat Format() const override { return mRenderbuffer->InternalFormat(); }
 	void Bind(unsigned int /*slot = 0*/) override { VX_LOG_DEBUG("Render buffer attachment, doesnt support bind."); }
-	AttachmentBufferType BufferType() const { return AttachmentTypeFromFormat(mRenderbuffer->InternalFormat()); }
+	AttachmentBufferType BufferType() const override { return AttachmentTypeFromFormat(mRenderbuffer->InternalFormat()); }
 	void Set(Renderbuffer* buffer) { mRenderbuffer = buffer; }
 
-	const void* GetBuffer() const { return mRenderbuffer; }
+	const void* GetBuffer() const override { return mRenderbuffer; }
 };
 
 struct FrameBlitInfo
@@ -260,11 +260,11 @@ public:
 
 	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override;
 
-	void BindAttachment(uint32_t /*idx*/, uint32_t slot);
+	void BindAttachment(uint32_t /*idx*/, uint32_t slot) override;
 
-	IAttachment* GetAttachment(uint32_t /*idx*/) { return &mDepthAttachment; }
+	IAttachment* GetAttachment(uint32_t /*idx*/) override { return &mDepthAttachment; }
 
-	void Destroy()
+	void Destroy() override
 	{
 		mFramebuffer.Destroy();
 		mTexture.Destroy();
@@ -429,7 +429,7 @@ public:
 
 	void Bind(uint32_t x_offset = 0, uint32_t y_offset = 0) override;
 
-	void BindAttachment(uint32_t idx, uint32_t slot)
+	void BindAttachment(uint32_t idx, uint32_t slot) override
 	{
 		IAttachment* p_att = nullptr;
 		switch (idx)
@@ -448,7 +448,7 @@ public:
 		p_att->Bind(slot);
 	}
 
-	IAttachment* GetAttachment(uint32_t idx)
+	IAttachment* GetAttachment(uint32_t idx) override
 	{
 		switch (idx)
 		{
@@ -467,7 +467,7 @@ public:
 		}
 	}
 
-	void Destroy()
+	void Destroy() override
 	{
 		mFramebuffer.Destroy();
 		if constexpr (AttachmentPolicy<ColourDesc>::kHasAttachment)

@@ -24,13 +24,24 @@ if(USE_IMGUI)
 						
 						
 						
-set(VX_SAMPLE_FRAMEWORK_FILES ${VX_SAMPLE_FRAMEWORK_FILES} ${IMGUI_FILES})	
-source_group(TREE ${VX_EXTERNAL_IMGUI_DIR} PREFIX "UI-ImGui" FILES ${IMGUI_FILES})					
+	set(VX_SAMPLE_FRAMEWORK_FILES ${VX_SAMPLE_FRAMEWORK_FILES} ${IMGUI_FILES})	
+	source_group(TREE ${VX_EXTERNAL_IMGUI_DIR}
+			PREFIX "UI-ImGui" 
+			FILES ${IMGUI_FILES})					
+			
 endif()
 
 
 
 add_executable(${VX_TARGET_SAMPLE_EXE} ${VX_SAMPLE_FRAMEWORK_FILES})
+
+if(USE_IMGUI AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
+	set_source_files_properties(${IMGUI_FILES} 
+		PROPERTIES COMPILE_OPTIONS 
+		"-Wno-nontrivial-memcall;-Wno-uninitialized-const-pointer")
+	target_include_directories(${VX_TARGET_SAMPLE_EXE} 
+		SYSTEM PRIVATE ${VX_EXTERNAL_IMGUI_DIR})	
+endif()
 
 
 target_compile_options(${VX_TARGET_SAMPLE_EXE} PRIVATE ${VX_WARNING_FLAGS})

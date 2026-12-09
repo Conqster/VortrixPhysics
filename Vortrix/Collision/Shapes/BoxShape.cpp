@@ -27,7 +27,7 @@ namespace vx {
 	}
 	std::array<Vec3, 8> BoxShape::GetCornersWS(const Mat44& in_transform) const
 	{
-		AABB bounds = LocalBounds();
+		//AABB bounds = LocalBounds();
 
 		const Vec3 axis_x = in_transform.GetColumn(0);
 		const Vec3 axis_y = in_transform.GetColumn(1);
@@ -127,7 +127,7 @@ namespace vx {
 	}
 	std::tuple<Vec3, Vec3> BoxShape::GetMinMaxOrientedWS(const Mat44& in_transform) const
 	{
-		Vec3 center = in_transform.GetTranslation();
+		//Vec3 center = in_transform.GetTranslation();
 
 		Vec3 local_min = -mHalfExtent;
 		Vec3 local_max = mHalfExtent;

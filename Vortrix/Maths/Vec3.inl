@@ -197,7 +197,7 @@ namespace vx
 #endif // VX_SIMD_SSE
 	}
 
-	VX_INLINE Vec3 vx::operator*(const float lhs, const Vec3& rhs)
+	VX_INLINE Vec3 operator*(const float lhs, const Vec3& rhs)
 	{
 		return rhs * lhs;
 	}
@@ -821,7 +821,7 @@ namespace vx
 	}
 
 	template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z>
-	VX_INLINE [[nodiscard]] Vec3 Vec3::Swizzle() const
+	[[nodiscard]] VX_INLINE Vec3 Vec3::Swizzle() const
 	{
 		VX_ASSERT(Swizzle_X != Axis::W &&
 			Swizzle_Y != Axis::W &&
@@ -911,7 +911,7 @@ namespace vx
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(1, 1, 1, 1));
 #else
 		return Vec4(Y(), Y(), Y(), Y());
-#endif VX_SIMD_SSE
+#endif // VX_SIMD_SSE
 	}
 	VX_INLINE Vec4 Vec3::Splat4Z() const
 	{

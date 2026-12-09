@@ -26,7 +26,6 @@
 //move
 #define PROFILE_MEM_ALLOC 0
 
-
 #define TEST_CONTACT_CONSTRAINT_MT 1
 #define USE_ISLAND_COORD 1
 
@@ -50,16 +49,18 @@
 //#define VX_DEBUG_ALLOCATOR
 #define VX_DEBUG_ISLAND_SPLITTER 0
 
-///Detect machine compiler 
-//#if defined(_MSC_VER)
-//#pragma message("_MSC_VER is defined (MSVC compiler). Value = " VX_STRINGIFY(_MSC_VER))
-//#elif defined(__clang__)
-//#pragma message("__clang__ is defined (Clang complier)")
-//#elif defined(__GNUC__)
-//#pragma message("__GNUC__ is defined (GCC complier)")
-//#else
-//#pragma message("Unknown compiler")
-//#endif // defined(_MSC_VER)
+/// Detect compiler 
+#if defined(__clang__)
+	#define VX_COMPILER_CLANG
+	//#pragma message("__clang__ is defined (Clang complier)")
+#elif defined(_MSC_VER)
+	#define VX_COMPILER_MSVC
+	//#pragma message("_MSC_VER is defined (MSVC compiler). Value = " VX_STRINGIFY(_MSC_VER))
+#elif defined(__GNUC__)
+	#pragma message("__GNUC__ is defined (GCC complier)")
+#else
+	#error "Unknown compiler"
+#endif // defined(_MSC_VER)
 
 
 /// CPU arch
@@ -100,15 +101,13 @@
 //#define VX_DISABLE_FORCE_INLINE
 #if defined(VX_DISABLE_FORCE_INLINE)
 	#define VX_INLINE inline
-#elif defined(_MSC_VER)
+#elif defined(VX_COMPILER_MSVC)
 	#define VX_INLINE __forceinline
-#else
+#elif defined(VX_COMPILER_CLANG)
 	#define VX_INLINE inline __attribute__((always_inline))
+#else
+	#define VX_INLINE inline
 #endif
-
-
-
-
 
 #if defined(_MSC_VER)
 	#define VX_DEBUG_BREAK() __debugbreak()
@@ -130,26 +129,58 @@
 #endif // _WIN32
 
 
-#if defined(_MSC_VER)
-	#define VX_PRAGMA __pragma
-
+#if defined(VX_COMPILER_MSVC) || defined(VX_COMPILER_CLANG)
 	#define VX_PACK_PUSH(n)		VX_PRAGMA(pack(push, n))
 	#define VX_PACK_POP			VX_PRAGMA(pack(pop))
+#else
+	#error "Unknown compiler for push/pop structure padding"
+#endif // defined(VX_COMPILER_MSVC) || defined(VX_COMPILER_CLANG)
 
 
-#define VX_SUPPRESS_WARNING_PUSH(x) \
-		VX_PRAGMA(warning (push)) \
-		VX_PRAGMA(warning (disable : x))
 
-#define VX_SUPPRESS_WARNING(x)		VX_PRAGMA(warning (disable : x))
+#if defined(VX_COMPILER_CLANG)
+	#define VX_PRAGMA(x) _Pragma(#x)
+	//#define VX_SUPPRESS_WARNING(x)			VX_PRAGMA(clang diagnostic ignored x)
+	#define VX_CLANG_SUPPRESS_WARNING(x)		VX_PRAGMA(clang diagnostic ignored x)
 
-#define VX_SUPPRESS_WARNING_POP		VX_PRAGMA(warning (pop))
+	#define VX_CLANG_SUPPRESS_WARNING_PUSH(x) VX_PRAGMA(clang diagnostic push) \
+			VX_CLANG_SUPPRESS_WARNING(x)
+
+	#define VX_CLANG_SUPPRESS_WARNING_POP	VX_PRAGMA(clang diagnostic pop)
+	#define VX_SUPPRESS_WARNING_POP		VX_CLANG_SUPPRESS_WARNING_POP	
+
+#else
+	#define VX_CLANG_SUPPRESS_WARNING_PUSH(x) 
+	#define VX_CLANG_SUPPRESS_WARNING(x)
+	#define VX_CLANG_SUPPRESS_WARNING_POP
+#endif // defined(VX_COMPILER_CLANG)
 
 
-#elif defined(__GNUC__) || defined(__clang__)
-	#define VX_PACK_PUSH(n) _Pragma(VX_STRINGIFY(pack(push, n)))
-	#define VX_PACK_POP _Pragma("pack(pop)")
-#endif // defined(_MSC_VER)
+#if defined(VX_COMPILER_MSVC)
+	#define VX_PRAGMA(x) __pragma(x)
+
+	#define VX_MSVC_SUPPRESS_WARNING_PUSH(x) \
+			VX_PRAGMA(warning (push)) \
+			VX_PRAGMA(warning (disable : x))
+
+	#define VX_MSVC_SUPPRESS_WARNING(x)		VX_PRAGMA(warning (disable : x))
+
+	#define VX_MSVC_SUPPRESS_WARNING_POP		VX_PRAGMA(warning (pop))
+	#define VX_SUPPRESS_WARNING_POP		VX_MSVC_SUPPRESS_WARNING_POP		
+
+#else
+	#define VX_MSVC_SUPPRESS_WARNING_PUSH(x)
+	#define VX_MSVC_SUPPRESS_WARNING(x) 
+	#define VX_MSVC_SUPPRESS_WARNING_POP
+#endif // defined(VX_COMPILER_MSVC)
+
+#define VX_SUPPRESS_WARNINGS_PUSH \
+	VX_CLANG_SUPPRESS_WARNING_PUSH("-Wgnu-anonymous-struct") \
+	VX_CLANG_SUPPRESS_WARNING("-Wnested-anon-types") \
+	\
+	VX_MSVC_SUPPRESS_WARNING_PUSH(4201)  /// nonstandard extension: nameless struct/union
+
+
 
 
 #define VX_STACK_ALLOC(n)		alloca(n)

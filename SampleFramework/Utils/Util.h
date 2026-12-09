@@ -356,13 +356,13 @@ namespace Util
 			//};
 
 
-			vertices_data.push_back(ToVertex({p0, n0, uv0})); 
-			vertices_data.push_back(ToVertex({p2, n2, uv2}));
-			vertices_data.push_back(ToVertex({p1, n1, uv1}));
+			vertices_data.push_back(ToVertex({p0, n0, uv0, vx::Colour(1.0f, 0.0, 0.0, 1.0f) }));
+			vertices_data.push_back(ToVertex({ p2, n2, uv2, vx::Colour(1.0f, 0.0, 0.0, 1.0f) }));
+			vertices_data.push_back(ToVertex({ p1, n1, uv1, vx::Colour(1.0f, 0.0, 0.0, 1.0f) }));
 
-			vertices_data.push_back(ToVertex({p0, n0, uv0}));
-			vertices_data.push_back(ToVertex({p3, n3, uv3}));
-			vertices_data.push_back(ToVertex({p2, n2, uv2}));
+			vertices_data.push_back(ToVertex({p0, n0, uv0, vx::Colour(1.0f, 0.0, 0.0, 1.0f)}));
+			vertices_data.push_back(ToVertex({p3, n3, uv3, vx::Colour(1.0f, 0.0, 0.0, 1.0f)}));
+			vertices_data.push_back(ToVertex({p2, n2, uv2, vx::Colour(1.0f, 0.0, 0.0, 1.0f)}));
 
 			//mVBO.AddVertexData(quad, sizeof(quad));
 			triangle_count += 2;

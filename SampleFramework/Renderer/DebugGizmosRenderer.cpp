@@ -162,11 +162,11 @@ bool DebugGizmosRendererImpl::Init(ApplicationWindow* window)
 
 void DebugGizmosRendererImpl::DrawLine(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Colour& colour)
 {
-	if (!this)
-	{
-		VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
-		return;
-	}
+	//if (!this)
+	//{
+	//	VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
+	//	return;
+	//}
 
 	Line line = {
 	v0.ToFloat3(), colour,
@@ -180,11 +180,6 @@ void DebugGizmosRendererImpl::DrawLine(const vx::Vec3& v0, const vx::Vec3& v1, c
 
 void DebugGizmosRendererImpl::DrawWireTriangle(const vx::Vec3& v1, const vx::Vec3& v2, const vx::Vec3& v3, const vx::Colour& colour)
 {
-	if (!this)
-	{
-		VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
-		return;
-	}
 	DrawLine(v1, v2, colour);
 	DrawLine(v1, v3, colour);
 	DrawLine(v2, v3, colour);
@@ -192,12 +187,6 @@ void DebugGizmosRendererImpl::DrawWireTriangle(const vx::Vec3& v1, const vx::Vec
 
 void DebugGizmosRendererImpl::DrawSolidTriangle(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Vec3& v2, const vx::Colour& colour)
 {
-	if (!this)
-	{
-		VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
-		return;
-	}
-
 	vx::Float3 nor = ComputeTriangleNormals(v0, v1, v2).ToFloat3();
 	Triangle tri = {
 		{v0.ToFloat3(), nor, colour},
@@ -233,11 +222,6 @@ void DebugGizmosRendererImpl::DrawHalfWireDisc(const vx::Vec3& center, float rad
 
 void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius, float ratio, const vx::Colour col, const vx::Vec3& plane_axis_x, const vx::Vec3& plane_axis_y, int segments)
 {
-	if (!this)
-	{
-		VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
-		return;
-	}
 	float step = ratio / segments;
 	vx::Vec3 prev = center + plane_axis_x * radius;
 
@@ -273,12 +257,6 @@ void DebugGizmosRendererImpl::DrawWireDisc(const vx::Vec3& center, float radius,
 
 void DebugGizmosRendererImpl::DrawArrow(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Vec3& /*base_axis*/, float width, float height, vx::Colour col)
 {
-	if (!this)
-	{
-		VX_LOG_WARN("Failed to use debug gizmos renderer, memory error.");
-		return;
-	}
-
 	DrawArrowCone(v0, v1, width, height, width, 12, col);
 	////DrawCone(v0, v1, width, 12, col);
 	//return;
@@ -441,12 +419,12 @@ void DebugGizmosRendererImpl::DrawSphere(const vx::Vec3& center, float radius, v
 
 
 
-	for (int i = 0; i < stack_count; ++i)
+	for (size_t i = 0; i < stack_count; ++i)
 	{
-		int k1 = i * (sector_count + 1);     // beginning of current stack
-		int k2 = k1 + sector_count + 1;      // beginning of next stack
+		int k1 = int(i * (sector_count + 1));     // beginning of current stack
+		int k2 = int(k1 + sector_count + 1);      // beginning of next stack
 
-		for (int j = 0; j < sector_count; ++j, ++k1, ++k2)
+		for (size_t j = 0; j < sector_count; ++j, ++k1, ++k2)
 		{
 			vx::Vec3 v0 = vertices[k1];
 			vx::Vec3 v1 = vertices[k1 + 1];
@@ -614,7 +592,13 @@ DrawCommand* DebugGizmosRendererImpl::PushDrawCommand(DrawCommand cmd)
 
 DrawCommand* DebugGizmosRendererImpl::PushDrawCommand(vx::Mat44 proj, vx::Mat44 view, IRenderTarget* render_target)
 {
-	return PushDrawCommand({ proj, view, 0, 0, 0, 0, render_target });
+	return PushDrawCommand(
+		{ 
+			{proj, view},
+			{0, 0},
+			{0, 0},
+			render_target 
+		});
 }
 
 bool DebugGizmosRendererImpl::EndCurrentDrawCommand()
@@ -643,10 +627,10 @@ bool DebugGizmosRendererImpl::ExecuteDraw(IRenderTarget* render_target)
 {
 	DrawCommand* cmd = nullptr;
 
-	int cmd_idx = -1;
+	//int cmd_idx = -1;
 	for (auto it = mDrawCommands.begin(); it != mDrawCommands.end(); ++it)
 	{
-		cmd_idx++;
+		//cmd_idx++;
 		if (it->renderTarget == render_target)
 		{
 			cmd = it._Ptr;

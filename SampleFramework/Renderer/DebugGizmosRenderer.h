@@ -128,13 +128,13 @@ public:
 		const vx::Vec3& plane_axis_y = vx::Vec3::Up(), int segments = 48) override;
 	void DrawArrow(const vx::Vec3& v0, const vx::Vec3& v1, const vx::Vec3& base_axis, float width, float height, vx::Colour col) override;
 
-	void DrawCone(const vx::Vec3& apex, const vx::Vec3& base_center, float radius, int segments = 12, vx::Colour col = vx::Colour::sMagenta);
+	void DrawCone(const vx::Vec3& apex, const vx::Vec3& base_center, float radius, int segments = 12, vx::Colour col = vx::Colour::sMagenta) override;
 	void DrawArrowCone(const vx::Vec3& start, const vx::Vec3& end,
 		float shaft_radius, float head_height, float head_radius, 
 		int cone_segment = 12, vx::Colour col = vx::Colour::sMagenta) override;
 	/// draw a rectangle prism from corners 
-	void DrawBox(const std::array<vx::Vec3, 8>& corners, const vx::Colour& col, bool wireframe = true);
-	void DrawAABB(const vx::Vec3& min, const vx::Vec3& max, const vx::Colour& col, bool wireframe = true);
+	void DrawBox(const std::array<vx::Vec3, 8>& corners, const vx::Colour& col, bool wireframe = true) override;
+	void DrawAABB(const vx::Vec3& min, const vx::Vec3& max, const vx::Colour& col, bool wireframe = true) override;
 	void DrawAABB(const vx::AABB& aabb, const vx::Colour& col, bool wireframe = true) override;
 
 	template<size_t Sector = 8, size_t Stack = 6, bool Wireframe = false>
@@ -160,7 +160,7 @@ public:
 
 	
 	void UploadIfDirty();
-	void ExecuteDraws();
+	void ExecuteDraws() override;
 
 	bool SetShader(Shader* shader) 
 	{
@@ -178,10 +178,10 @@ public:
 
 	float GetLineWidth() const override { return mLineWidth; }
 	void SetLineWidth(float value) override {
-		if (!this){
-			VX_LOG_WARN("Failed to set debug gizmos renderer line width, memory error.");
-			return;
-		}
+		//if (!this){
+		//	VX_LOG_WARN("Failed to set debug gizmos renderer line width, memory error.");
+		//	return;
+		//}
 		mLineWidth = value;
 	}
 
@@ -288,7 +288,7 @@ private:
 
 		void Generate(GLsizei _stride, Ref<Shader> _shader);
 
-		void Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage = GL_DYNAMIC_DRAW/*, Ref<Shader> _shader = {}*/);
+		void Generate(GLsizei _stride, uint32_t vertices_count, const void* data, GLenum usage = internal::kDynDraw/* GL_DYNAMIC_DRAW*//*, Ref<Shader> _shader = {}*/);
 
 
 		void BindLayout(const GPUVertexAttribute* attrib, int attrib_count, const GPUVertexAttributeDivisor* attrib_divs, int attrib_div_count);

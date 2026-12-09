@@ -562,7 +562,8 @@ namespace vx
 	VX_INLINE float Vec4::Length() const
 	{
 #ifdef VX_SIMD_SSE
-		return _mm_cvtss_f32(_mm_sqrt_ss(_mm_dp_ps(mValue, mValue, 0xf1)));
+		//return _mm_cvtss_f32(_mm_sqrt_ss(_mm_dp_ps(mValue, mValue, 0xf1)));
+		return _mm_cvtss_f32(_mm_sqrt_ss(simd::Dot<0xf1>(mValue, mValue)));
 #else
 		float len_sq = 0.0f;
 		for (int i = 0; i < 4; ++i)
@@ -712,7 +713,7 @@ namespace vx
 
 	//template<int _X, int _Y, int _Z, int _W>
 	template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z, Axis Swizzle_W>
-	VX_INLINE [[nodiscard]] Vec4 Vec4::Swizzle() const
+	[[nodiscard]] VX_INLINE Vec4 Vec4::Swizzle() const
 	{
 #ifdef VX_SIMD_SSE
 		return _mm_shuffle_ps(mValue, mValue, _MM_SHUFFLE(static_cast<int>(Swizzle_W),

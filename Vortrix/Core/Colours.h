@@ -79,7 +79,7 @@ namespace vx
 
 	struct [[nodiscard]] Colour
 	{
-		VX_SUPPRESS_WARNING_PUSH(4201) /// nonstandard extension: nameless struct/union
+		VX_SUPPRESS_WARNINGS_PUSH
 		union {
 			uint32 value;
 			struct {

@@ -44,8 +44,8 @@ namespace vx {
 
 			const SphereShape* sphere_rhs = static_cast<const SphereShape*>(rhs);
 
-			return mDensity, sphere_rhs->mDensity &&
-				mRadius == sphere_rhs->mRadius;
+			return Approx(mDensity, sphere_rhs->mDensity) &&
+				Approx(mRadius, sphere_rhs->mRadius);
 		}
 
 	private:

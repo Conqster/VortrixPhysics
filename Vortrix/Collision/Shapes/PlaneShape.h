@@ -38,7 +38,7 @@ namespace vx {
 		static constexpr const char* GetDebugName() { return "Plane"; }
 		virtual Vec3 HalfExtents() const override { return Vec3(mHalfExtent); }
 		const Vec3 Normal() const { return mNormal; }
-		const float GetOffset() const { return mConstant; }
+		float GetOffset() const { return mConstant; }
 		virtual AABB LocalBounds() const override { return mLocalBounds; }
 
 		virtual MassProperties GetMassProperties() const override { return {}; }

@@ -399,7 +399,7 @@ namespace vx::Narrowphase {
 
 
 
-
+#pragma optimize("", off)
 	bool BoxVsPlane(const Shape* in_box, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_plane, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
 	{
 		const PlaneShape* plane = static_cast<const PlaneShape*>(in_plane);
@@ -471,7 +471,7 @@ namespace vx::Narrowphase {
 
 		return true;
 	}
-
+#pragma optimize("", on)
 
 
 
@@ -907,7 +907,7 @@ namespace vx::Narrowphase {
 		//Vec3 p_box_ws = box_tran.Transform(box_closest);
 		//Vec3 p_cap_ws = box_tran.Transform(seg_closest) - n_ws * r;
 		Vec3 p_box_ws = in_orientationA.Rotate(box_closest) + in_posA;
-		Vec3 p_cap_ws = (in_orientationA.Rotate(seg_closest) + in_posA) - n_ws * r;
+		//Vec3 p_cap_ws = (in_orientationA.Rotate(seg_closest) + in_posA) - n_ws * r;
 
 
 		o_manifold.AddPoint(
@@ -931,7 +931,7 @@ namespace vx::Narrowphase {
 			if (penetration <= 0.0f)
 				continue;
 
-			Vec3 n = (_dist > 1e-6f) ? d / _dist : n_ls;
+			//Vec3 n = (_dist > 1e-6f) ? d / _dist : n_ls;
 
 			//Vec3 nW = box_tran.Multiply3x3(seg_closest_i).Normalised();
 			Vec3 nW = in_orientationA.Rotate(seg_closest_i).Normalised();

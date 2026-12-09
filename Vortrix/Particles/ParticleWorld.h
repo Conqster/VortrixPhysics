@@ -136,7 +136,7 @@ namespace vx
 
 			IntegationType mParticleIntegationType = IntegationType::SemiImplicit;
 
-			const bool ParticleLimitReached() const;
+			bool ParticleLimitReached() const;
 		};
 	}// namespace Particles
 	

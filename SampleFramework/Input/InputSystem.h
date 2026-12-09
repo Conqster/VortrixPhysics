@@ -34,9 +34,9 @@ namespace InputSystem
 
 	private:
 		EventHandler() {}
-		bool mKeys[NUM_KEYS][NUM_ACTIONS] = {false};
+		bool mKeys[NUM_KEYS][NUM_ACTIONS] = { {false} };
 		float mMouseDt[2] = {0.0f};
-		bool mMouseMoved = false;
+		[[maybe_unused]] bool mMouseMoved = false;
 		float mScroll[2] = { 0.0f };
 
 		//utility key repeating key over frame

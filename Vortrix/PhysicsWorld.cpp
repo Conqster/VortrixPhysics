@@ -75,7 +75,7 @@ namespace vx
 	{
 		VX_ASSERT(io_world, "Physics World is null");
 
-		static float no_static_bodies = 0.0f;
+		//static float no_static_bodies = 0.0f;
 
 		bool create_capsules = true;
 		bool create_boxes = true;
@@ -361,9 +361,9 @@ namespace vx
 		mSimStep.mPhysicsStepContext = &mContext;
 		mSimStep.broadphasePair = reinterpret_cast<BroadphasePair*>(mScratchAllocator->Allocate(sizeof(BroadphasePair) * mSettings->collision.maxPairs));
 		mSimStep.broadphasePairCount = 0;
-		mSimStep.nextProcessPairIdx = { 0 };
-		mSimStep.solveVelocityNextIslandIdx = { 0 };
-		mSimStep.solvePositionNextIslandSortedIdx = { 0 };
+		mSimStep.nextProcessPairIdx = 0;
+		mSimStep.solveVelocityNextIslandIdx = 0;
+		mSimStep.solvePositionNextIslandSortedIdx = 0;
 		////////////////////////////////////
 		// Broadphase
 		////////////////////////////////////
@@ -1531,7 +1531,7 @@ namespace vx
 					}
 					else
 						c = draw_settings.staticColour;
-						break;
+					break;
 				}
 			case vx::BodyColourMode::IslandIdx:
 				{
@@ -1792,9 +1792,9 @@ namespace vx
 
 					OBB obb = OBB(body.GetShape()->LocalBounds(), q);
 
-					Vec3 axis_x = q.RotateAxisX();
-					Vec3 axis_y = q.RotateAxisY();
-					Vec3 axis_z = q.RotateAxisZ();
+					//Vec3 axis_x = q.RotateAxisX();
+					//Vec3 axis_y = q.RotateAxisY();
+					//Vec3 axis_z = q.RotateAxisZ();
 					Vec3 center = body.Position();
 
 					const auto corners = obb.ComputeCorners(center);

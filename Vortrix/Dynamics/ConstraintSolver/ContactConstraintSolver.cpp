@@ -48,7 +48,7 @@ namespace vx {
 		Vec3 potential_rel_acc = Vec3::Zero();
 
 
-		Vec3 gravity_dt = settings.gravity * settings.timeStep;
+		//Vec3 gravity_dt = settings.gravity * settings.timeStep;
 		//float gravity_dt_along_nor = gravity_dt.Dot(_normal);
 		//float gravity_dt_along_nor;
 

@@ -745,7 +745,7 @@ void Scenario::CreateInterleavedStructure(vx::BodySettings body_setting, const F
 
 	//body_setting.shape = zShape; assign body so structure creation does not set/modify shape 
 	// and support multi shared shape
-	vx::Quat oriented_axisZ = vx::Quat::FromAxisAngle(vx::Vec3::Up(), vx::DegToRad(90.0f));
+	//vx::Quat oriented_axisZ = vx::Quat::FromAxisAngle(vx::Vec3::Up(), vx::DegToRad(90.0f));
 
 	//for (int y = 0; y < layers; ++y)
 	//{

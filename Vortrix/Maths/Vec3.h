@@ -42,6 +42,7 @@ namespace vx
 		Vec3(float x, float y, float z);
 		explicit Vec3(float scalar);
 		Vec3(const Vec3& rhs) = default;
+		Vec3& operator=(const Vec3& rhs) = default;
 		Vec3(const Vec4& rhs);
 		Vec3(VType vec);
 
@@ -235,11 +236,11 @@ namespace vx
 		/// Flip this vector component sign 
 		/// @return this vector flipped
 		template<int X, int Y, int Z>
-		VX_INLINE [[nodiscard]] Vec3 FlipSign() const;
+		[[nodiscard]] VX_INLINE Vec3 FlipSign() const;
 		/// swizzle (shhuffle) components
 		//template<int X, int Y, int Z>
 		template<Axis Swizzle_X, Axis Swizzle_Y, Axis Swizzle_Z>
-		VX_INLINE [[nodiscard]] Vec3 Swizzle() const;
+		[[nodiscard]] VX_INLINE Vec3 Swizzle() const;
 
 		/// Component-wise Reciprocal
 		/// @returns a reciprocated vector of this vector (1/this)
