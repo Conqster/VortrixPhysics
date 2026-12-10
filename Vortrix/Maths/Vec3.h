@@ -22,7 +22,7 @@ namespace vx
 		* and vector operations, normalisation, dot and cross products.
 		*
 		* Layout
-		* - [x, y, z]: Cartesian components
+		* - [x, y, z]: Cartesian components
 		*
 		* in memory extends to 4 dimension (x, y, z, z)
 		*/
@@ -177,7 +177,7 @@ namespace vx
 		/// Operates on x, y, z lanes; w lane preserved
 		VX_INLINE static Vec3 Cross(const Vec3& lhs, const Vec3& rhs);
 		/// Scalar triple product (Signed Volume 6_
-		/// @return a · (b x c)
+		/// @return a dot (b x c)
 		VX_INLINE float ScalarTriple(const Vec3& b, const Vec3& c) const;
 
 		///@return the squared length (magnitude) of the vector
@@ -207,12 +207,12 @@ namespace vx
 		/// Projects this vector onto nor
 		/// assume nor is of length 1.
 		/// @param nor Normalised direction
-		/// @returns (this · nor) nor
+		/// @returns (this dot nor) nor
 		VX_INLINE Vec3 Project(const Vec3& nor) const;
 		/// Reject this vector onto nor
 		/// assume nor is of length 1.
 		/// @param nor Normalised direction
-		/// @return (this · nor) nor - this
+		/// @return (this dot nor) nor - this
 		VX_INLINE Vec3 Reject(const Vec3& nor) const;
 		/// Reflect this vector about a normal
 		/// assume nor is of length 1.

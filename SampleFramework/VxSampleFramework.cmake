@@ -2,7 +2,7 @@
 #target_compile_features(crrt_compiler_flags INTERFACE cxx_std_17) 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 file(GLOB_RECURSE VX_APP_FILES
 								${VX_SAMPLE_FRAMEWORK_DIR}/*.h
@@ -35,22 +35,29 @@ endif()
 
 add_executable(${VX_TARGET_SAMPLE_EXE} ${VX_SAMPLE_FRAMEWORK_FILES})
 
+#if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+#	#target_compile_options(${VX_TARGET_SAMPLE_EXE} PRIVATE
+#		-Wno-gnu-zero-variadic-macro-arguments
+#		-Wno-unused-parameter
+#		-Wno-invalid-offsetof
+#	)
+#endif()
+
 if(USE_IMGUI AND "${CMAKE_CXX_COMPILER_ID}" STREQUAL "Clang")
-	set_source_files_properties(${IMGUI_FILES} 
-		PROPERTIES COMPILE_OPTIONS 
-		"-Wno-nontrivial-memcall;-Wno-uninitialized-const-pointer")
+	if(MSVC)
+		set_source_files_properties(${IMGUI_FILES} 
+			PROPERTIES COMPILE_OPTIONS 
+			"-Wno-nontrivial-memcall;-Wno-uninitialized-const-pointer")
+	endif()
 	target_include_directories(${VX_TARGET_SAMPLE_EXE} 
 		SYSTEM PRIVATE ${VX_EXTERNAL_IMGUI_DIR})	
 endif()
 
 
 target_compile_options(${VX_TARGET_SAMPLE_EXE} PRIVATE ${VX_WARNING_FLAGS})
-target_compile_definitions(${VX_TARGET_SAMPLE_EXE} PUBLIC APP_ASSET_DIR="${PROJECT_SOURCE_DIR}/Assets/")
-
-# link libraries
-target_link_libraries(${VX_TARGET_SAMPLE_EXE} PRIVATE Vortrix)
-set(SAMPLE_EXT_LIBS opengl32.lib glfw3.lib glew32.lib)
-target_link_libraries(${VX_TARGET_SAMPLE_EXE} PUBLIC ${SAMPLE_EXT_LIBS})
+target_compile_definitions(${VX_TARGET_SAMPLE_EXE} PUBLIC
+		APP_ASSET_DIR="${PROJECT_SOURCE_DIR}/Assets/"
+		PROJECT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
 
 #additional include directory 
 #	project directory	
@@ -64,6 +71,50 @@ target_include_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
 												${PROJECT_SOURCE_DIR}/external/glfw/include
 												${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/include)
 												
+												
+# find OPENGL
+find_package(OpenGL REQUIRED)
+
+
+# link libraries (Vortrix OpenGL)
+target_link_libraries(${VX_TARGET_SAMPLE_EXE} PRIVATE
+	Vortrix
+	OpenGL::GL)
+	
+#Platform-specfic libs
+if(WIN32)
+	message(STATUS "[SampleFramework] Configuring Windows libraries")
+
+	target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
+							${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/x64
+							${PROJECT_SOURCE_DIR}/external/glfw/lib-vc2022)
+
+	
+	target_link_libraries(${VX_TARGET_SAMPLE_EXE} PUBLIC
+		glfw3.lib
+		glew32.lib)
+		
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	message(STATUS "[SampleFramework] Configuring Linux libraries")
+
+	target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
+							${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/lib/Release/Linux
+							${PROJECT_SOURCE_DIR}/External/glfw/lib-linux)
+
+	#find_package(glfw3 REQUIRED)
+	find_package(Threads REQUIRED)
+	
+	target_link_libraries(${VX_TARGET_SAMPLE_EXE} PUBLIC
+		glfw3 #libglfw3.a
+		GLEW
+		Threads::Threads
+		${CMAKE_DL_LIBS}
+		rt
+		m
+		) #libGLEW.a)
+
+endif()
+												
 #Linker 
 #Additional Library directory
 #	glew
@@ -74,11 +125,3 @@ target_include_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
 #	glew32.lib
 
 #could use "link_directories" 
-target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
-											${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/x64
-											${PROJECT_SOURCE_DIR}/external/glfw/lib-vc2022)
-
-					
-target_compile_definitions(${VX_TARGET_SAMPLE_EXE} PRIVATE
-					PROJECT_SOURCE_DIR="${PROJECT_SOURCE_DIR}")
-

@@ -627,13 +627,22 @@ bool DebugGizmosRendererImpl::ExecuteDraw(IRenderTarget* render_target)
 {
 	DrawCommand* cmd = nullptr;
 
-	//int cmd_idx = -1;
-	for (auto it = mDrawCommands.begin(); it != mDrawCommands.end(); ++it)
+	// //int cmd_idx = -1;
+	// for (auto it = mDrawCommands.begin(); it != mDrawCommands.end(); ++it)
+	// {
+	// 	//cmd_idx++;
+	// 	if (it->renderTarget == render_target)
+	// 	{
+	// 		cmd = it._Ptr;
+	// 		break;
+	// 	}
+	// }
+
+	for(auto& draw_command : mDrawCommands)
 	{
-		//cmd_idx++;
-		if (it->renderTarget == render_target)
+		if(draw_command.renderTarget == render_target)
 		{
-			cmd = it._Ptr;
+			cmd = &draw_command;
 			break;
 		}
 	}

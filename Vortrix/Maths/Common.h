@@ -5,6 +5,8 @@
 #pragma once
 
 #include "Vortrix/Core/Core.h"
+// this here for now 
+#include <immintrin.h>
 
 #define VX_VEC_ALIGNMENT sizeof(float) * 4
 

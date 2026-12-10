@@ -27,6 +27,23 @@
             "inherits": "base-x64",
             "generator": "Visual Studio 18 2026",
             "toolset": "ClangCL"
+        },
+
+
+        {
+            "name": "linux-base",
+            "hidden": true,
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+
+        {
+            "name": "linux-clang",
+            "inherits": "linux-base",
+            "generator": "Ninja Multi-Config",
+            "cacheVariables": {
+                "CMAKE_C_COMPILER": "clang",
+                "CMAKE_CXX_COMPILER": "clang++"
+            }
         }
 
     ]

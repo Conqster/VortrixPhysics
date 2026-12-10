@@ -58,7 +58,7 @@ namespace vx
 			mStats.nodeCount += 1;
 			mStats.leafCount += 1;
 		
-			bool tracking_leaf = TrackLeafNode(mRootID);
+			[[maybe_unused]] bool tracking_leaf = TrackLeafNode(mRootID);
 			VX_ASSERT_WARN(tracking_leaf, "Unable to track body might be a internal node");
 		}
 		else
@@ -429,7 +429,7 @@ namespace vx
 
 
 	template<typename BoundType>
-	void BVHTree<BoundType>::ComputeCollidingPairs(const PhysicsStepContext& physics_ctx, SimStep& io_sim_step)
+	void BVHTree<BoundType>::ComputeCollidingPairs([[maybe_unused]] const PhysicsStepContext& physics_ctx, SimStep& io_sim_step)
 	{
 		VX_PROFILE_FUNCTION();
 		if (mRootID == kInvalidNode) return;
@@ -1134,9 +1134,6 @@ namespace vx
 #endif // defined(VX_PROFILE_BROAD)
 
 	template class BVHTree<AABB>;
-#if  defined(VX_PROFILE_BROAD)
-	template StackString<512> BVHTree<AABB>::BVHStats::AsString() const;
-#endif // defined(VX_PROFILE_BROAD)
 } ///namespace vx
 
 

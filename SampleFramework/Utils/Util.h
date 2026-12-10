@@ -376,14 +376,14 @@ namespace Util
 		//quick random value between two value, min & max
 		static inline float Float(float min, float max)
 		{
-			return min + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (max - min)));
+			return min + static_cast<float>(rand()) / (static_cast<float>(vx::kMaxf / (max - min)));
 		}
 
 
 		//quick random value between two value, min & max
 		static inline int Int(int min, int max)
 		{
-			return min + rand() / (RAND_MAX / (max - min));
+			return min + rand() / (vx::kMaxf / (max - min));
 		}
 
 

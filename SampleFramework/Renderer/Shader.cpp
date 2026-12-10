@@ -23,7 +23,7 @@ bool Shader::Create(const std::string_view name, const std::string_view  ver, co
 	std::string geometry_code = (has_geometry_shader) ? ReadFile(geo, force_debug) : "";
 
 
-	
+
 	mID = glCreateProgram();
 
 	std::string debug_defines;
@@ -31,9 +31,11 @@ bool Shader::Create(const std::string_view name, const std::string_view  ver, co
 	{
 		bool is_render_doc = !ApplicationWindow::SupportsBindless();
 		std::string defines = "#version 430\n";
+		//std::string defines = "\n";
 		debug_defines = is_render_doc ? "#define RENDERDOC_DEBUG 1\n" : "#define RENDERDOC_DEBUG 0\n";
 		debug_defines = defines + debug_defines;
 	}
+	VX_LOG_INFO("shader defines", debug_defines);
 
 	GLuint vertex_shader = CompileShader(GL_VERTEX_SHADER, vertex_code, debug_defines);
 	GLuint frag_shader = CompileShader(GL_FRAGMENT_SHADER, fragment_code, debug_defines);
@@ -57,7 +59,7 @@ bool Shader::Create(const std::string_view name, const std::string_view  ver, co
 		VX_LOG_WARN("[ERROR VALIDATING PROGRAM {", mName, ")]: ", eLog);
 
 
-		//need to destroy shader if compiled 
+		//need to destroy shader if compiled
 		glDeleteShader(vertex_shader);
 		glDeleteShader(frag_shader);
 		if (has_geometry_shader)
@@ -135,8 +137,18 @@ std::string Shader::ReadFile(const std::string_view shader_file, bool remove_ver
 {
 	std::string content;
 	std::ifstream fileStream(shader_file.data(), std::ios::in);
+
+	std::cout << "current working directory: "
+		<< std::filesystem::current_path() << std::endl;
+
 	if (!fileStream.is_open())
 	{
+		std::cout << "path: " << shader_file << std::endl;
+		std::cout << "current working directory: "
+		<< std::filesystem::current_path() << std::endl;
+		VX_LOG_INFO(shader_file);
+		VX_LOG_INFO("path: %s", shader_file);
+		//VX_LOG_INFO("path: %s", shader_file.c_str());
 		VX_LOG_WARN("[Reading Shader File {", mName,"}]: Failed to read %s, file doesn't exist.\n", shader_file);
 		return "";
 	}
@@ -149,17 +161,19 @@ std::string Shader::ReadFile(const std::string_view shader_file, bool remove_ver
 	//}
 	//fileStream.close();
 
-	bool resolved = !remove_ver; //<-- quick, if not remove then auto resolved
+	//bool resolved = !remove_ver; //<-- quick, if not remove then auto resolved
 	while (std::getline(fileStream, line))
 	{
-		/// when to chane 
+		/// when to chane
 		/// !resolved
 		/// remove
 		/// then find
-		if (!resolved && line.find("#version") != std::string::npos)
-			resolved = true;
-		else
-			content.append(line + "\n");
+		//if (!resolved && line.find("#version") != std::string::npos)
+		if (remove_ver && line.rfind("#version", 0) == 0)
+			continue;
+		//	resolved = true;
+	//	else
+		content.append(line + "\n");
 	}
 	fileStream.close();
 
@@ -179,11 +193,24 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 	}
 	else
 	{
+
 		const char* src[] = { debug_defines.c_str(), source.c_str()};
+
+		VX_LOG_INFO("src_defines", debug_defines);
+		VX_LOG_INFO("src", source);
+		// std::istringstream stream(source);
+		// std::string line;
+		// int lineNumber = 1;
+
+		// while (std::getline(stream, line))
+		// {
+		// 	std::cout << lineNumber++ << ": " << line;
+		// }
+
 		glShaderSource(shaderid, 2, src, nullptr);
 
 	}
-	
+
 	glCompileShader(shaderid);
 
 	GLint result = 0;
@@ -208,7 +235,7 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 				break;
 			case GL_GEOMETRY_SHADER: _type = "Geometry";
 				break;
-			case GL_COMPUTE_SHADER: _type = "Compute"; 
+			case GL_COMPUTE_SHADER: _type = "Compute";
 				break;
 			default: _type = "Unknown Shader type";
 		}
@@ -216,7 +243,7 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 		//VX_WARN("[SHADER]: Couldn't create a shader {", _type, "}, ", eLog, "File source: ", src);
 		const char* debug_src = (debug_defines.empty()) ? "N/A" : debug_defines.c_str();
 		VX_LOG_WARN("[SHADER:", mName, "]: Couldn't create a shader {", _type, "}, ", eLog, "\nShader Debug Defines: \n", debug_src, "\nFile source: \n", source.c_str());
-		
+
 		exit(-1);
 	}
 

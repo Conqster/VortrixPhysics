@@ -120,7 +120,7 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 {
 	mBaseTitle = base_name;
 
-
+	glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
 	if (!glfwInit())
 	{
 		VX_LOG_ERROR("Failed to initialise GLFW!!!!!!");
@@ -142,6 +142,7 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 			win_pos_y = 0;
 		}
 		//get screen size
+#ifdef VX_PLATFORM_WINDOWS
 		int screen_width = GetSystemMetrics(SM_CXSCREEN);
 		int screen_height = GetSystemMetrics(SM_CYSCREEN);
 
@@ -153,6 +154,10 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 
 		win_pos_x = hw - win_hw;
 		win_pos_y = hh - win_hh;
+#else
+		VX_ASSERT(false);
+#endif //VX_PLATFORM_WINDOWS
+
 	}
 
 
@@ -162,9 +167,25 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 	VX_LOG_INFO("OpenGL version supported: ", (const char*)(glGetString(GL_VERSION)));
 
 	GLenum GlewInitResult = glewInit();
-	if (GlewInitResult != GLEW_OK)
+	VX_LOG_INFO("GLEW result ", (unsigned int)GlewInitResult);
+	VX_LOG_INFO("GLEW version: ", reinterpret_cast<const char*>(glewGetString(GLEW_VERSION)));
+
 	{
-		VX_LOG_ERROR("Glew Init failed, ERROR: ", glewGetErrorString(GlewInitResult));
+		int platform = glfwGetPlatform();
+		VX_LOG_INFO("GLFW platform: ", 
+		platform == GLFW_PLATFORM_WAYLAND ? "Wayland" : 
+		platform == GLFW_PLATFORM_X11 ? "X11" : "Other");
+	}
+
+	GLenum glErr = glGetError();
+	VX_LOG_INFO("OpenGL error after GLEW: ", (unsigned int)glErr);
+
+	if (GlewInitResult != GLEW_OK && GlewInitResult != 4)
+	{
+		const GLubyte* err_msg = glewGetErrorString(GlewInitResult);
+		VX_LOG_ERROR("Glew Init failed. Err Code", 
+			static_cast<unsigned int>(GlewInitResult),
+			", ERROR: ", reinterpret_cast<const char*>(err_msg));
 		glfwDestroyWindow(mWindow);
 		glfwTerminate();
 		return false;
@@ -193,6 +214,13 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 		glfwSetWindowIcon(mWindow, 1, &img);
 	}
 
+
+	if(glfwRawMouseMotionSupported())
+	{
+		VX_LOG_INFO("Disabling raw mouse motion");
+		glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
+	}
+
 	glfwSetInputMode(mWindow, GLFW_CURSOR, (mLockCursor) ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 
 	//int flags;
@@ -217,7 +245,11 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 
 void ApplicationWindow::ToggleLockCursor()
 {
-	glfwSetInputMode(mWindow, GLFW_CURSOR, (mLockCursor = !mLockCursor) ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+	mLockCursor = !mLockCursor;
+
+	glfwSetInputMode(mWindow, GLFW_CURSOR,
+		 mLockCursor ? 
+		GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
 }
 
 void ApplicationWindow::ChangeWindowTitle(const char* name)
@@ -316,6 +348,7 @@ bool ApplicationWindow::CreateDisplayWindow(const char* name, bool /*full_screen
 		return false;
 	}
 
+	VX_LOG_INFO("Successfully create window");
 
 	glfwMakeContextCurrent(mWindow);
 
@@ -327,6 +360,15 @@ bool ApplicationWindow::CreateDisplayWindow(const char* name, bool /*full_screen
 	glfwSetWindowIconifyCallback(mWindow, OnWindowMinimisedCallback);
 	glfwSetWindowUserPointer(mWindow, this);
 
+	///quick test 
+	// glfwSetWindowFocusCallback(mWindow, 
+	// 	[](GLFWwindow* win, int focused)
+	// {
+	// 	if(!focused)	
+	// 	{
+	// 		glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	// 	}
+	// });
 
 	return true;
 }

@@ -17,7 +17,7 @@ namespace vx
 		//even its float (its considered as a float point (which could be a float / double) 
 		[[nodiscard]] static inline float Float(float min = 0.0, float max = 1.0)
 		{
-			return min + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX / (max - min)));
+			return min + static_cast<float>(rand()) / (static_cast<float>(RAND_MAX) / (max - min));
 		}
 
 

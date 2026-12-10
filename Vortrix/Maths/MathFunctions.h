@@ -6,7 +6,7 @@
 
 #include "Vortrix/Core/Core.h"
 //
-//#include <cmath>
+#include <cmath>
 #include <cstdlib>
 
 namespace vx
@@ -26,7 +26,7 @@ namespace vx
 	/// Quiet NaN constant (double), explicit signaling for invalid result
 	static constexpr double kQuietNaND = std::numeric_limits<double>::quiet_NaN();
 
-	static constexpr float kMaxf = 3.402823466e+38F;
+	static constexpr float kMaxf = 3.402823466e+38F; ///check std numeric limits max
 	static constexpr double kMaxd = 1.7976931348623158e+308;
 	static constexpr int kMaxi = 2147483647;
 

@@ -7,6 +7,8 @@
 
 #include "ConstraintSolver.h"
 
+#include <atomic>
+
 #define VX_DEBUG_ISLAND
 
 namespace vx {

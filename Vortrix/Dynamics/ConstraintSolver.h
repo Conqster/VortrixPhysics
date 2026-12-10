@@ -194,7 +194,7 @@ namespace vx {
 			}
 		}
 
-		void CommitStateConstraint(Constraint** constraints, uint32 available_count)
+		void CommitStateConstraint(Constraint** constraints, [[maybe_unused]] uint32 available_count)
 		{
 			VX_PROFILE_FUNCTION();
 			for (Linear1DRow* r = mLinear1DRows, *r_end = mLinear1DRows + mLinear1DRowsCounts; r < r_end; ++r)

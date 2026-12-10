@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include "Vortrix/Core/Core.h"
 #include "Vortrix/Core/NonCopyable.h"
 
 #include <array>
@@ -234,7 +235,7 @@ enum class InputKeyCode : int
 
 //static_assert();
 
-enum class InputKeyIndex : uint16_t//vx::uint16
+enum class InputKeyIndex : vx::uint16//vx::uint16
 {
 #define X(name, code) name,
 	KEY_CODES(X)
@@ -266,16 +267,16 @@ namespace internals{
 	#undef X
 	};
 
-	static constexpr uint16_t kInvalidKeyCodeSlot = uint16_t(-1);
+	static constexpr vx::uint16 kInvalidKeyCodeSlot = vx::uint16(-1);
 	constexpr auto IKeyCodeToIndexMap = []()
 	{
-		std::array<uint16_t, 349> temp{};
+		std::array<vx::uint16, 349> temp{};
 		//temp.fill(kInvalidKeyCodeSlot);
 
 		for (auto& v : temp)
 			v = kInvalidKeyCodeSlot;
 
-#define X(name, code) temp[code] = static_cast<uint16_t>(InputKeyIndex::name);
+#define X(name, code) temp[code] = static_cast<vx::uint16>(InputKeyIndex::name);
 		KEY_CODES(X)
 #undef X
 		return temp;

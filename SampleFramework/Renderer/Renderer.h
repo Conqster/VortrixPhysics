@@ -989,7 +989,7 @@ private:
 		mInstanceShadowDepthShader = vx::MakeRef<Shader>();
 		mInstanceShadowDepthShader->Create("primitive-instance-shadowdepth-shading",
 			"Assets/shaders/InstanceShadowDepth.vert", //vertex shader
-			"Assets/shaders/shadowDepth.frag"); //fragment shader
+			"Assets/shaders/shadowDepth.frag", "", true); //fragment shader
 
 		//mGeometryShader->Bind();
 		mCameraUBO.Generate(BufferUsage::Uniform, sizeof(GizmosCameraData) + sizeof(vx::Vec4));///sizeof(vx::Float3) hack 

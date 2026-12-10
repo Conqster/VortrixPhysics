@@ -6,6 +6,8 @@
 
 #include "Vortrix/PhysicsWorldSettings.h"
 
+#include <atomic>
+
 namespace vx {
 
 	struct SimStep

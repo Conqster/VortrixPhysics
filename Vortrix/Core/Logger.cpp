@@ -6,9 +6,20 @@
 #include "StackString.h"
 
 #include <filesystem>
+#include <cstring>
 
 namespace vx
 {
+	void GetLocalTime(std::time_t t, std::tm& time_info)
+	{
+#if defined(VX_PLATFORM_WINDOWS)
+		localtime_s(&time_info, &t);
+#elif defined(VX_PLATFORM_LINUX)
+		localtime_r(&t, &time_info);
+#endif
+	}
+
+
 	Logger::Logger()
 	{
 		std::cout << "-------------------------------------------------------------\n";
@@ -31,7 +42,7 @@ namespace vx
 		{
 			std::time_t t = std::time(nullptr);
 			std::tm time_info;
-			localtime_s(&time_info, &t);
+			GetLocalTime(t, time_info);
 
 			char time_buff[16];
 			size_t count = std::strftime(time_buff, sizeof(time_buff), "%H:%M:%S", &time_info);

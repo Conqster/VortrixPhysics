@@ -9,8 +9,8 @@
 
 #define EXPAND_MACRO(x) x
 
+#define VX_DEBUG 1
 #if defined(_DEBUG)
-	#define VX_DEBUG 1
 	#define IMGUI_IMPL_OPENGL_DEBUG 1
 #endif
 
@@ -35,6 +35,10 @@
 
 #define VX_STRINGIFY(x) #x
 
+//selector when a macro takes 1 or 2 arguments
+#define VX_SELECT_2(__1, __2, TARGET_MACRO, ...) TARGET_MACRO
+#define VX_SELECT_3(__1, __2, __3, TARGET_MACRO, ...) TARGET_MACRO
+
 #ifndef VX_CONCAT_IMPL
 	#define VX_CONCAT_IMPL(a, b) a##b
 #endif // !VX_CONCAT_IMPL
@@ -42,12 +46,18 @@
 #define VX_CONCAT(a, b) VX_CONCAT_IMPL(a, b)
 #endif // !VX_CONCAT
 
-
-
-
-
 //#define VX_DEBUG_ALLOCATOR
 #define VX_DEBUG_ISLAND_SPLITTER 0
+
+
+/// Detect platform
+#if defined(_WIN32) || defined(_WIN64)
+	#define VX_PLATFORM_WINDOWS
+#elif defined(__linux__)
+	#define VX_PLATFORM_LINUX
+#endif // defined(_WIN32) || defined(_WIN64)
+
+
 
 /// Detect compiler 
 #if defined(__clang__)
@@ -58,6 +68,7 @@
 	//#pragma message("_MSC_VER is defined (MSVC compiler). Value = " VX_STRINGIFY(_MSC_VER))
 #elif defined(__GNUC__)
 	#pragma message("__GNUC__ is defined (GCC complier)")
+	#error "Unknown compiler"
 #else
 	#error "Unknown compiler"
 #endif // defined(_MSC_VER)
@@ -109,8 +120,12 @@
 	#define VX_INLINE inline
 #endif
 
-#if defined(_MSC_VER)
+#if defined(VX_COMPILER_MSVC)
 	#define VX_DEBUG_BREAK() __debugbreak()
+#elif defined(VX_COMPILER_CLANG)
+	#define VX_DEBUG_BREAK() __builtin_trap()
+#else
+	#error Unknown compiler for break trap
 #endif // defined(_MSC_VER)
 
 

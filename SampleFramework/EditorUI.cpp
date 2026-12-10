@@ -6,13 +6,17 @@
 
 #include "VxGLPlatform.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include <External/imgui/imgui.h>
 #include <External/imgui/imgui_impl_glfw.h>
 #include <External/imgui/imgui_impl_opengl3.h>
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_POP
+#endif ///defined(_MSC_VER) && defined(__clang__)
 
 #include <SampleFramework/SampleFramework.h>
 #include "Vortrix/Particles/Particle.h"

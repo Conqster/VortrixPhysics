@@ -4,6 +4,7 @@
 
 #pragma once
 
+#include "Vortrix/Core/Core.h"
 #include "Vortrix/Core/Profiler.h"
 
 #include <fstream>
@@ -12,6 +13,7 @@
 
 #include <format>
 #include <chrono>
+
 
 static void ExportProfilingDataToCSV(const std::string& file_name,
 	std::uint32_t active_threads, std::uint32_t iterations, std::uint32_t constraint_count);
@@ -105,7 +107,12 @@ private:
 		std::time_t t = std::chrono::system_clock::to_time_t(_now);
 
 		std::tm time_info{};
+		///TO-DO Jay extract tohis into a single function
+#if defined(VX_PLATFORM_WINDOWS)
 		localtime_s(&time_info, &t);
+#elif defined(VX_PLATFORM_LINUX)
+		localtime_r(&t, &time_info);
+#endif
 
 		//"Session_22-11-26_2230"
 		char buff[16] = "Session_";
@@ -115,6 +122,9 @@ private:
 	std::string mSessionName;
 };
 
+
+
+#if defined(VX_ENABLE_PROFILING)
 
 
 
@@ -440,3 +450,27 @@ static void ExportSolverLoadBalancingCSV(
 
 	csv_file.close();
 }
+
+#else
+
+
+static void ExportProfilingDataToCSV(const std::string&,
+	std::uint32_t, std::uint32_t, std::uint32_t)
+{
+
+}
+static void ExportProfilingDataToCSV(
+	const std::string&, std::uint32_t,
+	std::uint32_t, const SolverWorkloadStats&)
+{
+
+}
+
+static void ExportSolverLoadBalancingCSV(
+	const std::string&,
+	uint32, uint32,
+	const vx::VelocitySolveProfile&,
+	uint32){ }
+static void ExportSortedLoadBalancingToCSV(const std::string&, const char*, const vx::VelocitySolveProfile&, uint32){}
+
+#endif // defined(VX_ENABLE_PROFILING)

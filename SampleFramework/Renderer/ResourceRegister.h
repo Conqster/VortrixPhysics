@@ -19,7 +19,7 @@ class Texture;
 template<typename AssetType>
 class ResourceRegistry
 {
-	using Idx = uint32_t;
+	using Idx = unsigned int;
 	static constexpr Idx kInvalidIdx = 0xffffffff;
 public: 
 	static ResourceRegistry& Instance()

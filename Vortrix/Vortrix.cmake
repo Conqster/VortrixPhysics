@@ -2,7 +2,7 @@
 #target_compile_features(crrt_compiler_flags INTERFACE cxx_std_17) 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_CXX_EXTENSIONS OFF)
 
 
 #files 
@@ -25,14 +25,31 @@ endif()
 
 target_compile_options(Vortrix PRIVATE ${VX_WARNING_FLAGS})
 
+#if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+#	target_compile_options(Vortrix PRIVATE
+#		-Wno-gnu-zero-variadic-macro-arguments
+#		-Wno-unused-parameter
+#		-Wno-invalid-offsetof
+#	)
+#endif()
+
 #target instruction extension
 if(USE_AVX2)
 	message(STATUS "[Vortrix] Compiling with AVX2 hardware optimisations")
-	target_compile_options(Vortrix PRIVATE "/arch:AVX2")
+
+	if(MSVC)
+		target_compile_options(Vortrix PRIVATE /arch:AVX2)
+	elseif(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+		target_compile_options(Vortrix PRIVATE
+		-mavx2
+		-mfma) #Avx2 doesnt auto enable fma3, so this for now
+	endif()
 endif()
 
 if(USE_SSE4)
-	target_compile_options(Vortrix PUBLIC -msse4.1)
+	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang|GNU")
+		target_compile_options(Vortrix PUBLIC -msse4.1)
+	endif()
 	target_compile_definitions(Vortrix PUBLIC VX_USE_SSE4)
 endif()
 
@@ -56,7 +73,8 @@ target_include_directories(Vortrix PUBLIC ${VX_ROOT_DIR})
 
 
 # for now add trace profile to vortrix as public; making easy for easy ref		
-if(USE_TRACY_PROFILER)
+# ONLY SUPPORT WINDOWS FOR NOW, FIX LATER
+if(WIN32 AND USE_TRACY_PROFILER)
 
 	set(TRACY_ZIP_SRC "${CMAKE_CURRENT_SOURCE_DIR}/External/TracyProfiler.zip")
 	set(TRACY_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/External")

@@ -311,7 +311,9 @@ namespace vx
 	{
 		VX_ASSERT(Swizzle_X <= Axis::Y &&
 			Swizzle_Y <= Axis::Y , "Vec2 swizzle Z&W is invalid");
-		return Vec2(mFloats[Swizzle_X], mFloats[Swizzle_Y]);
+		return Vec2(
+			static_cast<float>((*this)[int(Swizzle_X)]),
+			static_cast<float>((*this)[int(Swizzle_Y)]));
 	}
 
 

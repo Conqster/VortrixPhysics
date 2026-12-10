@@ -136,12 +136,12 @@ namespace vx
 		/// Projects this vector onto nor
 		/// assume nor is of length 1.
 		/// @param nor Normalised direction
-		/// @returns (this · nor) nor
+		/// @returns (this dot nor) nor
 		VX_INLINE Vec2 Project(const Vec2& nor) const;
 		/// Reject this vector onto nor
 		/// assume nor is of length 1.
 		/// @param nor Normalised direction
-		/// @return (this · nor) nor - this
+		/// @return (this dot nor) nor - this
 		VX_INLINE Vec2 Reject(const Vec2& nor) const;
 		/// Reflect this vector about a normal
 		/// assume nor is of length 1.

@@ -6,7 +6,7 @@
 
 #include "Assertion.h"
 
-#include <windows.h> ///For void SetThreadNameVS(const char* threadName)  TASK COORD Multi threaded 
+
 #include <string> ///For  TASK COORD Multi threaded 
 
 #include "Profiler.h"
@@ -16,6 +16,54 @@
 #include "StackString.h"
 
 #include "Vortrix/Core/BitUtils.h"
+
+#if defined(VX_PLATFORM_WINDOWS)
+	#include <windows.h>
+	void SetThreadNameVS(const char* threadName)
+	{
+		const DWORD MS_VC_EXCEPTION = 0x406D1388;
+
+#pragma pack(push,8)
+		typedef struct tagTHREADNAME_INFO
+		{
+			DWORD dwType; // Must be 0x1000.
+			LPCSTR szName; // Pointer to name (in user addr space).
+			DWORD dwThreadID; // Thread ID (-1=caller thread).
+			DWORD dwFlags; // Reserved for future use, must be zero.
+		} THREADNAME_INFO;
+#pragma pack(pop)
+
+		// DWORD dwThreadID = ::GetThreadId( static_cast<HANDLE>( t.native_handle() ) );
+		//DWORD dwThreadID = ::GetThreadId(); 
+		DWORD dwThreadID = (DWORD)-1;
+
+		THREADNAME_INFO info;
+		info.dwType = 0x1000;
+		info.szName = threadName;
+		info.dwThreadID = dwThreadID;
+		info.dwFlags = 0;
+
+		__try
+		{
+			RaiseException(MS_VC_EXCEPTION, 0, sizeof(info) / sizeof(ULONG_PTR), (ULONG_PTR*)&info);
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+		}
+	}
+#elif defined(VX_PLATFORM_LINUX)
+	#include <pthread.h>
+	#include <cstdio>
+	///https://man7.org/linux/man-pages/man3/pthread_setname_np.3.html
+	void SetThreadNameVS(const char* threadName)
+	{
+		char name[16] ={};
+		std::snprintf(name, sizeof(name), "%s", threadName);
+		pthread_setname_np(pthread_self(), name);
+	}
+#endif /// defined(VX_PLATFORM_WINDOW)
+
+	
 
 namespace vx {
 
@@ -154,39 +202,6 @@ namespace vx {
 
 		mTasks.clear();
 #endif // LOCKFREE_CAS_QUEUE
-	}
-
-	void SetThreadNameVS(const char* threadName)
-	{
-		const DWORD MS_VC_EXCEPTION = 0x406D1388;
-
-#pragma pack(push,8)
-		typedef struct tagTHREADNAME_INFO
-		{
-			DWORD dwType; // Must be 0x1000.
-			LPCSTR szName; // Pointer to name (in user addr space).
-			DWORD dwThreadID; // Thread ID (-1=caller thread).
-			DWORD dwFlags; // Reserved for future use, must be zero.
-		} THREADNAME_INFO;
-#pragma pack(pop)
-
-		// DWORD dwThreadID = ::GetThreadId( static_cast<HANDLE>( t.native_handle() ) );
-		//DWORD dwThreadID = ::GetThreadId(); 
-		DWORD dwThreadID = (DWORD)-1;
-
-		THREADNAME_INFO info;
-		info.dwType = 0x1000;
-		info.szName = threadName;
-		info.dwThreadID = dwThreadID;
-		info.dwFlags = 0;
-
-		__try
-		{
-			RaiseException(MS_VC_EXCEPTION, 0, sizeof(info) / sizeof(ULONG_PTR), (ULONG_PTR*)&info);
-		}
-		__except (EXCEPTION_EXECUTE_HANDLER)
-		{
-		}
 	}
 
 	void TaskCoordinatorMt::ThreadsMainLoop(int thread_worker_idx)
@@ -849,8 +864,8 @@ namespace vx {
 		mMainThreadWaitingTask.store(false, std::memory_order_relaxed);
 		THREAD_LOG_MSG("Thread Work finished !!!!!!!\n");
 
-		const int processing = mProcessingTasks.load(std::memory_order_acquire);
-		const uint32 avail = mAvailableTaskCount.load(std::memory_order_acquire);
+		[[maybe_unused]] const int processing = mProcessingTasks.load(std::memory_order_acquire);
+		[[maybe_unused]] const uint32 avail = mAvailableTaskCount.load(std::memory_order_acquire);
 		VX_ASSERT(processing == 0, (StackString<32>("Value: ") << processing << ", avil: " << avail).Data());
 		VX_ASSERT(avail == 0, (StackString<16>("Value: ") << avail).Data());
 	}
@@ -891,8 +906,8 @@ namespace vx {
 	void TaskCoordinatorMt::TaskBuffer::Deconstruct(Task* task)
 	{
 		//check if we own address
-		const uint8_t* _addr = reinterpret_cast<const uint8_t*>(task);
-		const uint8_t* buff_addr = reinterpret_cast<const uint8_t*>(mBuffer);
+		[[maybe_unused]] const uint8_t* _addr = reinterpret_cast<const uint8_t*>(task);
+		[[maybe_unused]] const uint8_t* buff_addr = reinterpret_cast<const uint8_t*>(mBuffer);
 		VX_ASSERT(_addr >= buff_addr && _addr < buff_addr + (mMax * sizeof(BufferData)));
 
 		///actuall if the address of Task == its BufferData 

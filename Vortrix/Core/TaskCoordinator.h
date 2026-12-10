@@ -20,6 +20,8 @@
 #include <functional>
 #include <mutex>
 
+#include <atomic>
+#include <condition_variable>
 
 #define DEBUG_THREAD 0
 #define ENABLE_THREAD_LOG 0
@@ -38,7 +40,7 @@
 #define THREAD_LOG_MSG(msg)
 #endif // ENABLE_THREAD_LOG
 
-
+#include <type_traits>
 
 namespace vx {
 
@@ -75,7 +77,7 @@ namespace vx {
 		TaskCoordinator* mCoordinator = nullptr;
 		std::atomic<uint32_t> mDependencies = 0;
 	};
-
+	//static_assert(std::is_standard_layout_v<Task>);
 
 	class TaskHandle
 	{
@@ -143,8 +145,8 @@ namespace vx {
 		virtual void WaitForTasks() = 0;
 
 	protected:
-		__forceinline void ImmediateTaskProcess(TaskFunction func) const { func(); }
-		__forceinline void ImmediateTaskProcess(Task* _task) const { _task->mFunc(); }
+		VX_INLINE void ImmediateTaskProcess(TaskFunction func) const { func(); }
+		VX_INLINE void ImmediateTaskProcess(Task* _task) const { _task->mFunc(); }
 	};
 
 	class TaskCoordinatorSequential : public TaskCoordinator
@@ -232,7 +234,7 @@ namespace vx {
 #endif // USE_TASK_CONSTURCT_BUFF
 		}
 
-		__forceinline void SignalAvailableTask(size_t task_count)
+		VX_INLINE void SignalAvailableTask(size_t task_count)
 		{
 			if (task_count > 1)
 				mTaskAvailable.notify_all();
@@ -248,9 +250,9 @@ namespace vx {
 				mMainWaitFlag.notify_one();
 		}
 
-		__forceinline void SignalMainThread() { mMainWaitFlag.notify_one(); }
+		VX_INLINE void SignalMainThread() { mMainWaitFlag.notify_one(); }
 
-		__forceinline void PokeWorkers()
+		VX_INLINE void PokeWorkers()
 		{
 			mTaskAvailable.notify_all();
 			mMainWaitFlag.notify_one();
@@ -342,6 +344,7 @@ namespace vx {
 				/// so we would have to manage multiple datas
 				std::atomic<uint32_t> nextFree;
 			};
+			//static_assert(std::is_standard_layout_v<BufferData>);
 			static_assert(alignof(BufferData) == alignof(Task));
 			static_assert(offsetof(BufferData, taskData) == 0, "");
 		public:

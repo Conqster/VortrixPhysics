@@ -274,7 +274,7 @@ namespace vx {
 		Vec3 Mx = inv_eff_M.GetAxisX();
 		Vec3 My = inv_eff_M.GetAxisY();
 		Vec3 Mz = inv_eff_M.GetAxisZ();
-		const float det2 = Mx.ScalarTriple(My, Mz);
+		[[maybe_unused]] const float det2 = Mx.ScalarTriple(My, Mz);
 
 		VX_ASSERT_WARN(Approx(det, det2), "det");
 		//if (Abs(det) < kEpsilon)

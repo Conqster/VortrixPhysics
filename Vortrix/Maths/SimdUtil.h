@@ -3,9 +3,10 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
-#include "Vortrix/Core/Core.h"
+#include "Common.h"
 #include "Axis.h"
 
+#include "Vortrix/Core/Assertion.h"
 
 /// Clang implements __m128 as a native vector type 
 /// and does not expose MSVC's m128_f32 union member. 

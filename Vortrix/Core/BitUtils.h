@@ -13,7 +13,7 @@ namespace vx {
 	template<typename T>
 	inline constexpr T Bit(unsigned x)
 	{
-		constexpr uint32 k_bit_size = sizeof(T) * 8;
+		[[maybe_unused]] constexpr uint32 k_bit_size = sizeof(T) * 8;
 		VX_ASSERT(x < k_bit_size);
 		return T(1) << x;
 	}
@@ -63,8 +63,16 @@ namespace vx {
 		if (inValue == 0) //convention; all 32 bits are zero
 			return 32;
 
+#if defined(VX_PLATFORM_WINDOWS)
 		unsigned long result;
 		_BitScanForward(&result, inValue);
 		return static_cast<unsigned int>(result);
+#elif defined(VX_PLATFORM_LINUX)
+		return static_cast<unsigned int>(__builtin_ctz(inValue));
+#else
+		#error "Unknown platfomr
+#endif //defined(VX_PLATFORM_WINDOWS)
+
+
 	}
 } ///namespace vx

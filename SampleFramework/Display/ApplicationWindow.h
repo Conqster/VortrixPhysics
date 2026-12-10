@@ -71,7 +71,8 @@ public:
 	void FullScreen(bool value);
 	bool IsFullScreen() const;
 
-	using WindowResizeListener = std::function<void(uint32_t, uint32_t)>;
+	//using WindowResizeListener = std::function<void(uint32_t, uint32_t)>;
+	using WindowResizeListener = std::function<void(unsigned int, unsigned int)>;
 	void SetWindowResizeListener(const WindowResizeListener& resize_func) { mWindowResizeListener = resize_func; }
 private:
 	GLFWwindow* mWindow = nullptr;

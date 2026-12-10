@@ -23,13 +23,17 @@
 
 #include "Vortrix/Geometry/OBB.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include <External/imgui/imgui.h>
 #include <External/imgui/imgui_impl_glfw.h>
 #include <External/imgui/imgui_impl_opengl3.h>
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_POP
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include "Vortrix/Dynamics/Body/Body.h"
 
@@ -678,7 +682,12 @@ Application::Application(const ApplicationSpecification& app_spec)
 {
 	std::time_t t = std::time(nullptr);
 	std::tm time_info;
-	localtime_s(&time_info, &t);
+///TO-DO Jay extract tohis into a single function
+#if defined(VX_PLATFORM_WINDOWS)
+		localtime_s(&time_info, &t);
+#elif defined(VX_PLATFORM_LINUX)
+		localtime_r(&t, &time_info);
+#endif
 
 	//int count = std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
 
@@ -714,7 +723,6 @@ Application::Application(const ApplicationSpecification& app_spec)
 
 	if (!mWindow.Init(app_spec.name.c_str(), wind_spec, app_spec.launchFullScreen, " -" VX_BUILD_STR))
 		bFailLaunch = true;
-
 
 	TextureLoader::Free(img_data);
 
@@ -1163,7 +1171,7 @@ void Application::CapturePhysicsSubstepVelocitySolverProfile()
 
 	///Profiling
 #define VX_OUTPUT_PROFILE 1
-#if VX_OUTPUT_PROFILE
+#if defined(VX_ENABLE_PROFILING) && VX_OUTPUT_PROFILE
 
 	//constexpr vx::uint32 capture_complexity_every_physics_step = 120;
 	//const vx::uint32 physics_step = mPhysicsWorld->Context()->mStepIndex;
@@ -1375,7 +1383,7 @@ void Application::CapturePhysicsSubstepVelocitySolverProfile()
 
 
 
-#endif // VX_OUTPUT_PROFILE
+#endif // defined(VX_ENABLE_PROFILING) && VX_OUTPUT_PROFILE
 }
 
 void Application::UpdateCamera(float dt)
@@ -2805,7 +2813,7 @@ void Application::SimulationDetailOverlay()
 	auto& phy_settings = *mPhysicsWorld->Settings();
 	vx::uint32 curr_thread_count = mPhysicsWorld->GetTaskCoordinator()->MaxConcurrency();
 	ImGui::Text("Physics Max Concurrency: %d", curr_thread_count);
-	ImGui::Text("Steps: %llu", mPhysicsWorld->Context()->mStepIndex);
+	ImGui::Text("Steps: %u", (vx::uint32)mPhysicsWorld->Context()->mStepIndex);
 	ImGui::Separator();
 
 	static int freq_idx = (int)std::log2((float)mPhysicsAppSetting.Rate() / 30.0f);

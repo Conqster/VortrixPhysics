@@ -399,7 +399,6 @@ namespace vx::Narrowphase {
 
 
 
-#pragma optimize("", off)
 	bool BoxVsPlane(const Shape* in_box, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_plane, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
 	{
 		const PlaneShape* plane = static_cast<const PlaneShape*>(in_plane);
@@ -471,9 +470,6 @@ namespace vx::Narrowphase {
 
 		return true;
 	}
-#pragma optimize("", on)
-
-
 
 
 	bool BoxVsBox(const Shape* in_box_a, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_box_b, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
@@ -483,7 +479,7 @@ namespace vx::Narrowphase {
 		VX_ASSERT_WARN_RETURN(box_a && box_b, false, "either both boxes does not exist, cast failed");
 
 
-		float min_overlap = FLT_MAX; //minimum translation vector
+		float min_overlap = kMaxf;//FLT_MAX; //minimum translation vector
 		int best_axis_type = -1; //0= A face, 1= B face, 2 = edge-edge
 		int best_a = -1, best_b = -1;
 

@@ -75,14 +75,23 @@ namespace vx
 #define VX_ASSERT_INTERNAL_WARN_NO_MSG(expr) VX_ASSERT_IMPL(expr, nullptr, 1)
 
 
-//selector when a macro takes 1 or 2 arguments
-#define VX_SELECT_2(__1, __2, TARGET_MACRO, ...) TARGET_MACRO
-//selector when a macro takes 2 or 3 arguments
-#define VX_SELECT_3(__1, __2, __3, TARGET_MACRO, ...) TARGET_MACRO
 
+#define VX_ASSERT(...) \
+	EXPAND_MACRO( \
+		VX_SELECT_2(__VA_ARGS__, \
+			VX_ASSERT_INTERNAL_WITH_MSG, \
+			VX_ASSERT_INTERNAL_NO_MSG, \
+			unused \
+		)(__VA_ARGS__) \
+	)
 
-#define VX_ASSERT(...) EXPAND_MACRO(VX_SELECT_2(__VA_ARGS__, VX_ASSERT_INTERNAL_WITH_MSG, VX_ASSERT_INTERNAL_NO_MSG)(__VA_ARGS__) )
-#define VX_ASSERT_WARN(...) EXPAND_MACRO(VX_SELECT_2(__VA_ARGS__, VX_ASSERT_INTERNAL_WARN_WITH_MSG, VX_ASSERT_INTERNAL_WARN_NO_MSG)(__VA_ARGS__) )
+#define VX_ASSERT_WARN(...) \
+ 	EXPAND_MACRO( \
+		VX_SELECT_2(__VA_ARGS__, \
+			VX_ASSERT_INTERNAL_WARN_WITH_MSG, \
+			VX_ASSERT_INTERNAL_WARN_NO_MSG, \
+			unused \
+		)(__VA_ARGS__) )
 
 
 
@@ -104,12 +113,9 @@ namespace vx
 
 #define VX_ASSERT(...)	((void)0)
 #define VX_ASSERT_WARN(...)	((void)0)
-inline void VxSetAssertFailedFunctionHandler(VxAssertFailedFunction handler) {}
+inline void VxSetAssertFailedFunctionHandler(VxAssertFailedFunction /*handler*/) {}
 
-//selector when a macro takes 1 or 2 arguments
-#define VX_SELECT_2(__1, __2, TARGET_MACRO, ...) TARGET_MACRO
-#define VX_SELECT_3(__1, __2, __3, TARGET_MACRO, ...) TARGET_MACRO
-
+/*
 //#define VX_ASSERT_RET_IMPL(expr, msg, ...) \
 //	do { if(!(expr)) { \
 //			return __VA_ARGS__; \
@@ -117,6 +123,8 @@ inline void VxSetAssertFailedFunctionHandler(VxAssertFailedFunction handler) {}
 
 //#define VX_ASSERT_RET_IMPL(expr, msg, ...) \
 //			return __VA_ARGS__ \
+
+*/
 
 #define VX_ASSERT_RET_IMPL(expr, msg, ...) \
 

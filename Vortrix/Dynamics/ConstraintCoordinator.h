@@ -37,7 +37,7 @@ namespace vx {
 		template<typename T>
 		void CreateT(const T* constraint_Ts, uint32 count)
 		{
-			constexpr uint32 dyn_stack_allo_limit = 64;
+			[[maybe_unused]] constexpr uint32 dyn_stack_allo_limit = 64;
 			//uint32 _count = Min(count, dyn_stack_allo_limit);
 
 			VX_ASSERT(count < dyn_stack_allo_limit);
@@ -61,7 +61,7 @@ namespace vx {
 		Constraints mConstraints;
 
 		uint32 mTotalPredicted1DRow = 0;
-		uint32 mTotalPredicted3DRow = 0;
+		[[maybe_unused]] uint32 mTotalPredicted3DRow = 0;
 	};
 
 } //namespace vx

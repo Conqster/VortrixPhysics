@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+#include <stdio.h>
 #include "Application.h"
 
 #include <SampleFramework/SampleFramework.h>
@@ -79,7 +80,7 @@ int main(int argc, char** argv)
 			const char* info = arg + 11;
 			int x, y;
 			//if (sscanf(info, "%d,%d", &x, &y) == 2)
-			if (sscanf_s(info, "%d,%d", &x, &y) == 2)
+			if (std::sscanf(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowSize[0] = x;
 				app_spec.windowSize[1] = y;
@@ -95,7 +96,7 @@ int main(int argc, char** argv)
 			//parse window size
 			const char* info = arg + 10;
 			int x, y;
-			if (sscanf_s(info, "%d,%d", &x, &y) == 2)
+			if (std::sscanf(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowPos[0] = x;
 				app_spec.windowPos[1] = y;

@@ -20,11 +20,11 @@ namespace vx {
 	VX_INLINE void* AlignedAllocate(size_t size, size_t alignment)
 	{
 		///static_assert(size > 0 && alignment > 0);
-#ifdef  _WIN32
+#ifdef  VX_PLATFORM_WINDOWS
 		return _aligned_malloc(size, alignment);
 #else
-		return std::aligned_alloc(align, size);
-#endif //  _WIN32
+		return std::aligned_alloc(alignment, size);
+#endif //  VX_PLATFORM_WINDOWS
 
 	}
 	VX_INLINE void Deallocate(void* block)
@@ -33,11 +33,11 @@ namespace vx {
 	}
 	VX_INLINE void AlignedDeallocate(void* block)
 	{
-#ifdef  _WIN32
+#ifdef  VX_PLATFORM_WINDOWS
 		_aligned_free(block);
 #else
 		free(block);
-#endif //  _WIN32
+#endif //  VX_PLATFORM_WINDOWS
 	}
 
 } //namespace vx

@@ -66,7 +66,6 @@ namespace vx
 	}
 
 
-#pragma optimize("", off)
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::ComputeCollidingPair(const PhysicsStepContext& physics_ctx, SimStep& io_sim_step)
 	{
@@ -110,7 +109,6 @@ namespace vx
 
 		mLastStep = static_cast<uint32>(physics_ctx.mStepIndex);
 	}
-#pragma optimize("", off)
 
 	template<typename BoundType>
 	void BVHBroadphase<BoundType>::DebugDraw(DebugGizmosRenderer* debug_renderer, const DrawSettings& settings)

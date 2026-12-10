@@ -10,7 +10,7 @@
 	#define NOMINMAX
 	#include <windows.h>
 #else
-#error "Unsupported polatform"
+//#error "Unsupported polatform"
 #endif //_WIN32
 
 #include <GL/glew.h>

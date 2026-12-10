@@ -6,7 +6,15 @@
 
 #define VX_GPU_DEBUG_DEPRECATED 1
 //TODO(Conqster): later use a physcis core logger
-#define ASSERT(x) if(!(x)) __debugbreak();
+
+#if defined(__clang__)
+	#define ASSERT(x) if(!(x)) __builtin_trap();
+#elif defined(_MSC_VER)
+	#define ASSERT(x) if(!(x)) __debugbreak();
+#else
+	#error Unknown compiler for break trap
+#endif // defined(__clang__)
+
 #if VX_GPU_DEBUG_DEPRECATED
 #define GLCall(x) \
 	do { \

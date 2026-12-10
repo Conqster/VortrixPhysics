@@ -22,7 +22,9 @@ struct PrimitiveInstance
   mat4 invMatrix;
   vec4 colour;
 #if RENDERDOC_DEBUG
-  sampler2D texHandle;
+  //sampler2D texHandle;
+  uint dummy0;
+  uint dummy1;
 #else
   uint64_t texHandle;
  #endif

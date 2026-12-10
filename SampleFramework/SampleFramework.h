@@ -7,7 +7,9 @@
 #include "Vortrix/Vortrix.h"
 
 //enforce std::min and max over windows
-#include <windows.h>
+#ifdef _WIN32
+    #include <windows.h>
+#endif // _WIN32
 #undef min
 #undef max
 

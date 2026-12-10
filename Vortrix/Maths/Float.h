@@ -93,13 +93,13 @@ namespace vx
 
 		float& operator[](unsigned int i)
 		{
-			_ASSERT(i < 4);
+			VX_ASSERT(i < 4);
 			return (&x)[i];
 		}
 
 		const float& operator[](unsigned int i) const
 		{
-			_ASSERT(i < 4);
+			VX_ASSERT(i < 4);
 			return (&x)[i];
 		}
 

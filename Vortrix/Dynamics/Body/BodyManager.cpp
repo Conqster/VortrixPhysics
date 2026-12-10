@@ -99,7 +99,7 @@ namespace vx
 		body.ComputeWorldSpaceBoundsInternal();
 
 		BodyID id = AddBody(body);
-		bool success = id.IsValid();
+		[[maybe_unused]] bool success = id.IsValid();
 
 		/// TO-DO: might want to check, if old slot 
 		/// is available

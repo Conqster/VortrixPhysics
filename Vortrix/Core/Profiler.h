@@ -8,7 +8,7 @@
 
 
 #if VX_PROFILING
-#define VX_ENABLE_PROFILING
+//#define VX_ENABLE_PROFILING
 #endif // VX_PROFILING
 
 
@@ -406,10 +406,6 @@ namespace vx
 			inline static bool sAllowConsoleLog = true;
 		}; //TimeTaken struct
 
-
-		//#define CORE_FUNCTION_NAME __FUNCTION__
-		//argument scope name, 2nd arg memory address (float) to write scope duration
-	#define VX_SELECT_2(arg1, arg2, TARGET_MACRO, ...) TARGET_MACRO
 	
 	#define VX_PROFILER_FUNCTION_NO_PARAM(name, mode) \
 		Profiler::TimeTaken VX_CONCAT(scope_time_, __LINE__)(name, mode)
@@ -435,23 +431,26 @@ namespace vx
 		#define VX_MARK_NEW_FRAME
 		
 		#define VX_PROFILE_SCOPE(name, ...) \
-			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
+			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM, unused) \
 			(name, Profiler::ProfileMode::Deterministic, __VA_ARGS__) 
+
+		//#define VX_PROFILE_FUNCTION(...) \
+		//	Profiler::TimeTaken VX_CONCAT(scope_time_, __LINE__)(__func__, __VA_ARGS__, Profiler::ProfileMode::Deterministic)
 		
-		
+		//#define VX_PROFILE_FUNCTION(...) ((void)0)
 		#define VX_PROFILE_FUNCTION(...) \
-			EXPAND_MACRO(VX_SELECT_2(__FUNCTION__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-			(__FUNCTION__, Profiler::ProfileMode::Deterministic, __VA_ARGS__) )
+			EXPAND_MACRO(VX_SELECT_2(__func__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM, unused) \
+			(__func__, Profiler::ProfileMode::Deterministic, ##__VA_ARGS__) )
 		
 		
 		
 		#define VX_VARIABLE_PROFILE_SCOPE(name, ...) \
-			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
+			VX_SELECT_2(name, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM, unused) \
 				(name, Profiler::ProfileMode::VariableRate, __VA_ARGS__)
 		
 		#define VX_VARIABLE_PROFILE_FUNCTION(...) \
-			EXPAND_MACRO(VX_SELECT_2(__FUNCTION__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM) \
-				(__FUNCTION__, Profiler::ProfileMode::VariableRate, __VA_ARGS__) )
+			EXPAND_MACRO(VX_SELECT_2(__func__, VX_PROFILER_FUNCTION_NO_PARAM, VX_PROFILER_FUNCTION_WITH_PARAM, unused) \
+				(__func__, Profiler::ProfileMode::VariableRate, __VA_ARGS__) )
 	
 	#endif // VX_USE_TRACY
 	

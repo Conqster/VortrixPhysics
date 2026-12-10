@@ -3,6 +3,9 @@
 // SPDX-License-Identifier: MIT
 
 #pragma once
+
+#include "Vortrix/Core/Assertion.h"
+
 #include "Vortrix/Dynamics/Body/Body.h"
 #include "Vortrix/Visuals/Renderers.h"
 

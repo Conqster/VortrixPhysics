@@ -1256,7 +1256,7 @@ namespace vx
 					{
 
 
-						const uint32 total_constraint = physics_ctx->mPhysicsWorld->mConstraintCoordinator.ConstraintCount();
+						[[maybe_unused]] const uint32 total_constraint = physics_ctx->mPhysicsWorld->mConstraintCoordinator.ConstraintCount();
 
 						float slop = physics_ctx->mPhysicsWorld->mSettings->solver.positionCorrectionSlop;
 						float baumgarte = physics_ctx->mPhysicsWorld->mSettings->solver.baumgarte;

@@ -14,11 +14,15 @@
 
 #include "SampleFramework/Camera.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include "External/imgui/imgui.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_POP
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include "Vortrix/Dynamics/Constraints/PointConstraint.h"
 

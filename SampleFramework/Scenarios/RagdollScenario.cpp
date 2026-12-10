@@ -5,11 +5,15 @@
 #include "RagdollScenario.h"
 #include "Vortrix/PhysicsWorld.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_PUSH("-Wnontrivial-memcall")
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include "External/imgui/imgui.h"
 
+#if defined(_MSC_VER) && defined(__clang__)
 VX_CLANG_SUPPRESS_WARNING_POP
+#endif //defined(_MSC_VER) && defined(__clang__)
 
 #include "Vortrix/Dynamics/RagdollBuilder.h"
 
@@ -81,7 +85,8 @@ void RagdollScenario::PostPhysicsStep(float dt)
 void RagdollScenario::OnUI()
 {
 	//using namespace vx::Profiler;
-	vx::Profiler::TimeTaken scope_time(__FUNCTION__, vx::Profiler::ProfileMode::VariableRate);
+	//vx::Profiler::TimeTaken scope_time(__FUNCTION__, vx::Profiler::ProfileMode::VariableRate);
+	VX_VARIABLE_PROFILE_FUNCTION();
 	Scenario::OnUI();
 
 	if (mPhysicsWorld == nullptr)

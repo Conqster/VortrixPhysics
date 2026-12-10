@@ -24,6 +24,7 @@ struct Has_ToChar < T, std::void_t<
 //struct Is_Stack_String<StackString<N>> : std::true_type{};
 
 #include "Vortrix/Maths/Vec3.h"
+#include <cstring>
 
 namespace vx {
 

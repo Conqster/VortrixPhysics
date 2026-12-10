@@ -77,8 +77,8 @@ namespace vx {
 
 
 		using Iterator = typename MapType::iterator;
-		_NODISCARD Iterator begin() noexcept { return mMap.begin(); }
-		_NODISCARD Iterator end() noexcept { return mMap.end(); }
+		[[nodiscard]] Iterator begin() noexcept { return mMap.begin(); }
+		[[nodiscard]] Iterator end() noexcept { return mMap.end(); }
 
 		template<class... Args>
 		VX_INLINE Entry Create(const _Key& _key, /*uint64 key_hash, */ Args&&... args)

@@ -305,7 +305,7 @@ namespace vx {
 		{
 			if (mSolverBodyIndexIslands[i].IsValid())
 			{
-				const SolverBody& solver_body = constraint_solver.GetSolverBody(mSolverBodyIndexIslands[i]);
+				[[maybe_unused]] const SolverBody& solver_body = constraint_solver.GetSolverBody(mSolverBodyIndexIslands[i]);
 				VX_ASSERT(solver_body.bodyID == mBodyIDIslands[i], "solver body index body id validation failed");
 			}
 		}
@@ -405,7 +405,7 @@ namespace vx {
 		}
 		///DEBUG
 		/// ensure that all slots when updated and written into 
-		for (const auto& slot : written_slot)
+		for ([[maybe_unused]] const auto& slot : written_slot)
 			VX_ASSERT(slot != 0u);
 		///DEBUG
 		//if (mConstraintIndicesIslands[mMaxBodies] != 0xDEADBEEF)
@@ -1172,7 +1172,7 @@ namespace vx {
 
 			//uint32 new_bin = mCurrBin.load(std::memory_order_relaxed);
 			uint64 new_bin_next = mCurrBinNext.load(std::memory_order_relaxed);
-			uint32 new_bin = IslandSplitBins::GetCurrBin(new_bin_next);
+			[[maybe_unused]] uint32 new_bin = IslandSplitBins::GetCurrBin(new_bin_next);
 			VX_ASSERT(new_bin < mNumActiveBins || new_bin == kMaxBin);
 			VX_ASSERT(mBins[new_bin].TotalConstraintCount() > 0);
 		}
@@ -1463,7 +1463,7 @@ namespace vx {
 		///Validate 
 		for (uint32 i = 0; i < kMaxBin + 1; ++i)
 		{
-			for (auto& constraint_idx : mTempConstraintIndicesBins[i])
+			for ([[maybe_unused]] auto& constraint_idx : mTempConstraintIndicesBins[i])
 				VX_ASSERT(constraint_idx < contact_coord->NumContactConstraints());
 
 			//for (auto& constraint_idx : split_bins.mNonConstraintIndicesBins[i])
@@ -1675,7 +1675,7 @@ namespace vx {
 				VX_LOG_DEBUG("=====================================");
 				VX_LOG_DEBUG("Failed to Validate Splitting of island: ", island_idx);
 
-				for (const auto& info : mValidateInfo)
+				for ([[maybe_unused]] const auto& info : mValidateInfo)
 					VX_LOG_DEBUG("Solver Body: ", ((info.data & 0xffff0000) >> 16), ", Constraint: ", (info.data & 0x0000ffff));
 				VX_LOG_DEBUG("=====================================");
 			}
@@ -1724,7 +1724,6 @@ namespace vx {
 		scratch_allocator->Free(non_contact_non_parallel_buff, sizeof(uint32)* non_contact_constraint_count);
 		scratch_allocator->Free(temp_non_parallel_buff, sizeof(uint32)* contact_constraint_count);
 	}
-#pragma optimize("",on)
 
 	unsigned int IslandCoordinator::Splitter::SplitParticipatingBodies(uint32 body_active_idxA, uint32 body_active_idxB)
 	{

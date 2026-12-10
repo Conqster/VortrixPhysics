@@ -13,13 +13,14 @@ namespace vx {
 
 	class BodyManager;
 	struct SimStep;
+	class ContactConstraintSolver;
 
 	class NarrowphaseQuery
 	{
 	public:
 
 		NarrowphaseQuery();
-
+ 
 		const CollisionResolutionStat& Stats() const { return mStats; }
 
 		bool ProcessPairAndTrySetupContactConstraint(const Body* a, const Body* b, ContactConstraintSolver& contact_solver, SimStep* io_step);

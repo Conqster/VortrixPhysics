@@ -42,13 +42,18 @@ else()
 	message(STATUS "BUILD_SHARED_LIBS is off by default compiling as LIB")
 endif()
 
-if(MSVC)
-	set(CMAKE_CONFIGURATION_TYPES "Debug;Development;Release;Distribution;ReleaseASan" CACHE STRING "" FORCE)
+set(CMAKE_CONFIGURATION_TYPES "Debug;Development;Release;Distribution;ReleaseASan" CACHE STRING "" FORCE)
 	
-
-	#/EHsc for std::vector
+if(MSVC)
+	
 	#Base flags
-	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /MP /nologo /Zc:inline /fp:except- /Gm- /GR- /EHsc")
+	set(VX_GLOBAL_FLAGS "/Zc:__cplusplus /MP /nologo /Zc:inline /fp:except- /Gm-")
+	
+	# RTTI
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /GR-")
+	
+	# Enable exceptions
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /EHsc")
 	
 	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zc:sizedDealloc")
 	if("${CMAKE_CXX_COMPILER_ID}" STREQUAL "MSVC")
@@ -59,20 +64,6 @@ if(MSVC)
 		set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /fp:precise")
 	endif()
 	
-	#if(GENERATE_DEBUG_SYMBOLS)
-	#	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /Zi")
-	#endif()
-	
-	#if (NOT CPP_EXCEPTIONS_ENABLED)
-		# Remove any existing compiler flag that enables exceptions
-	#	string(REPLACE "/EHsc" "" VX_GLOBAL_FLAGS ${CMAKE_CXX_FLAGS})
-
-		# Disable warning about STL and compiler-generated types using noexcept when exceptions are disabled
-	#	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /wd4577")
-	#else()
-		# Enable exceptions
-	#	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} /EHsc")
-	#endif()
 	
 	#common optimisation block
 	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} /O2 /Oi /Ot")
@@ -110,18 +101,72 @@ if(MSVC)
 			$<$<OR:$<CONFIG:DEBUG>,$<CONFIG:Development>>:/WX>
 			)
 	endif()
+	
+else()
+
+
+	#Base flags
+	set(VX_GLOBAL_FLAGS "-fno-math-errno")
+	
+	# Enable RTTI
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} -fno-rtti")
+	
+	# Enable exceptions
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} -fexceptions")
+	
+	#Enable warnings
+	set(VX_GLOBAL_FLAGS "${VX_GLOBAL_FLAGS} -Wall -Werror")
+	
+	set(PHYSICS_OPTS "${VX_GLOBAL_FLAGS} -O2")
+	
+	set(CMAKE_CXX_FLAGS_DEBUG 
+		"-g -O0 -fno-omit-frame-pointer" 
+		CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_DEBUG "-g" CACHE STRING "" FORCE)	 
+	
+	#Development (Release speed + uProf/VTune profiling)
+	set(CMAKE_CXX_FLAGS_DEVELOPMENT 
+		"${PHYSICS_OPTS} -g -fno-omit-frame-pointer"
+		CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_DEVELOPMENT "-g" CACHE STRING "" FORCE)
+	
+	#Release Speed with no symbol but some profiling benchmarking support
+	set(CMAKE_CXX_FLAGS_RELEASE 
+		"${PHYSICS_OPTS} -DNDEBUG -ffunction-sections -fdata-sections -flto" 
+		CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto -Wl, --gc-sections" CACHE STRING "" FORCE)
+		
+	#Distribution with Link Time Code Gen
+	set(CMAKE_CXX_FLAGS_DISTRIBUTION 
+		"${PHYSICS_OPTS} -DNDEBUG -ffunction-section -fdata-sections -flto" 
+		CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_DISTRIBUTION "-flto -Wl, --gc-sections" CACHE STRING "" FORCE)
+	
+	#Release Speed with no symbol but some profiling benchmarking support
+	set(CMAKE_CXX_FLAGS_RELEASEASAN 
+		"${PHYSICS_OPTS} /fsanitize=address -fno-omit-frame-pointer" 
+		CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_RELEASEASAN  "-fsanitize=address" CACHE STRING "" FORCE)
+	
+	#Warnings 
+	if(ENABLE_ALL_WARNINGS)
+		set(VX_WARNING_FLAGS
+			-Wall
+			-Wextra
+			-Wpedantic
+			-Werror
+			
+			-Wno-gnu-zero-variadic-macro-arguments
+			-Wno-unused-parameter
+			-Wno-invalid-offsetof
+		)
+	endif()
+	
 endif()
 
 
 set(VX_ROOT_DIR ${CMAKE_SOURCE_DIR})
 
-# Vortrix Library 
-include(${VX_ROOT_DIR}/Vortrix/Vortrix.cmake)
-
-# Sample framework executable
-set(VX_TARGET_SAMPLE_EXE VortrixPhysicsSample)
-set(VX_SAMPLE_FRAMEWORK_DIR ${VX_ROOT_DIR}/SampleFramework)
-include(${VX_SAMPLE_FRAMEWORK_DIR}/VxSampleFramework.cmake)
 
 # shared between Vortrix library & sample framework
 add_compile_definitions(
@@ -135,13 +180,22 @@ add_compile_definitions(
 	VX_BUILD_NAME="$<CONFIG>"
 	
 	#string print outputs DEBUG; DEV, REL etc
-	$<$<CONFIG:Debug>:VX_BUILD_STR="DEBUG">
-	$<$<CONFIG:Development>:VX_BUILD_STR="DEV">
-	$<$<CONFIG:Release>:VX_BUILD_STR="REL">
-	$<$<CONFIG:Distribution>:VX_BUILD_STR="DIST">
-	$<$<CONFIG:ReleaseASan>:VX_BUILD_STR="REL_ASAN">
-	)
+	$<$<CONFIG:Debug>:VX_BUILD_STR=\"DEBUG\">
+	$<$<CONFIG:Development>:VX_BUILD_STR=\"DEV\">
+	$<$<CONFIG:Release>:VX_BUILD_STR=\"REL\">
+	$<$<CONFIG:Distribution>:VX_BUILD_STR=\"DIST\">
+	$<$<CONFIG:ReleaseASan>:VX_BUILD_STR=\"REL_ASAN\">
+)
 	
+
+
+# Vortrix Library 
+include(${VX_ROOT_DIR}/Vortrix/Vortrix.cmake)
+
+# Sample framework executable
+set(VX_TARGET_SAMPLE_EXE VortrixPhysicsSample)
+set(VX_SAMPLE_FRAMEWORK_DIR ${VX_ROOT_DIR}/SampleFramework)
+include(${VX_SAMPLE_FRAMEWORK_DIR}/VxSampleFramework.cmake)
 
 
 set_target_properties(${VX_TARGET_SAMPLE_EXE} PROPERTIES 
@@ -159,33 +213,60 @@ set_property(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} PROPERTY VS_STARTUP_PROJECT $
 #	xcopy /y /d "$(SolutionDir)external\glew\glew-2.1.0\bin\Release\x64\*.dll" "$(OutDir)"
 
 
+if(UNIX)
+	set_target_properties(${VX_TARGET_SAMPLE_EXE} PROPERTIES
+		BUILD_RPATH "$ORIGIN"
+		INSTALL_RPATH "$ORIGIN"
+	)
+endif()
+
+
+# FIX THIS LATER - FOR LINUX
 get_filename_component(MSVC_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
 set(ASAN_DLL "${MSVC_DIR}/clang_rt.asan_dynamic-x86_64.dll")
 
 #copy require data to output directory
+#Assets deployment
 add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
 	#Assets 
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 	"${PROJECT_SOURCE_DIR}/Assets/"
 	"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>/Assets"
 	
+	COMMENT "Depolying Assets to output directory"
+)
+
+# SHARED LIBARIES
+#Windows dlls
+if(WIN32)
+	add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
+		#dlls
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
+		"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>"
 	
-	#dlls
-	COMMAND ${CMAKE_COMMAND} -E copy_if_different
-	"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
-	"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>"
 	
 	
+		#copy Asan dll
+		COMMAND 
+		$<$<CONFIG:ReleaseASan>:${CMAKE_COMMAND}>
+		$<$<CONFIG:ReleaseASan>:-E>
+		$<$<CONFIG:ReleaseASan>:copy_if_different>
+		$<$<CONFIG:ReleaseASan>:${ASAN_DLL}>
+		$<$<CONFIG:ReleaseASan>:$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>>
 	
-	#copy Asan dll
-	COMMAND 
-	$<$<CONFIG:ReleaseASan>:${CMAKE_COMMAND}>
-	$<$<CONFIG:ReleaseASan>:-E>
-	$<$<CONFIG:ReleaseASan>:copy_if_different>
-	$<$<CONFIG:ReleaseASan>:${ASAN_DLL}>
-	$<$<CONFIG:ReleaseASan>:$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>>
-	
-	COMMENT "Depolying Assets and DLLs to output directory"
+		COMMENT "Depolying DLLs to output directory"
 	)
 
-
+# Linux .so (shared objects)	
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+	add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
+		#dlls
+		COMMAND ${CMAKE_COMMAND} -E copy_if_different
+		"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/lib/Release/Linux/libGLEW.so"
+		"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>"
+	
+		# NEED TO SUPPORT ADDRESS FOR LINUX LATER
+		COMMENT "Depolying shared objects to output directory"
+	)
+endif()

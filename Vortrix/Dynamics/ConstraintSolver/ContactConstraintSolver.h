@@ -26,9 +26,9 @@
 
 #include "Vortrix/Dynamics/Body/BodyID.h"
 
+#include <cstring>
 
-
-
+#include <atomic>
 
 namespace vx {
 
@@ -620,7 +620,7 @@ namespace vx {
 			}
 		}
 
-		static void WriteBackImplusesManifoldCache(const uint32* constraint_indices, uint32 indices_count, ContactConstraint* contact_constraints, size_t total_count)
+		static void WriteBackImplusesManifoldCache(const uint32* constraint_indices, uint32 indices_count, ContactConstraint* contact_constraints, [[maybe_unused]] size_t total_count)
 		{
 			for (const uint32* idx = constraint_indices, *idx_end = constraint_indices + indices_count; idx < idx_end; ++idx)
 			{
