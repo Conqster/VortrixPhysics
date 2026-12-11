@@ -35,7 +35,6 @@ bool Shader::Create(const std::string_view name, const std::string_view  ver, co
 		debug_defines = is_render_doc ? "#define RENDERDOC_DEBUG 1\n" : "#define RENDERDOC_DEBUG 0\n";
 		debug_defines = defines + debug_defines;
 	}
-	VX_LOG_INFO("shader defines", debug_defines);
 
 	GLuint vertex_shader = CompileShader(GL_VERTEX_SHADER, vertex_code, debug_defines);
 	GLuint frag_shader = CompileShader(GL_FRAGMENT_SHADER, fragment_code, debug_defines);
@@ -138,17 +137,9 @@ std::string Shader::ReadFile(const std::string_view shader_file, bool remove_ver
 	std::string content;
 	std::ifstream fileStream(shader_file.data(), std::ios::in);
 
-	std::cout << "current working directory: "
-		<< std::filesystem::current_path() << std::endl;
 
 	if (!fileStream.is_open())
 	{
-		std::cout << "path: " << shader_file << std::endl;
-		std::cout << "current working directory: "
-		<< std::filesystem::current_path() << std::endl;
-		VX_LOG_INFO(shader_file);
-		VX_LOG_INFO("path: %s", shader_file);
-		//VX_LOG_INFO("path: %s", shader_file.c_str());
 		VX_LOG_WARN("[Reading Shader File {", mName,"}]: Failed to read %s, file doesn't exist.\n", shader_file);
 		return "";
 	}
@@ -181,7 +172,6 @@ std::string Shader::ReadFile(const std::string_view shader_file, bool remove_ver
 }
 
 
-
 unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source, const std::string& debug_defines)
 {
 	GLuint shaderid = glCreateShader(shader_type);
@@ -196,16 +186,6 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 
 		const char* src[] = { debug_defines.c_str(), source.c_str()};
 
-		VX_LOG_INFO("src_defines", debug_defines);
-		VX_LOG_INFO("src", source);
-		// std::istringstream stream(source);
-		// std::string line;
-		// int lineNumber = 1;
-
-		// while (std::getline(stream, line))
-		// {
-		// 	std::cout << lineNumber++ << ": " << line;
-		// }
 
 		glShaderSource(shaderid, 2, src, nullptr);
 

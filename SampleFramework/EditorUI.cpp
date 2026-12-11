@@ -297,50 +297,50 @@ void EditorUI::Initialise(GLFWwindow* glfw_win)
 	///COLOUR SCHEME
 	ImVec4* colours = style->Colors;
 
-	colours[ImGuiCol_WindowBg] = ImVec4(0.11f, 0.11f, 0.141f, 0.95);
+	colours[ImGuiCol_WindowBg] = ImVec4(0.11f, 0.11f, 0.141f, 0.95f);
 
-	colours[ImGuiCol_Border] = ImVec4(0.0, 0.0, 0.0, 0.55);
+	colours[ImGuiCol_Border] = ImVec4(0.0f, 0.0f, 0.0f, 0.55f);
 
 	colours[ImGuiCol_FrameBg] = ImVec4(0.140f, 0.140f, 0.19f, 1.000f);
-	colours[ImGuiCol_FrameBgHovered] = ImVec4(.2, 0.2, 0.24, 1.000f);
-	colours[ImGuiCol_FrameBgActive] = ImVec4(.2, 0.28, 0.38, 1.0f);
+	colours[ImGuiCol_FrameBgHovered] = ImVec4(.2f, 0.2f, 0.24f, 1.000f);
+	colours[ImGuiCol_FrameBgActive] = ImVec4(.2f, 0.28f, 0.38f, 1.0f);
 
-	colours[ImGuiCol_CheckMark] = ImVec4(0.3, 0.75, 0.8, 1.0);
+	colours[ImGuiCol_CheckMark] = ImVec4(0.3f, 0.75f, 0.8f, 1.0f);
 
 	colours[ImGuiCol_Button] = ImVec4(0.22f, 0.23f, 0.30f, 1.0f);
 	colours[ImGuiCol_ButtonHovered] = ImVec4(0.28f, 0.3f, 0.34f, 1.0f);
-	colours[ImGuiCol_ButtonActive] = ImVec4(0.0, 0.302f, 0.349f, 0.4f);
+	colours[ImGuiCol_ButtonActive] = ImVec4(0.0f, 0.302f, 0.349f, 0.4f);
 
 
 	//colours[ImGuiCol_Header] = ImVec4(0.0, 0.3, 0.35, 0.4);
-	colours[ImGuiCol_Header] = ImVec4(0.24, 0.25, 0.35, 0.4);
-	colours[ImGuiCol_HeaderHovered] = ImVec4(.3, .32, .45, .8);
-	colours[ImGuiCol_HeaderActive] = ImVec4(.28, .38, .52, 1.0);
+	colours[ImGuiCol_Header] = ImVec4(0.24f, 0.25f, 0.35f, 0.4f);
+	colours[ImGuiCol_HeaderHovered] = ImVec4(.3f, .32f, .45f, .8f);
+	colours[ImGuiCol_HeaderActive] = ImVec4(.28f, .38f, .52f, 1.0f);
 
 
 	//colours[ImGuiCol_Tab] = ImVec4(0.0, 0.302, 0.349, 0.4);
-	colours[ImGuiCol_Tab] = ImVec4(0.16, .17, .2, 1.);
+	colours[ImGuiCol_Tab] = ImVec4(0.16f, .17f, .2f, 1.f);
 	//colours[ImGuiCol_TabHovered] = ImVec4(0.251, 0.702, 0.702, 1.0);
-	colours[ImGuiCol_TabHovered] = ImVec4(.24, .26, .3, 1.0);
+	colours[ImGuiCol_TabHovered] = ImVec4(.24f, .26f, .3f, 1.0f);
 	//colours[ImGuiCol_TabActive] = ImVec4(0.1, .42, 0.48, 1.0);
-	colours[ImGuiCol_TabActive] = ImVec4(.102, .42, .478, 1.0);
+	colours[ImGuiCol_TabActive] = ImVec4(.102f, .42f, .478f, 1.0f);
 
 
-	colours[ImGuiCol_SeparatorHovered] = ImVec4(0.25, 0.48, 0.62, 0.78);
-	colours[ImGuiCol_SeparatorActive] = ImVec4(0.25, 0.48, 0.62, 1.0);
+	colours[ImGuiCol_SeparatorHovered] = ImVec4(0.25f, 0.48f, 0.62f, 0.78f);
+	colours[ImGuiCol_SeparatorActive] = ImVec4(0.25f, 0.48f, 0.62f, 1.0f);
 
-	colours[ImGuiCol_ResizeGrip] = ImVec4(0.25, 0.48, 0.62, 0.2);
-	colours[ImGuiCol_ResizeGripHovered] = ImVec4(0.25, 0.48, 0.62, 0.67);
-	colours[ImGuiCol_ResizeGripActive] = ImVec4(0.25, 0.48, 0.62, 0.95);
+	colours[ImGuiCol_ResizeGrip] = ImVec4(0.25f, 0.48f, 0.62f, 0.2f);
+	colours[ImGuiCol_ResizeGripHovered] = ImVec4(0.25f, 0.48f, 0.62f, 0.67f);
+	colours[ImGuiCol_ResizeGripActive] = ImVec4(0.25f, 0.48f, 0.62f, 0.95f);
 
-	colours[ImGuiCol_SliderGrab] = ImVec4(.102, .42, .478, 1.0);
-	colours[ImGuiCol_SliderGrabActive] = ImVec4(0.302, .749, 0.8, 1.0);
+	colours[ImGuiCol_SliderGrab] = ImVec4(.102f, .42f, .478f, 1.0f);
+	colours[ImGuiCol_SliderGrabActive] = ImVec4(0.302f, .749f, 0.8f, 1.0f);
 
-	colours[ImGuiCol_TitleBg] = ImVec4(0.11f, 0.11f, 0.141f, 0.95);
-	colours[ImGuiCol_TitleBgActive] = ImVec4(0.12f, 0.16f, 0.20f, 0.95);
-	colours[ImGuiCol_TitleBgCollapsed] = ImVec4(0.11f, 0.11f, 0.141f, 0.95);
+	colours[ImGuiCol_TitleBg] = ImVec4(0.11f, 0.11f, 0.141f, 0.95f);
+	colours[ImGuiCol_TitleBgActive] = ImVec4(0.12f, 0.16f, 0.20f, 0.95f);
+	colours[ImGuiCol_TitleBgCollapsed] = ImVec4(0.11f, 0.11f, 0.141f, 0.95f);
 
-	colours[ImGuiCol_NavHighlight] = ImVec4(0.3, 0.75, 0.8, 1.0);
+	colours[ImGuiCol_NavHighlight] = ImVec4(0.3f, 0.75f, 0.8f, 1.0f);
 
 	
 }

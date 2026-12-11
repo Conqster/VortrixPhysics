@@ -298,7 +298,7 @@ void Scenario::MouseCastRay(bool physics_simulated)
 		t_dist = hit.fraction * ray_length;
 
 		mDebugGizmos->DrawAACross(point, GetBasisAxisColourArray().data(), 3, 0.2f);
-		mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05, 0.1, 0.05, 3, vx::Colour::sCyan);
+		mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sCyan);
 	}
 
 	mDebugGizmos->DrawLine(ray_cast.origin, ray_end_point, ray_colour);

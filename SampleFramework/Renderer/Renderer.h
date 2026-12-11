@@ -986,6 +986,7 @@ private:
 			"Assets/shaders/debug/TriangleBatchInstance.vert", //vertex shader
 			"Assets/shaders/debug/TriangleBatchInstance.frag", "", true); //fragment shader
 
+
 		mInstanceShadowDepthShader = vx::MakeRef<Shader>();
 		mInstanceShadowDepthShader->Create("primitive-instance-shadowdepth-shading",
 			"Assets/shaders/InstanceShadowDepth.vert", //vertex shader

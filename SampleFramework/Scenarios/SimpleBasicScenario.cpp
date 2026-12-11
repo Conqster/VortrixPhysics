@@ -24,7 +24,7 @@ void SimpleBasicScenario::Init(vx::PhysicsWorld* i_world)
 
 	if (mAppCamera)
 	{
-		vx::Vec3 pos = vx::Vec3(1.59, 11.24f, 21.51f);
+		vx::Vec3 pos = vx::Vec3(1.59f, 11.24f, 21.51f);
 		vx::Vec3 fwd = vx::Vec3(0.02f, -0.21f, -0.98f);
 		vx::Vec3 up = vx::Vec3(0.00f, 0.98f, -0.21f);
 		Camera::State cam_state = Camera::State(pos, fwd, up);

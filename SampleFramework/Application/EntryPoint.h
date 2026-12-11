@@ -9,6 +9,13 @@
 #include <SampleFramework/SampleFramework.h>
 
 
+#ifdef _MSC_VER
+	#define SSCANF(buff, format, ...) sscanf_s(buff, format, __VA_ARGS__)
+#else
+	#define SSCANF(buff, format, ...) std::sscanf(buff, format, __VA_ARGS__)
+#endif // _MSC_VER
+
+
 [[maybe_unused]] static void CustomAssertHandler(const char* expr, const char* message,
 	const unsigned int /*lvl*/, const char* file, unsigned int line, const char* func)
 {
@@ -79,8 +86,8 @@ int main(int argc, char** argv)
 			//parse window size
 			const char* info = arg + 11;
 			int x, y;
-			//if (sscanf(info, "%d,%d", &x, &y) == 2)
-			if (std::sscanf(info, "%d,%d", &x, &y) == 2)
+
+			if (SSCANF(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowSize[0] = x;
 				app_spec.windowSize[1] = y;
@@ -96,7 +103,7 @@ int main(int argc, char** argv)
 			//parse window size
 			const char* info = arg + 10;
 			int x, y;
-			if (std::sscanf(info, "%d,%d", &x, &y) == 2)
+			if (SSCANF(info, "%d,%d", &x, &y) == 2)
 			{
 				app_spec.windowPos[0] = x;
 				app_spec.windowPos[1] = y;

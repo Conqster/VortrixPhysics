@@ -117,15 +117,15 @@ namespace vx {
 			{
 				settings.debug_renderer->DrawArrowCone(p,
 					p + _normal,
-					0.05f, 0.1, 0.05f, 3, Colour::sGreen);
+					0.05f, 0.1f, 0.05f, 3, Colour::sGreen);
 
 				settings.debug_renderer->DrawArrowCone(p,
 					p + tangent_axis[1],
-					0.05f, 0.1, 0.05f, 3, Colour::sBlue);
+					0.05f, 0.1f, 0.05f, 3, Colour::sBlue);
 
 				settings.debug_renderer->DrawArrowCone(p,
 					p + tangent_axis[0],
-					0.05f, 0.1, 0.05f, 3, Colour::sRed);
+					0.05f, 0.1f, 0.05f, 3, Colour::sRed);
 			}
 #endif // VX_DEBUG_DRAW
 
@@ -1003,15 +1003,15 @@ auto draw_contact_manifold = [&](const ContactConstraint& constraint) {
 
 			debug_renderer->DrawArrowCone(p,
 				p + (normal * scale),
-				0.05f, 0.1, 0.05f, 3, Colour::sGreen);
+				0.05f, 0.1f, 0.05f, 3, Colour::sGreen);
 
 			debug_renderer->DrawArrowCone(p,
 				p + (t0 * scale),
-				0.05f, 0.1, 0.05f, 3, Colour::sBlue);
+				0.05f, 0.1f, 0.05f, 3, Colour::sBlue);
 
 			debug_renderer->DrawArrowCone(p,
 				p + (t1 * scale),
-				0.05f, 0.1, 0.05f, 3, Colour::sRed);
+				0.05f, 0.1f, 0.05f, 3, Colour::sRed);
 		}
 
 
@@ -1524,7 +1524,7 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 		Vec3 n = constraint.Normal();
 
-		float correction_limit = 0.01;
+		float correction_limit = 0.01f;
 		{
 			float limitA = dyn_a ?
 				bodyA->GetShape()->HalfExtents().MinComponent() * limit_scale : kMaxf;
@@ -1914,15 +1914,15 @@ for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 
 				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (normal * scale),
-					0.05f, 0.1, 0.05f, 3, Colour::sGreen);
+					0.05f, 0.1f, 0.05f, 3, Colour::sGreen);
 
 				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (t0 * scale),
-						0.05f, 0.1, 0.05f, 3, Colour::sBlue);
+						0.05f, 0.1f, 0.05f, 3, Colour::sBlue);
 
 				mConstraintAxesSettings.debug_renderer->DrawArrowCone(p,
 					p + (t1 * scale),
-					0.05f, 0.1, 0.05f, 3, Colour::sRed);
+					0.05f, 0.1f, 0.05f, 3, Colour::sRed);
 			}
 		}
 

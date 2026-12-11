@@ -328,7 +328,7 @@ namespace vx
 		BVHStats mStats;
 #endif //#if defined(VX_PROFILE_BROAD)
 
-		float mLeafNodeMargin = 0.2;
+		float mLeafNodeMargin = 0.2f;
 		
 		UpdateNode mUpdateTreeCondition = UpdateNode::Normal;
 		UpdateNode mPrevUpdateTreeCondition = UpdateNode::Normal;

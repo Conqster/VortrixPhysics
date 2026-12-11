@@ -15,9 +15,9 @@ void BoxStackScenario::Init(vx::PhysicsWorld* i_world)
 
 	if (mAppCamera)
 	{
-		vx::Vec3 pos = vx::Vec3(-14.65, 12.30, -17.44);
-		vx::Vec3 fwd = vx::Vec3(0.72, -0.32, 0.62);
-		vx::Vec3 up = vx::Vec3(0.25, 0.95, 0.21);
+		vx::Vec3 pos = vx::Vec3(-14.65f, 12.30f, -17.44f);
+		vx::Vec3 fwd = vx::Vec3(0.72f, -0.32f, 0.62f);
+		vx::Vec3 up = vx::Vec3(0.25f, 0.95f, 0.21f);
 		Camera::State cam_state = Camera::State(pos, fwd, up);
 		mAppCamera->SetState(cam_state);
 	}

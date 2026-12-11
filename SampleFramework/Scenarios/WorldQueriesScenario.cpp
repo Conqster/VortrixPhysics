@@ -102,7 +102,7 @@ void WorldQueriesScenario::CastRayClosest()
 			mDebugGizmos->DrawAABB(body.GetAABBWorld(), vx::Colour::sDeepTeal);
 
 			mDebugGizmos->DrawAACross(point, GetBasisAxisColourArray().data(), 3, 0.2f);
-			mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05, 0.1, 0.05, 3, vx::Colour::sCyan);
+			mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sCyan);
 		}
 
 
@@ -162,7 +162,7 @@ void WorldQueriesScenario::CastRayAll()
 			vx::Body body = mPhysicsWorld->GetBodyManager().GetBody(last_hit.body);
 			mDebugGizmos->DrawAABB(body.GetAABBWorld(), vx::Colour::sGreen);
 			mDebugGizmos->DrawAACross(ray_end_point, GetBasisAxisColourArray().data(), 3, 0.2f);
-			mDebugGizmos->DrawArrowCone(ray_end_point, ray_end_point + last_hit.normal, 0.05, 0.1, 0.05, 3, vx::Colour::sCyan);
+			mDebugGizmos->DrawArrowCone(ray_end_point, ray_end_point + last_hit.normal, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sCyan);
 
 			//first
 			//vx::RaycastHit hit = processor.Hits()[0];
@@ -172,7 +172,7 @@ void WorldQueriesScenario::CastRayAll()
 
 			vx::Vec3 point = mExperimentRay.PointAlongRay(hit.fraction);
 			mDebugGizmos->DrawAACross(point, GetBasisAxisColourArray().data(), 3, 0.2f);
-			mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05, 0.1, 0.05, 3, vx::Colour::sCyan);
+			mDebugGizmos->DrawArrowCone(point, point + hit.normal, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sCyan);
 
 	
 			for (vx::uint32 i = 1; i < result.hitCount-1; ++i)
@@ -185,7 +185,7 @@ void WorldQueriesScenario::CastRayAll()
 
 				vx::Vec3 _point = mExperimentRay.PointAlongRay(_hit.fraction);
 				mDebugGizmos->DrawAACross(_point, GetBasisAxisColourArray().data(), 3, 0.2f);
-				mDebugGizmos->DrawArrowCone(_point, _point + _hit.normal, 0.05, 0.1, 0.05, 3, vx::Colour::sCyan);
+				mDebugGizmos->DrawArrowCone(_point, _point + _hit.normal, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sCyan);
 			}
 		}
 		mDebugGizmos->DrawLine(mExperimentRay.origin, ray_end_point, ray_colour);

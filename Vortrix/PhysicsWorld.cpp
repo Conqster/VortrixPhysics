@@ -1683,7 +1683,7 @@ namespace vx
 
 
 				//draw contact normal 
-				debug_renderer->DrawArrowCone(manifold_center, manifold_center + vx::Vec3::LoadFloat3Raw(box_box_sat.contactNormal) * 2, 0.05, 0.1, 0.05, 3, vx::Colour::sYellow);
+				debug_renderer->DrawArrowCone(manifold_center, manifold_center + vx::Vec3::LoadFloat3Raw(box_box_sat.contactNormal) * 2, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sYellow);
 
 
 				///draw all generated points
@@ -1701,7 +1701,7 @@ namespace vx
 						vx::Vec3 eA1 = vx::Vec3::LoadFloat3Raw(box_box_sat.edgeA1);
 
 						dir = (eA1 - eA0).Normalised();
-						debug_renderer->DrawArrowCone(eA0, eA0 + dir * 2.0f, 0.05, 0.1, 0.05, 3, vx::Colour::sTurquoise);
+						debug_renderer->DrawArrowCone(eA0, eA0 + dir * 2.0f, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sTurquoise);
 					}
 
 
@@ -1710,11 +1710,11 @@ namespace vx
 					vx::Vec3 eB1 = vx::Vec3::LoadFloat3Raw(box_box_sat.edgeB1);
 
 					dir = (eB1 - eB0).Normalised();
-					debug_renderer->DrawArrowCone(eB0, eB0 + dir * 2.0f, 0.05, 0.1, 0.05, 3, vx::Colour::sDeepTeal);
+					debug_renderer->DrawArrowCone(eB0, eB0 + dir * 2.0f, 0.05f, 0.1f, 0.05f, 3, vx::Colour::sDeepTeal);
 
 
-					debug_renderer->DrawWireSphereDiscs(vx::Vec3::LoadFloat3Raw(box_box_sat.edgeCenter0), 0.1, Colour::sYellow);
-					debug_renderer->DrawWireSphereDiscs(vx::Vec3::LoadFloat3Raw(box_box_sat.edgeCenter1), 0.1, Colour::sYellow);
+					debug_renderer->DrawWireSphereDiscs(vx::Vec3::LoadFloat3Raw(box_box_sat.edgeCenter0), 0.1f, Colour::sYellow);
+					debug_renderer->DrawWireSphereDiscs(vx::Vec3::LoadFloat3Raw(box_box_sat.edgeCenter1), 0.1f, Colour::sYellow);
 					
 				}
 

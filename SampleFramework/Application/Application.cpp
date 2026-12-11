@@ -988,6 +988,10 @@ void Application::Run()
 		}
 
 
+		OnRenderer();
+
+
+
 		/// Physics Reset
 		if (mPhysicsDebugState.triggerReset)
 			ResetWorld(mPhysicsDebugState.triggerReset);
@@ -1002,7 +1006,6 @@ void Application::Run()
 		//	VX_LOG_DEBUG("Sim Time:", mMaxAttainedFrameDeltaTime, "ms");
 		//}
 
-		OnRenderer();
 
 		//========== UI ==========/
 		if (mPhysicsUIPanels.enable)
@@ -1832,7 +1835,7 @@ void Application::OnRenderer()
 				float half_length = 1.5f;
 				vx::Vec3 v0 = draw_pos - mSimSelectedBody.mForceDir * half_length;
 				vx::Vec3 v1 = draw_pos + mSimSelectedBody.mForceDir * half_length;
-				mDebugGizmos->DrawArrowCone(v0, v1, 0.25, 0.7, 0.25, 4, vx::Colour::sBlue);
+				mDebugGizmos->DrawArrowCone(v0, v1, 0.25f, 0.7f, 0.25f, 4, vx::Colour::sBlue);
 			}
 
 
@@ -3095,7 +3098,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 				EditorUI::ScopePushItemWidth width(EditorUI::kSliderWidth);
 				EditorUI::Combo("Physics Text Alignment", mPhysicsRenderSettings.textAlignment, kTextAlignmentModelNames);
 			}
-			EditorUI::SliderFloat("Physics Text Scale", &mPhysicsRenderSettings.textScale, 0.0001, 0.1f, "%.5f");
+			EditorUI::SliderFloat("Physics Text Scale", &mPhysicsRenderSettings.textScale, 0.0001f, 0.1f, "%.5f");
 			ImGui::Checkbox("Physics Use Dynamic Scale", &mPhysicsRenderSettings.useTestDynamicScale);
 			float debug_gizmos_width = mDebugGizmos->GetLineWidth();
 			if (EditorUI::SliderFloat("Debug Gizmos Width", &debug_gizmos_width, 0.01f, 4.0f))
@@ -3121,7 +3124,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 			if (!p_shadow_data->HasOriginQuery())
 				ImGui::DragFloat3("View Origin", &p_shadow_data->origin[0], 0.1f);
 			else
-				ImGui::TextColored(ImVec4(0.1f, 0.8f, 0.2, 1.0f), "Dynamic Origin, try modifing offset instead");
+				ImGui::TextColored(ImVec4(0.1f, 0.8f, 0.2f, 1.0f), "Dynamic Origin, try modifing offset instead");
 			ImGui::TreePop();
 		}
 

@@ -49,7 +49,7 @@ void RestitutionScenario::Init(vx::PhysicsWorld* i_world)
 	/// 
 	if (mAppCamera)
 	{
-		vx::Vec3 pos = vx::Vec3(-21.48, 10.84f, 13.58f);
+		vx::Vec3 pos = vx::Vec3(-21.48f, 10.84f, 13.58f);
 		vx::Vec3 fwd = vx::Vec3(0.76f, -0.31f, -0.57f);
 		vx::Vec3 up = vx::Vec3(0.25f, 0.95f, -0.19f);
 		Camera::State cam_state = Camera::State(pos, fwd, up);

@@ -120,13 +120,16 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 {
 	mBaseTitle = base_name;
 
+#if defined(VX_PLATFORM_LINUX)
 	glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+#endif // defined(VX_PLATFORM_LINUX)
+
 	if (!glfwInit())
 	{
 		VX_LOG_ERROR("Failed to initialise GLFW!!!!!!");
 		return false;
 	}
-
+	 
 
 	mWindowWidth = win_spec.windowSize[0];
 	mWindowHeight = win_spec.windowSize[1];

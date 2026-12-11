@@ -72,7 +72,7 @@ void main()
 	vec3 base_colour = fs_in.colour.rgb;
 
 #if !RENDERDOC_DEBUG
-	sampler2D tex = sampler2D(fs_in.texHandle);
+	sampler2D tex = sampler2D(uvec2(fs_in.texHandle));
 	base_colour *= texture(tex, fs_in.uv).rgb;
 #else
 	base_colour *= texture(uFallback, fs_in.uv).rgb;

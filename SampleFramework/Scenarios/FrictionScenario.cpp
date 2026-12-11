@@ -88,7 +88,7 @@ void FrictionScenario22_5::Init(vx::PhysicsWorld* i_world)
 	/// 
 	if (mAppCamera)
 	{
-		vx::Vec3 pos = vx::Vec3(-10.46, 32.76f, 72.77f);
+		vx::Vec3 pos = vx::Vec3(-10.46f, 32.76f, 72.77f);
 		vx::Vec3 fwd = vx::Vec3(0.65f, -0.34f, -0.68f);
 		vx::Vec3 up = vx::Vec3(0.23f, 0.94f, -0.25f);
 		Camera::State cam_state = Camera::State(pos, fwd, up);
@@ -105,7 +105,7 @@ void FrictionScenario45::Init(vx::PhysicsWorld* i_world)
 	/// 
 	if (mAppCamera)
 	{
-		vx::Vec3 pos = vx::Vec3(-10.46, 32.76f, 72.77f);
+		vx::Vec3 pos = vx::Vec3(-10.46f, 32.76f, 72.77f);
 		vx::Vec3 fwd = vx::Vec3(0.74f, -0.313f, -0.66f);
 		vx::Vec3 up = vx::Vec3(0.09f, 0.99f, -0.09f);
 		Camera::State cam_state = Camera::State(pos, fwd, up);

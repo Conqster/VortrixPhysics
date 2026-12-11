@@ -383,7 +383,7 @@ namespace Util
 		//quick random value between two value, min & max
 		static inline int Int(int min, int max)
 		{
-			return min + rand() / (vx::kMaxf / (max - min));
+			return min + rand() / (vx::kMaxi / (max - min));
 		}
 
 

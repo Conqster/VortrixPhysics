@@ -20,7 +20,7 @@ namespace vx
 	/// Default epsilon for float comparison
 	static constexpr float kEpsilon = 1e-6f;
 	/// Default epsilon for double comparison
-	static constexpr float kEpsilonD = 1e-12;
+	static constexpr double kEpsilonD = 1e-12;
 	/// Quiet NaN constant (float), explicit signaling for invalid result
 	static constexpr float kQuietNaN = std::numeric_limits<float>::quiet_NaN();
 	/// Quiet NaN constant (double), explicit signaling for invalid result

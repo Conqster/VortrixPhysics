@@ -36,7 +36,7 @@ void PendulumScenario::Init(vx::PhysicsWorld* i_world)
     if (mAppCamera)
     {
         Camera::State cam_state(
-            vx::Vec3(-1.62f, 19.30, 29.27f),
+            vx::Vec3(-1.62f, 19.30f, 29.27f),
             vx::Vec3(0.17f, -0.27f, -0.95f),
             vx::Vec3(0.05f, 0.96f, -0.27f)
         );
