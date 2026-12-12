@@ -398,7 +398,6 @@ namespace vx::Narrowphase {
 	}
 
 
-
 	bool BoxVsPlane(const Shape* in_box, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_plane, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
 	{
 		const PlaneShape* plane = static_cast<const PlaneShape*>(in_plane);
@@ -408,7 +407,10 @@ namespace vx::Narrowphase {
 		const Mat44 plane_transform = Mat44::RotationTranslation(in_orientationB, in_posB);
 
 		const Vec3 plane_n = plane->Normal().Normalised();
-		const Vec3& world_nor = plane_transform.Multiply3x3(plane_n).Normalise();
+		/// world nor is passed into function, creating a dangling ref whidh
+		/// would not be local to functions local scope 
+		/// creating potential dangling variable ref
+		const Vec3 world_nor = plane_transform.Multiply3x3(plane_n).Normalise();
 
 		/// d is the constant offset the plane in its space
 		/// of the plane has transform and been transformed 
@@ -451,6 +453,7 @@ namespace vx::Narrowphase {
 
 
 
+
 		/// TO-DO: this is just a hack; this is a serious bug 
 		/// we should have an overlap and generate no points
 		///		 
@@ -470,7 +473,6 @@ namespace vx::Narrowphase {
 
 		return true;
 	}
-
 
 	bool BoxVsBox(const Shape* in_box_a, const Vec3& in_posA, const Quat& in_orientationA, const Shape* in_box_b, const Vec3& in_posB, const Quat& in_orientationB, ContactManifold& o_manifold)
 	{

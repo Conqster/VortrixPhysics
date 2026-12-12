@@ -24,7 +24,7 @@ public:
 	void OnUI() override;
 
 private: 
-	vx::DistanceConstraint* mTrackCapsuleSphereRope;
+	//vx::DistanceConstraint* mTrackCapsuleSphereRope;
 	//std::vector<DistanceConstraint> mNotInPipelineJoints;
 
 	void ConstaintPanel(vx::DistanceConstraint&);

@@ -176,7 +176,7 @@ namespace vx::Geometry {
 
 	VX_INLINE bool RayAABB(const Vec3& origin, const Vec3& inv_dir,
 		const Vec3& bounds_min, const Vec3& bounds_max,
-		Float3& axis_min)
+		Vec3& o_axis_min)
 	{
 		//simd 
 		Vec3 t1 = (bounds_min - origin) * inv_dir;
@@ -188,7 +188,7 @@ namespace vx::Geometry {
 		float t_min = t_mins.MaxComponent();
 		float t_max = t_maxs.MinComponent();
 
-		t_mins.Store(axis_min);
+		o_axis_min = t_mins;
 
 		if (t_max <0 || t_min>t_max)
 			return false;

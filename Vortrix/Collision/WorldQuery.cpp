@@ -168,17 +168,17 @@ namespace vx {
 	{
 		const BoxShape* box = static_cast<const BoxShape*>(shape);
 
-		Float3 axis_min;
-
 		Vec3 inv_disp = local_cast.invDisplacement;
 
 		Vec3 _min = box->LocalBounds().mMin;
 		Vec3 _max = box->LocalBounds().mMax;
+
+		Vec3 axis_min;
 		if (Geometry::RayAABB(local_cast.origin, inv_disp, _min, _max, axis_min))
 		{
-			Vec3 _mins = Vec3::LoadFloat3Raw(axis_min);
-			hit.fraction = _mins.MaxComponent();
-			Axis axis = _mins.MaxAxis();
+			//Vec3 _mins = Vec3::LoadFloat3Raw(axis_min);
+			hit.fraction = axis_min.MaxComponent();
+			Axis axis = axis_min.MaxAxis();
 			Vec3 nor = Vec3::Zero();
 			nor[int(axis)] = (inv_disp[int(axis)] < 0.0f) ? 1.0f : -1.0f;
 			hit.normal = nor;

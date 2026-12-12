@@ -12,6 +12,9 @@ namespace vx{
 
 	ConstraintCoordinator::~ConstraintCoordinator()
 	{
+		///To=Dos: (Jay), constraint corrdinator need to track internal allocated 
+		///constraint, because freeing constraints owned by other system, (or for instance scenario) 
+		/// thecould cause double free attempts, memory validation, etc
 		for (auto& c : mConstraints)
 			delete c; //<-- fix this
 	}

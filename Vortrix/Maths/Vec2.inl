@@ -7,6 +7,7 @@
 #include "MathFunctions.h"
 
 #include "Vortrix/Core/Assertion.h"
+#include <cstring>
 
 namespace vx
 {

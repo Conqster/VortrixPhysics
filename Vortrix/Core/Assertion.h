@@ -81,7 +81,6 @@ namespace vx
 		VX_SELECT_2(__VA_ARGS__, \
 			VX_ASSERT_INTERNAL_WITH_MSG, \
 			VX_ASSERT_INTERNAL_NO_MSG, \
-			unused \
 		)(__VA_ARGS__) \
 	)
 

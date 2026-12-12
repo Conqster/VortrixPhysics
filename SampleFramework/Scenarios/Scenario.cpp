@@ -328,7 +328,6 @@ void Scenario::Init(vx::PhysicsWorld* i_world)
 
 void Scenario::OnClose()
 {
-	mPhysicsWorld = nullptr;
 
 	if (mPhysicsWorld && mMouseDragConstraint)
 	{
@@ -339,6 +338,8 @@ void Scenario::OnClose()
 	mHasMouseConstraint = false;
 
 	mMouseHoveringBody = vx::BodyID();
+	mBody = vx::BodyID();
+	mMouseDragBody = nullptr;
 
 	mRagdollBodies.clear();
 	mRagdollConstraints.clear();
@@ -347,6 +348,8 @@ void Scenario::OnClose()
 	//mRagdollBuilder = nullptr;
 
 	mRagdollBuilder.reset();
+
+	mPhysicsWorld = nullptr;
 }
 
 void Scenario::PostPhysicsStep(float /*dt*/)

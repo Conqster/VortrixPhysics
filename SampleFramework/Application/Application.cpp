@@ -721,7 +721,8 @@ Application::Application(const ApplicationSpecification& app_spec)
 		wind_spec.iconPixel = (unsigned char*)img_data.pixels;
 	}
 
-	if (!mWindow.Init(app_spec.name.c_str(), wind_spec, app_spec.launchFullScreen, " -" VX_BUILD_STR))
+
+	if (!mWindow.Init(app_spec.name.c_str(), wind_spec, app_spec.launchFullScreen, GetBuildInfoString().c_str()))
 		bFailLaunch = true;
 
 	TextureLoader::Free(img_data);
@@ -1048,16 +1049,16 @@ void Application::ResetWorld(bool& reset_flag)
 	}
 
 
+	if (mCurrScenario != nullptr)
+		mCurrScenario->OnClose();
+
 	delete mPhysicsWorld;
 	mPhysicsWorld = CreatePhysicsWorld(mPhysicsWorldSettings);
 
 	if (mCurrScenario != nullptr)
-	{
-		mCurrScenario->OnClose();
 		SetupScenario(*mCurrScenario);
-	}
-	else
-		PhysicsWorld::CreateSimpleWorld(mPhysicsWorld);
+	//else
+	//	PhysicsWorld::CreateSimpleWorld(mPhysicsWorld);
 
 
 
@@ -1094,7 +1095,7 @@ void Application::SetupScenario(Scenario& scenario)
 	if (new_title.Length() >= 120)
 		VX_ASSERT(false, "want to add option to replace end with }");
 	else
-		new_title << "} -" VX_BUILD_STR;
+		new_title << "} -" << GetBuildInfoString();
 	mWindow.ChangeWindowTitle(new_title.Data());
 }
 
@@ -1487,6 +1488,36 @@ void Application::Quit()
 {
 	VX_VARIABLE_PROFILE_FUNCTION();
 	mWindow.Close();
+}
+
+std::string Application::GetBuildInfoString()
+{
+#if defined(VX_PLATFORM_WINDOWS)
+	const char* platform_str = "Windows";
+
+#if defined(VX_COMPILER_CLANG)
+	const char* compiler_toolchain_str = "Clang-cl";
+#elif defined(VX_COMPILER_MSVC)
+	const char* compiler_toolchain_str = "MSVC";
+#else
+	const char* compiler_toolchain_str = "UnkCompiler";
+#endif // defined(VX_COMPILER_CLANG)
+
+
+#elif defined(VX_PLATFORM_LINUX)
+	const char* platform_str = "Linux";
+
+#if defined(VX_COMPILER_CLANG)
+	const char* compiler_toolchain_str = "Clang";
+#else
+	const char* compiler_toolchain_str = "UnkCompiler";
+#endif // defined(VX_COMPILER_CLANG)
+
+#endif
+	//" - Windows - Clang-cl - DIST"
+
+	return std::string("") + platform_str + "_" + 
+		compiler_toolchain_str + "_" + VX_BUILD_STR;
 }
 
 

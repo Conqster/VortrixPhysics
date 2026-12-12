@@ -477,7 +477,7 @@ namespace vx {
 		ContactConstraint* mConstraints = nullptr;
 		//std::array<ContactConstraint, kMaxConstraints> mCacheConstraints;
 		//uint32 mNumConstraints = 0; ///current frame constraint to solve 
-		std::atomic<uint32> mNumConstraints;
+		std::atomic<uint32> mNumConstraints = 0;
 
 		std::atomic<uint32> mCacheContactPointHead = 0;
 		uint32 mMaxCacheContactPoints = 1024;

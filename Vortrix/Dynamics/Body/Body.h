@@ -15,6 +15,10 @@
 
 #include "EDynamicsDofs.h"
 
+
+///mInverseMass = (mass > kEpsilon) ? (1.0f / mass) : 0.0f;
+VX_MSVC_SUPPRESS_WARNING_PUSH(4723) //////msvc catches as potential divide by 0
+
 class EditorUI;
 namespace vx
 {
@@ -411,7 +415,9 @@ namespace vx
 
 		VX_INLINE void SetMass(float mass)
 		{
+			///msvc compiler catches as potential divide by 0
 			mInverseMass = (mass > kEpsilon) ? (1.0f / mass) : 0.0f;
+
 		}
 		VX_INLINE void SetInertiaTensor(const Vec3& inertia_tensor_diagonal)
 		{
@@ -500,3 +506,5 @@ namespace vx
 		friend EditorUI;
 	};
 } //namespace vx
+
+VX_MSVC_SUPPRESS_WARNING_POP

@@ -358,7 +358,7 @@ void JointScenario::CreateLattice()
 	rope_constraint_settings.maxDist = 6.0f;
 	rope_constraint_settings.localAnchorA = vx::Vec3(0.0f, 1.0f, 0.0f);
 	rope_constraint_settings.localAnchorB = vx::Vec3(0.25f);
-	mTrackCapsuleSphereRope = mPhysicsWorld->CreateConstraintT(vx::DistanceConstraint(capsule1, body_a, rope_constraint_settings));
+	/*mTrackCapsuleSphereRope = */mPhysicsWorld->CreateConstraintT(vx::DistanceConstraint(capsule1, body_a, rope_constraint_settings));
 	
 	rope_constraint_settings.localAnchorA = vx::Vec3(0.0f, -1.0f, 0.0f);
 	mPhysicsWorld->CreateConstraintT(vx::DistanceConstraint(capsule1, body_d, rope_constraint_settings));

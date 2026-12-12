@@ -130,6 +130,14 @@ void PointConstraintScenario::PostPhysicsStep(float dt)
 
 void PointConstraintScenario::OnClose()
 {
+	///we allocated constraints mem
+	if(mPhysicsWorld != nullptr)
+		mPhysicsWorld->RemoveConstraints(mConstraints.data(), static_cast<vx::uint32>(mConstraints.size()));
+	for (const auto& c : mConstraints)
+		delete c;
+
+	mConstraints.clear();
+
 	Scenario::OnClose();
 }
 

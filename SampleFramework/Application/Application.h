@@ -246,6 +246,8 @@ private:
 
 	void Quit();
 
+	std::string GetBuildInfoString();
+
 private:
 	void OnRenderer();
 	void OnApplicationDebugDraw();

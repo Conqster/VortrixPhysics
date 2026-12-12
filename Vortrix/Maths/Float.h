@@ -84,7 +84,7 @@ namespace vx
 	struct Float4
 	{
 		Float4() = default;
-		explicit Float4(float v) : x(v), y(v), z(v) {}
+		explicit Float4(float v) : x(v), y(v), z(v), w(v) {}
 		Float4(const Float4& rhs) = default;
 		Float4& operator=(const Float4& rhs) = default;
 		constexpr Float4(float _x, float _y, float _z, float _w) :

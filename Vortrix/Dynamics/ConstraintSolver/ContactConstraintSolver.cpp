@@ -1073,7 +1073,6 @@ auto draw_contact_manifold = [&](const ContactConstraint& constraint) {
 	}
 	};
 
-
 for (uint32 contact_idx = 0; contact_idx < mNumConstraints; ++contact_idx)
 {
 	draw_contact_manifold(mConstraints[contact_idx]);

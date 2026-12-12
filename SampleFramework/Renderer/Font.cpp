@@ -153,7 +153,11 @@ bool Font::LoadFontFile(std::vector<unsigned char>& buff, const char* path)
 
 void Font::CreateVertexBuffer()
 {
-	mVerticesBuffer.Generate(BufferUsage::Vertex, sizeof(TextVertex), kMaxTextVertexCount, nullptr, BufferMemory::DeviceLocal, BufferFrequency::Dynamic);
+	mVerticesBuffer.Generate(BufferUsage::Vertex,
+		sizeof(TextVertex), kMaxTextVertexCount,
+		//nullptr, BufferMemory::DeviceLocal,
+		nullptr, BufferMemory::HostVisible,
+		BufferFrequency::Dynamic);
 
 	std::array<VertexAttribute, 3> attributes =
 	{ {

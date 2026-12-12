@@ -6,6 +6,7 @@
 
 #include "Vortrix/Maths/Common.h"
 
+#include <cstring>
 
 namespace vx
 {

@@ -265,6 +265,7 @@ namespace vx::Narrowphase {
 		return clipped_count;
 	}
 
+
 	int ClipFaceToBoxSidePlanes(const Vec3* face_verts, int vert_count, const Vec3& planes_center, const Vec3& planes_tangent, const float tangent_extent, const Vec3& planes_bitangent, float bitangenet_extent, Vec3* out_verts)
 	{
 
