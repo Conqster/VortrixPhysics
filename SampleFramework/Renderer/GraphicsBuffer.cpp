@@ -13,8 +13,6 @@
 #include "SampleFramework/VxGLPlatform.h"
 
 
-///for my own sanity 
-using namespace vx;
 
 constexpr GLenum InferGLUsage(BufferMemory memory, BufferFrequency freq)
 {

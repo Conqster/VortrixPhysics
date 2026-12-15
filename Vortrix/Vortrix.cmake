@@ -74,7 +74,9 @@ target_include_directories(Vortrix PUBLIC ${VX_ROOT_DIR})
 
 # for now add trace profile to vortrix as public; making easy for easy ref		
 # ONLY SUPPORT WINDOWS FOR NOW, FIX LATER
-if(WIN32 AND USE_TRACY_PROFILER)
+#if(WIN32 AND USE_TRACY_PROFILER)
+
+if(USE_TRACY_PROFILER)
 
 	set(TRACY_ZIP_SRC "${CMAKE_CURRENT_SOURCE_DIR}/External/TracyProfiler.zip")
 	set(TRACY_TARGET_DIR "${CMAKE_CURRENT_SOURCE_DIR}/External")
@@ -114,7 +116,7 @@ if(WIN32 AND USE_TRACY_PROFILER)
 		set_source_files_properties(${TRACY_CLIENT_SRC}
 			PROPERTIES COMPILE_OPTIONS 
 			#"-Wno-error=missing-field-initializers;-Wno-error=unused-parameter;-Wno-unused-function"
-			"-Wno-missing-field-initializers;-Wno-unused-parameter;-Wno-unused-function"
+			"-Wno-missing-field-initializers;-Wno-unused-parameter;-Wno-unused-function;-Wno-c11-extensions"
 			)
 	endif()
 endif()

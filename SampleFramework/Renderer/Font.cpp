@@ -13,8 +13,6 @@
 #include <SampleFramework/VxGLPlatform.h>
 
 
-///for my own sanity 
-using namespace vx;
 
 void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 {
@@ -105,9 +103,9 @@ void Font::Create(const char* font_path, const vx::Ref<Shader> shader)
 }
 
 
-uint32 CharacterVertexCount(const std::string_view& text)
+vx::uint32 CharacterVertexCount(const std::string_view& text)
 {
-	return static_cast<uint32>(text.size() * 6); //vertex per char
+	return static_cast<vx::uint32>(text.size() * 6); //vertex per char
 }
 
 void Font::DrawText3D(const std::string_view& text, const vx::Vec3& pos, 

@@ -221,7 +221,7 @@ public:
 		 TextureFormat internal_format = TextureFormat::DefaultByte)
 	{
 		vx::Ref<Texture> tex = vx::MakeRef<Texture>();
-		VX_ASSERT_WARN_RETURN(vx::FileExist(path.c_str()), tex, (path + " Texture file does not exist").c_str());
+		VX_ASSERT_WARN_RETURN(vx::FileExist(path.c_str()), tex, (("'") + path + "' Texture file does not exist").c_str());
 
 		ImageData img_data = TextureLoader::LoadFromFile(path, flip, internal_format);
 

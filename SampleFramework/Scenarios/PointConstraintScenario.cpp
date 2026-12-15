@@ -132,7 +132,49 @@ void PointConstraintScenario::OnClose()
 {
 	///we allocated constraints mem
 	if(mPhysicsWorld != nullptr)
-		mPhysicsWorld->RemoveConstraints(mConstraints.data(), static_cast<vx::uint32>(mConstraints.size()));
+	{
+		////this is important, due to the scenario condition, 
+		/// constraint are remove from physics world and not tracked 
+		/// so to prevent Physics World Copnstraint Manager Issuing a assertion break 
+		/// we only send vaild constraints
+		/// 
+		///enusre that already removed constraint are not attempting to be removed
+		int tail = int(mConstraints.size()) - 1; /// -1 is allowed, meaing no valid cosntraints
+		//tail needs to be a valid constraint and is the last vaild constraint (i.e = count of valid constraints - 1)
+		//for(int i = tail; i > -1; )
+		while (tail > -1)
+		{
+			if (mConstraints[size_t(tail)]->ConstraintIdx() == vx::Constraint::kInvalidIdx)
+				tail--;
+			else
+				break;
+		}
+		if(tail >= 0)
+		{
+			///[i, tail), tail is a guaranteed valid constraint so exclusive 
+			for (size_t i = 0; i < (size_t)tail; ++i)
+			{
+				if (mConstraints[i]->ConstraintIdx() == vx::Constraint::kInvalidIdx)
+				{
+					//swap 
+					if ((int)i < tail)
+						std::swap(mConstraints[i], mConstraints[size_t(tail)]);
+					////update tail
+					do
+					{
+						--tail;
+						if (mConstraints[size_t(tail)]->ConstraintIdx() == vx::Constraint::kInvalidIdx)
+							continue;
+
+						break;
+					} while (tail > (int)i);
+				}
+			}
+
+			mPhysicsWorld->RemoveConstraints(mConstraints.data(), static_cast<vx::uint32>(tail + 1));
+		}
+		//mPhysicsWorld->RemoveConstraints(mConstraints.data(), static_cast<vx::uint32>(mConstraints.size()));
+	}
 	for (const auto& c : mConstraints)
 		delete c;
 

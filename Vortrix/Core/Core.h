@@ -19,7 +19,7 @@
 #define VX_PROFILING 1
 #if VX_PROFILING
 	#if defined(TRACY_ENABLE)
-		#define VX_USE_TRACY 0
+		#define VX_USE_TRACY 1
 	#endif // defined(TRACY_ENABLE)
 #endif // VX_PROFILING
 
@@ -121,9 +121,9 @@
 #endif
 
 #if defined(VX_COMPILER_MSVC)
-	#define VX_DEBUG_BREAK() __debugbreak()
+	#define VX_DEBUG_BREAK __debugbreak()
 #elif defined(VX_COMPILER_CLANG)
-	#define VX_DEBUG_BREAK() __builtin_trap()
+	#define VX_DEBUG_BREAK __builtin_trap()
 #else
 	#error Unknown compiler for break trap
 #endif // defined(_MSC_VER)

@@ -51,7 +51,7 @@ namespace vx
 			std::cerr << "[ASSERTION FAILED] (no output function hander): " << \
 			#expr << ".\n"; \
 			if(actual_lvl == 2) \
-			VX_DEBUG_BREAK(); \
+			VX_DEBUG_BREAK; \
 	 } } while (0)
 
 
@@ -62,7 +62,7 @@ namespace vx
 			else \
 			std::cerr << "[ASSERTION FAILED] (no output function hander): " << \
 			#expr << ".\n"; \
-			if(actual_lvl == 2) VX_DEBUG_BREAK(); \
+			if(actual_lvl == 2) VX_DEBUG_BREAK; \
 			return __VA_ARGS__; \
 	 } } while (0)
 
@@ -89,7 +89,6 @@ namespace vx
 		VX_SELECT_2(__VA_ARGS__, \
 			VX_ASSERT_INTERNAL_WARN_WITH_MSG, \
 			VX_ASSERT_INTERNAL_WARN_NO_MSG, \
-			unused \
 		)(__VA_ARGS__) )
 
 

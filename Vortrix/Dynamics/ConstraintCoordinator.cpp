@@ -24,6 +24,7 @@ namespace vx{
 		mConstraints.reserve(mConstraints.size() + count);
 		for (Constraint** c = constraints, **c_end = constraints + count; c < c_end; ++c)
 		{
+			VX_ASSERT((*c), "Attempting to Add null constraint");
 			(*c)->mConstraintIdx = static_cast<Constraint::Idx>(mConstraints.size());
 
 			uint32 pred_1d_rows, pred_3d_rows;
@@ -36,7 +37,6 @@ namespace vx{
 
 	void ConstraintCoordinator::Remove(Constraint** constraints, uint32 count)
 	{
-		VX_ASSERT(count > 0);
 		for (Constraint** c = constraints, **c_end = constraints + count; c < c_end; ++c)
 		{
 			VX_ASSERT((*c), "Attempting to remove null constraint");

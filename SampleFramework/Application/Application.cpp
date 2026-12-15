@@ -689,6 +689,7 @@ Application::Application(const ApplicationSpecification& app_spec)
 		localtime_r(&t, &time_info);
 #endif
 
+
 	//int count = std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
 
 	std::strftime(mApplicationLaunchTime, sizeof(mApplicationLaunchTime), "%H%M", &time_info);
@@ -3028,7 +3029,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 	{
 		//static bool in_ms = false;
 		ImGui::Text("V-Sync: %s", (mWindow.GetVSync() ? "True" : "False"));
-		ImGui::Text("%.2f%ms.", (float)mFrameDeltaTime * 1000);
+		ImGui::Text("%.2f ms", (float)mFrameDeltaTime * 1000);
 		EditorUI::SliderFloat("Time Scale", &mTimeScale, 0.0f, 1.0f);
 		//TO-DO: REMOVE LATER 
 		EditorUI::SliderInt("Max Physics Sub steps", &mPhysicsAppSetting.mMaxSubStep, 1, 8);
@@ -3181,7 +3182,6 @@ void Application::DrawProfilePanel()
 	static std::unordered_map<std::string_view, std::vector<float>> profile_samples;
 	static int frame_index = 0;
 	static char filter[128] = "";
-#endif //!defined(TRACY_ENABLE) && VX_USE_TRACY
 
 	//auto& profiles = ProfilerCollector::Instance().CopyProfiles();
 	//auto& profiles = ProfilerCollector::Instance().SnapshotProfiles();
@@ -3254,6 +3254,7 @@ void Application::DrawProfilePanel()
 			//return true;
 			////return std::strlen(filter) > 0 && name.find(filter) == std::string_view::npos;
 		};
+#endif //!defined(TRACY_ENABLE) && VX_USE_TRACY
 
 
 	ImGui::BeginTabBar("#Profiler --OLD NEED REWRITE");
@@ -3519,7 +3520,7 @@ void Application::DrawProfilePanel()
 
 			ImGui::TextColored(col, "%-40s last: %.4f avg: %.4f max: %.4f (samples: %llu)",
 					name.data(), data.lastMs,
-					data.avgMs, data.maxMs, data.samples);
+					data.avgMs, data.maxMs, (unsigned long long)(data.samples));
 			//}
 		}
 

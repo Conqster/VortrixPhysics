@@ -331,7 +331,7 @@ uint64_t BindlessTextureSampler::Generate(const Texture& texture, const Sampler&
 	uint64_t handle = glGetTextureSamplerHandleARB(texture.ID(), sampler.ID());
 	if (glIsTextureHandleResidentARB(handle))
 	{
-		VX_LOG_WARN("Bindless Textsure sample was already created for contexxt; Texture: ",
+		VX_LOG_WARN("Bindless Textsure sample was already created for context; Texture: ",
 			texture.ID(), ", Sampler: ", sampler.ID());
 		return handle;
 	}
