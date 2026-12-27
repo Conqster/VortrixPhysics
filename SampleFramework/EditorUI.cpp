@@ -377,7 +377,19 @@ bool EditorUI::UIBlockingMouseInput() const
 	return io.WantCaptureMouse;
 }
 
-bool EditorUI::UIBlockingInput()
+bool EditorUI::UIBlockingKeyboardInput() const
+{
+	ImGuiIO& io = ImGui::GetIO();
+	return io.WantCaptureKeyboard;
+}
+
+bool EditorUI::UIBlockingCharTextInput() const
+{
+	ImGuiIO& io = ImGui::GetIO();
+	return io.WantTextInput;
+}
+
+bool EditorUI::UIBlockingInput() const
 {
 	ImGuiIO& io = ImGui::GetIO();
 	return io.WantCaptureMouse || io.WantCaptureKeyboard;

@@ -299,6 +299,11 @@ void Application::ProgramWindowStateInfoWindow()
 		ImGui::Text("position: {x: %f, y: %f}", pos[0], pos[1]);
 		const auto& mouse_pos = mWindow.MouseCursorPosition();
 		ImGui::Text("Mouse position: {x: %f, y: %f}", mouse_pos[0], mouse_pos[1]);
+		const auto& mouse_cursor_dt = Input::GetMouseAxisDt();
+		ImGui::Text("Mouse cursor delta: {x: %f, y: %f}", mouse_cursor_dt[0], mouse_cursor_dt[1]);
+
+		//if (mouse_cursor_dt.LengthSq() > 0.0f)
+			VX_LOG_DEBUG("mouse delta: ", mouse_cursor_dt);
 
 		ImGui::Text("Minimised: %s\nMaximised: %s",
 			(mWindow.Minimised()) ? "true" : "false",
@@ -1001,14 +1006,6 @@ void Application::Run()
 			ResetParticleWorld(mPhysicsDebugState.triggerParticleReset);
 
 
-		///// Debug frame times
-		//if (mMaxAttainedFrameDeltaTime < mFrameDeltaTime)
-		//{
-		//	mMaxAttainedFrameDeltaTime = mFrameDeltaTime;
-		//	VX_LOG_DEBUG("Sim Time:", mMaxAttainedFrameDeltaTime, "ms");
-		//}
-
-
 		//========== UI ==========/
 		if (mPhysicsUIPanels.enable)
 		{
@@ -1441,6 +1438,8 @@ void Application::CheckInputs()
 	VX_VARIABLE_PROFILE_FUNCTION();
 	
 
+	[[maybe_unused]] bool ui_want_keyboard_text = mUI.UIBlockingCharTextInput();
+
 	bool is_fullscreen = mWindow.IsFullScreen();
 	if (Input::GetKeyDown(InputKeyCode::F11))
 		mWindow.FullScreen(!is_fullscreen);
@@ -1452,27 +1451,27 @@ void Application::CheckInputs()
 	if (Input::GetKeyDown(InputKeyCode::Tab))
 		mPhysicsUIPanels.enable = !mPhysicsUIPanels.enable;
 
-	bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
+	[[maybe_unused]] bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
 	[[maybe_unused]] bool alt_pressed = Input::GetKey(InputKeyCode::RightAlt) || Input::GetKey(InputKeyCode::LeftAlt);
 	[[maybe_unused]] bool shift_pressed = Input::GetKey(InputKeyCode::RightShift) || Input::GetKey(InputKeyCode::LeftShift);
 
-	if (ctr_pressed && Input::GetKeyDown(InputKeyCode::R))
+	if (ctr_pressed && !ui_want_keyboard_text && Input::GetKeyDown(InputKeyCode::R))
 	{
 		(mCurrScenario) ? mCurrScenario->OnClose() : void(0);
 		mPhysicsDebugState.triggerReset = true;
 	}
-	if (ctr_pressed && Input::GetKeyDown(InputKeyCode::N))
+	if (ctr_pressed && !ui_want_keyboard_text && Input::GetKeyDown(InputKeyCode::N))
 		mNewPhyObjectSettings.openWindow = !shift_pressed;
 
 	auto& physics_state = mPhysicsAppSetting.StateStats();
-	if (Input::GetKeyUp(InputKeyCode::P) || Input::GetKeyUp(InputKeyCode::Pause))
+	if ((!ui_want_keyboard_text && Input::GetKeyUp(InputKeyCode::P)) || Input::GetKeyUp(InputKeyCode::Pause))
 		physics_state.paused = !physics_state.paused;
 		//mPhysicsDebugState.isStepPaused = !mPhysicsDebugState.isStepPaused;
 
 	if (Input::GetKeyUp(InputKeyCode::F10))
 		physics_state.multipleStep = (Input::GetKey(InputKeyCode::LeftShift)) ? physics_state.nStep : 1;
 
-	if (ctr_pressed && Input::GetKeyUp(InputKeyCode::V))
+	if (ctr_pressed && !ui_want_keyboard_text && Input::GetKeyUp(InputKeyCode::V))
 		mWindow.SetVSync(!mWindow.GetVSync());
 
 	if (Input::GetMousePressed(InputKeyCode::MouseRightButton))
@@ -2909,7 +2908,7 @@ void Application::SimulationDetailOverlay()
 				mCurrScenario->mMouseHoveringBody.ID());
 
 			bool ctr_pressed = Input::GetKey(InputKeyCode::RightControl) || Input::GetKey(InputKeyCode::LeftControl);
-			if (ctr_pressed && Input::GetKey(InputKeyCode::A))
+			if (ctr_pressed && !mUI.UIBlockingCharTextInput() && Input::GetKey(InputKeyCode::A))
 				selected_body = mCurrScenario->mMouseHoveringBody;
 		}
 		else

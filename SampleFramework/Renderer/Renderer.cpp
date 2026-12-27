@@ -512,6 +512,7 @@ void RendererImpl::DrawObjects(Shader& shader, bool only_depth)
 
 void RendererImpl::RenderGeometriesInstances(bool only_depth)
 {
+	VX_VARIABLE_PROFILE_FUNCTION();
 	if(!only_depth)
 	{
 		struct CamHackData

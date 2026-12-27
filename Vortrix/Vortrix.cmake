@@ -115,8 +115,7 @@ if(USE_TRACY_PROFILER)
 	if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")
 		set_source_files_properties(${TRACY_CLIENT_SRC}
 			PROPERTIES COMPILE_OPTIONS 
-			#"-Wno-error=missing-field-initializers;-Wno-error=unused-parameter;-Wno-unused-function"
-			"-Wno-missing-field-initializers;-Wno-unused-parameter;-Wno-unused-function;-Wno-c11-extensions"
+			"-Wno-missing-field-initializers;-Wno-unused-parameter;-Wno-unused-function;-Wno-c11-extensions;-Wno-unused-variable"
 			)
 	endif()
 endif()

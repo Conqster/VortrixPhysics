@@ -129,7 +129,9 @@ public:
 	void Shutdown();
 
 	bool UIBlockingMouseInput() const;
-	bool UIBlockingInput();
+	bool UIBlockingKeyboardInput() const;
+	bool UIBlockingCharTextInput() const;
+	bool UIBlockingInput() const;
 
 
 	bool BeginMainMenu()const;

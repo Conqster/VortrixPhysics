@@ -134,13 +134,13 @@ else()
 	set(CMAKE_CXX_FLAGS_RELEASE 
 		"${PHYSICS_OPTS} -DNDEBUG -ffunction-sections -fdata-sections -flto" 
 		CACHE STRING "" FORCE)
-	set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto -Wl, --gc-sections" CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_RELEASE "-flto -Wl,--gc-sections" CACHE STRING "" FORCE)
 		
 	#Distribution with Link Time Code Gen
 	set(CMAKE_CXX_FLAGS_DISTRIBUTION 
-		"${PHYSICS_OPTS} -DNDEBUG -ffunction-section -fdata-sections -flto" 
+		"${PHYSICS_OPTS} -DNDEBUG -ffunction-sections -fdata-sections -flto" 
 		CACHE STRING "" FORCE)
-	set(CMAKE_EXE_LINKER_FLAGS_DISTRIBUTION "-flto -Wl, --gc-sections" CACHE STRING "" FORCE)
+	set(CMAKE_EXE_LINKER_FLAGS_DISTRIBUTION "-flto -Wl,--gc-sections" CACHE STRING "" FORCE)
 	
 	#Release Speed with no symbol but some profiling benchmarking support
 	set(CMAKE_CXX_FLAGS_RELEASEASAN 

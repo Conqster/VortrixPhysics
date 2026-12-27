@@ -37,6 +37,7 @@ namespace vx
 #ifdef VX_ENABLE_PROFILING
 
 		struct alignas(32) ProfileData
+		//struct alignas(64) ProfileData
 		{
 			static constexpr float kEwmaOldWeight = 0.9f;
 			static constexpr float kEwmaNewWeight = 0.1f;
@@ -112,8 +113,6 @@ namespace vx
 				static ProfilerCollector inst;
 				return inst;
 			}
-
-#define NEW_PROF
 
 			ProfileData* TryGetProfileDataSlot(std::string_view name)
 			{
@@ -238,181 +237,10 @@ namespace vx
 
 			void AddSample(std::string_view name, float ms)
 			{
-#ifdef NEW_PROF
 				AddSampleSpin(name, ms);
-#else
-				std::string key(name);
-
-				bool found = false;
-				std::atomic<ProfileData>* target_profile_slot = nullptr;
-				//std::atomic<vx::Scope<ProfileData>> target_profile_slot = { nullptr };
-
-				//ProfileData* target_profile_slot2 = nullptr;
-
-
-				/// attempt to read 
-				do
-				{
-
-					if (mSafeRead.load(std::memory_order_acquire))
-					{
-						auto it = mProfiles.find(key);
-						if (it != mProfiles.end())
-						{
-							target_profile_slot = it->second.get();
-							//target_profile_slot2 = it->second.get();
-							//target_profile_slot = it->second.get();
-							//target_profile_slot.exchange(it->second, std::memory_order_relaxed);
-							found = true;
-						}
-						else
-							found = false;
-
-						break;
-					}
-
-					_mm_pause(); ///overspinnign cpu clock, slice time
-				}
-				///try again if we cant read
-				while (true);
-
-
-				if (!found)
-				{
-					/// extra caveat, more than one thread might fail to find a slot 
-					/// so one should attempt allocation while other loops, for turn
-					/// 
-					
-					bool safe_read_write = true;
-					for (;;)
-					{
-
-						if (mSafeRead.compare_exchange_weak(safe_read_write, false, std::memory_order_acquire))
-						{
-							/// new profile data
-							/// one thread, could particpate at a time
-							/// 
-							/// but a caveat, a thread could have beaten us to new allocation
-							/// 
-							//ProfileData& data = mProfiles[name]; //<- support caveat, since one thread a time, this gets/create based on condition
-
-							auto it = mProfiles.find(key);
-							if (it == mProfiles.end())
-							{
-								/// new data
-								ProfileData data;
-								data.totalMs = double(ms);
-								data.lastMs = ms;
-								data.avgMs = ms;
-								data.samples = 1;
-								data.maxMs = ms;
-
-								/// could allocate & assign value 
-								/// since this would be the only thread during allocation
-								/// during 
-								mProfiles[name] = vx::MakeScope<std::atomic<ProfileData>>(data);
-								//mProfiles[name] = vx::MakeScope<ProfileData>(data);
-
-								/// no we publish, so other threads can attempt read/write
-								//re open atomic gate for all subsequent concureent readers
-								mSafeRead.store(true, std::memory_order_release);
-								return; ///allocation and sample adding complete
-							}
-							
-							/// another thread beat us, 
-							/// break out for sample update
-							target_profile_slot = it->second.get();
-							//target_profile_slot2 = it->second.get();
-							//target_profile_slot.exchange(it->second, std::memory_order_relaxed);
-							mSafeRead.store(true, std::memory_order_release);
-							break;
-						}
-						safe_read_write = true;
-						_mm_pause(); ///overspinnign cpu clock, slice time
-					}
-				}
-
-
-				VX_ASSERT(target_profile_slot);
-				ProfileData old_profile_data = target_profile_slot->load(std::memory_order_acquire);
-
-				//vx::Scope<ProfileData> old_profile_data = target_profile_slot.load(std::memory_order_acquire);
-				//VX_ASSERT(old_profile_data);
-				for (;;)
-				{
-					ProfileData data;
-					data.lastMs = ms;
-					data.totalMs = old_profile_data.totalMs + double(ms);
-					data.avgMs = old_profile_data.avgMs * ProfileData::kEwmaOldWeight + ms * ProfileData::kEwmaNewWeight;
-					data.samples = old_profile_data.samples + 1;
-					data.maxMs = vx::Max(old_profile_data.maxMs, ms);
-
-
-					//int old_target_sample_count;
-					////have a struct 
-					//struct {
-					//	/// this struct as a key 
-					//	/// so an update points to a specific address
-					//	/// sample count define, update slot 
-					//	/// 
-					//	/// if 2 thread are in race, 
-					//	/// both observes 100 sample count, at initial capture state 
-					//	/// when a thread beats the other to update 
-					//	/// 
-					//	/// struct [dataPtr, samplecountidx] other would observe [vaild, invalid] 
-					//	/// then fails sparesly, and trises again
-					//	/// 
-					//	/// a struct would require an import of atomics for linux clang
-					//	/// so a work around is bit packing
-					//	/// on 64 bits pointer is 8bytes, and sample is 8bytes
-					//	/// 
-					//	/// [8bytes][8bytes]
-					//	/// [16bytes] => 
-					//	ProfileData* dataPtr;
-					//	int sampleCount;
-					//};
-					//struct cheeky {
-					//	__int128_t
-					//};
-					//std::atomic<int> target_sample_count;
-					//if (target_sample_count.compare_exchange_weak(old_target_sample_count, old_target_sample_count + 1, std::memory_order_release))
-					//{
-					//	return;
-					//}
-					////update values 
-					//std::atomic<vx::Scope<ProfileData>> target_profile_slot = { nullptr };
-					//target_profile_slot->compare_ex
-
-					if(target_profile_slot->compare_exchange_weak(old_profile_data, data, std::memory_order_release))
-						return;
-
-
-					/////compute data 
-					/////
-					///// data.totalMS
-					///// etc
-					//std::atomic<uint64> sample_sync_count;
-					//if (sample_sync_count.compare_exchange_weak(old_profile_data.samples,
-					//	old_profile_data.samples + 1, std::memory_order_relaxed))
-					//{
-					//	///update slot#
-					//	//profile data
-					//	// assign values
-					//}
-
-					/// failed 
-					_mm_pause(); ///overspinnign cpu clock, slice time
-					old_profile_data = target_profile_slot->load(std::memory_order_acquire);
-				}
-#endif // NEW_PROF
 			}
 
-#ifdef NEW_PROF
 			const std::unordered_map<std::string_view, vx::Scope<ProfileData>>& UnsafeProfiles() const { return mProfiles; }
-#else
-			const std::unordered_map<std::string_view, vx::Scope<std::atomic<ProfileData>>>& UnsafeProfiles() const { return mProfiles; }
-			//const std::unordered_map<std::string_view, std::atomic<vx::Scope<ProfileData>>>& UnsafeProfiles() const { return mProfiles; }
-#endif // NEW_PROF
 
 			void ResetProfiles()
 			{
@@ -432,12 +260,7 @@ namespace vx
 						{
 							if (atomic_profile_ptr)
 							{
-#ifdef NEW_PROF
 								atomic_profile_ptr->CopyState(snapshots[name]);
-#else
-								snapshots[name] = atomic_profile_ptr->load(std::memory_order_relaxed);
-#endif // NEW
-
 							}
 						}
 
@@ -472,16 +295,10 @@ namespace vx
 						{
 							if (atomic_profile_ptr)
 							{
-#ifdef NEW_PROF
 								ExportSnapshot export_snap;
 								atomic_profile_ptr->CopyState(export_snap.metrics);
 								export_snap.name = name;
 								snapshots.emplace_back(export_snap);
-								//auto t = snapshots.emplace_back({ {}, name});
-#else
-								snapshots.push_back({ atomic_profile_ptr->load(std::memory_order_relaxed), name });
-#endif // NEW_PROF
-
 							}
 						}
 
@@ -498,14 +315,7 @@ namespace vx
 
 		private:
 			std::atomic<bool> mSafeRead = true;
-#ifdef NEW_PROF
 		std::unordered_map<std::string_view, vx::Scope<ProfileData>> mProfiles;
-#else
-		std::unordered_map<std::string_view, vx::Scope<std::atomic<ProfileData>>> mProfiles;
-#endif // #define NEW_PROF
-
-			//std::unordered_map<std::string_view, vx::Scope<ProfileData>> mProfiles;
-			//std::unordered_map<std::string_view, std::atomic<vx::Scope<ProfileData>>> mProfiles;
 		};
 
 

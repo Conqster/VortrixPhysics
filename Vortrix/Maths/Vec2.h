@@ -6,8 +6,6 @@
 
 #include "Vortrix/Maths/Common.h"
 
-#include <cstring>
-
 namespace vx
 {
 
@@ -165,14 +163,7 @@ namespace vx
 		[[nodiscard]] VX_INLINE Vec2 Swizzle() const;
 
 		template<int X, int Y>
-		[[nodiscard]] VX_INLINE static Vec2 Swizzle(const vx::Vec2& a, const vx::Vec2& b)
-		{
-			VX_ASSERT(X >= 0 && X < 4, "");
-			VX_ASSERT(Y >= 0 && Y < 4, "");
-
-			float buffer[4] = { a[0], a[1], b[0], b[1] };
-			return Vec2(buffer[X], buffer[Y]);
-		}
+		[[nodiscard]] VX_INLINE static Vec2 Swizzle(const vx::Vec2& a, const vx::Vec2& b);
 
 		/// Add 2 vector float component wise
 		VX_INLINE Vec2 operator+(const Vec2& rhs) const;
@@ -213,19 +204,12 @@ namespace vx
 		}
 
 
+		///////NEW NEW 
 		/// Store SIMD vector into this Vec2
 		/// Uses lower two lanes
-		VX_INLINE void Store(VType v)
-		{
-#ifdef VX_SIMD_SSE
-			_mm_storel_pi(reinterpret_cast<__m64*>(this), v);
-#else
-			std::memcpy(this, &v, sizeof(*this));
-#endif // VX_SIMD_SSE
-		}
+		VX_INLINE void Store(VType v);
 
 
-		///////NEW NEW 
 
 		/// rotate complex multiple 
 		/// x' = x * cos(angle) - y * sin(angle)
@@ -233,23 +217,11 @@ namespace vx
 		/// 
 		/// cos_angle = cos(angle), sin_angle = sin(angle)
 		/// 
-		VX_INLINE Vec2 Rotated(float cos_angle, float sin_angle)
-		{
-			float _x = x * cos_angle - y * sin_angle;
-			float _y = x * sin_angle + y * cos_angle;
-			return { _x, _y };
-		}
-
+		VX_INLINE Vec2 Rotated(float cos_angle, float sin_angle);
 		VX_INLINE Vec2 Rotated(float angle);
 
 		/// rotate (x,y) by cos_angle & sin_angle counter clockwise
-		VX_INLINE void Rotate(float cos_angle, float sin_angle)
-		{
-			float _x = x* cos_angle - y * sin_angle;
-			float _y = x* sin_angle + y * cos_angle;
-			x = _x;
-			y = _y;
-		}
+		VX_INLINE void Rotate(float cos_angle, float sin_angle);
 		VX_INLINE void Rotate(float angle);
 
 
@@ -259,16 +231,6 @@ namespace vx
 		VX_INLINE VType Value() const;
 		
 		float x, y;
-		//union
-		//{
-		//	//struct
-		//	//{
-		//	//	float x;
-		//	//	float y;
-		//	//};
-		//	//for iterative support
-		//	//float mFloats[2];
-		//};
 	};
 
 	static_assert(sizeof(Vec2) == 8);

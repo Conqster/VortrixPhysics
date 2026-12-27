@@ -7,6 +7,8 @@
 #include <GLFW/glfw3.h>
 #include <algorithm>
 
+#include "Vortrix/Maths/Vec2.h"
+
 void InputSystem::EventHandler::CreateCallbacks(GLFWwindow* window)
 {
 	glfwSetKeyCallback(window, KeyboardInputCallback);
@@ -44,14 +46,14 @@ void InputSystem::EventHandler::KeyboardInputCallback(GLFWwindow* /*window*/, in
 void InputSystem::EventHandler::MouseCursorInputCallback(GLFWwindow* /*window*/, double x_pos, double y_pos)
 {
 	//first call update
-	static float prev[2]{ float(x_pos), float(y_pos) };
+	static double prev[2]{ x_pos, y_pos };
 
 	EventHandler& instance = Instance();
-	instance.mMouseDt[0] += float(x_pos) - prev[0];			//<-- x 
-	instance.mMouseDt[1] += prev[1] - float(y_pos);			//<-- y
+	instance.mMouseDt[0] += float(x_pos - prev[0]);			//<-- x 
+	instance.mMouseDt[1] += float(prev[1] - y_pos);			//<-- y
 
-	prev[0] = float(x_pos);
-	prev[1] = float(y_pos);
+	prev[0] = x_pos;
+	prev[1] = y_pos;
 }
 
 void InputSystem::EventHandler::MouseButtonInputCallback(GLFWwindow* /*window*/, int button, int action, int /*mods*/)
@@ -102,6 +104,12 @@ bool InputSystem::Input::GetMousePressed(InputKeyCode key)
 float InputSystem::Input::GetMouseAxisFloat(InputAxis axis)
 {
 	return EventHandler::Instance().mMouseDt[int(axis)];
+}
+
+vx::Vec2 InputSystem::Input::GetMouseAxisDt()
+{
+	auto& handler = EventHandler::Instance();
+	return vx::Vec2(handler.mMouseDt[0], handler.mMouseDt[1]);
 }
 
 float InputSystem::Input::GetScrollWheel()

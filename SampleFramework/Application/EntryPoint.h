@@ -39,10 +39,11 @@ int main(int argc, char** argv)
 		"--win_pos x,y\n"
 		"--full_screen\n"
 		"--maximise_win\n"
+		"--disable_gfx_bindless\n"
 		"--min_debug_lvl (Debug, Info, Warning, Error)"
 	);
 
-	vx::uint32 num_threads = std::thread::hardware_concurrency();
+	[[maybe_unused]] vx::uint32 num_threads = std::thread::hardware_concurrency();
 	VX_LOG_INFO("Number of hardware threads: ", num_threads);
 
 

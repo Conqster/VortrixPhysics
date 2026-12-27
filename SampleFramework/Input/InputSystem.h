@@ -6,6 +6,8 @@
 #include "Vortrix/Core/Core.h"
 #include "Vortrix/Core/NonCopyable.h"
 
+#include "Vortrix/Maths/Common.h"
+
 #include <array>
 #include <string_view>
 
@@ -33,6 +35,10 @@ namespace InputSystem
 
 		void FlushFrameInputs();
 
+		void ForceMouseDt(float x, float y)
+		{
+			mMouseDt[0] = x, mMouseDt[1] = y;
+		}
 	private:
 		EventHandler() {}
 		bool mKeys[NUM_KEYS][NUM_ACTIONS] = { {false} };
@@ -77,6 +83,7 @@ namespace InputSystem
 		static bool GetMouse(InputKeyCode key);
 		static bool GetMousePressed(InputKeyCode key);
 		static float GetMouseAxisFloat(InputAxis axis);
+		static vx::Vec2 GetMouseAxisDt();
 
 		static float GetScrollWheel();
 	};

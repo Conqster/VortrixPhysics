@@ -29,7 +29,7 @@ struct PrimitiveInstance
   uint64_t texHandle;
  #endif
  int flags;
- uint dummy0;
+ uint dummy2;
 };
 
 readonly restrict layout(std430, binding = 1) buffer InstanceBuffer

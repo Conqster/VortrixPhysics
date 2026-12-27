@@ -9,6 +9,8 @@
 
 #include "Vortrix/Core/Profiler.h"
 
+#include "SampleFramework/Input/InputSystem.h"
+
 unsigned int ApplicationWindow::mWindowWidth;
 unsigned int ApplicationWindow::mWindowHeight;
 
@@ -122,6 +124,7 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 
 #if defined(VX_PLATFORM_LINUX)
 	glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_X11);
+	//glfwInitHint(GLFW_PLATFORM, GLFW_PLATFORM_WAYLAND);
 #endif // defined(VX_PLATFORM_LINUX)
 
 	if (!glfwInit())
@@ -167,6 +170,39 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 	if (!CreateDisplayWindow((std::string(base_name) + name_detail).c_str(), full_screen))
 		return false;
 
+
+	int frame_top_egde;
+	int frame_left_egde;
+	glfwGetWindowFrameSize(mWindow, &frame_left_egde, &frame_top_egde, nullptr, nullptr);
+	if (win_pos_x != 0 && win_pos_y != 0)
+		glfwSetWindowPos(mWindow, win_pos_x + frame_left_egde, win_pos_y + frame_top_egde);
+
+	glfwSwapInterval(int(mVSync));
+
+	glfwSetInputMode(mWindow, GLFW_CURSOR, (mLockCursor) ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+#ifndef VX_PLATFORM_WINDOWS
+	if (glfwRawMouseMotionSupported())
+	{
+		VX_LOG_INFO("Disabling raw mouse motion");
+		glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
+		//glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+	}
+#endif //VX_PLATFORM_WINDOWS
+	glfwSetFramebufferSizeCallback(mWindow, OnWindowResizeCallback);
+	glfwSetWindowPosCallback(mWindow, OnWindowPosCallback);
+	glfwSetWindowIconifyCallback(mWindow, OnWindowMinimisedCallback);
+	glfwSetWindowUserPointer(mWindow, this);
+
+	///quick test 
+	// glfwSetWindowFocusCallback(mWindow, 
+	// 	[](GLFWwindow* win, int focused)
+	// {
+	// 	if(!focused)	
+	// 	{
+	// 		glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	// 	}
+	// });
+
 	VX_LOG_INFO("OpenGL version supported: ", (const char*)(glGetString(GL_VERSION)));
 
 	GLenum GlewInitResult = glewInit();
@@ -174,18 +210,21 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 	VX_LOG_INFO("GLEW version: ", reinterpret_cast<const char*>(glewGetString(GLEW_VERSION)));
 
 	{
-		int platform = glfwGetPlatform();
+		[[maybe_unused]] int platform = glfwGetPlatform();
 		VX_LOG_INFO("GLFW platform: ", 
 		platform == GLFW_PLATFORM_WAYLAND ? "Wayland" : 
-		platform == GLFW_PLATFORM_X11 ? "X11" : "Other");
+		platform == GLFW_PLATFORM_X11 ? "X11" :
+		platform == GLFW_PLATFORM_WIN32 ? "WIN32" : "Other");
 	}
 
-	GLenum glErr = glGetError();
-	VX_LOG_INFO("OpenGL error after GLEW: ", (unsigned int)glErr);
+	//int glfw_ver[3];
+	//glfwGetVersion(/*major*/&glfw_ver[2], /*minor*/&glfw_ver[1], /*rev*/&glfw_ver[0]);
+	//VX_LOG_INFO("GLFW ver: ", glfw_ver[2], ".", glfw_ver[1], ".", glfw_ver[0]);
+	VX_LOG_INFO("GLFW ver: ", glfwGetVersionString());
 
 	if (GlewInitResult != GLEW_OK && GlewInitResult != 4)
 	{
-		const GLubyte* err_msg = glewGetErrorString(GlewInitResult);
+		[[maybe_unused]] const GLubyte* err_msg = glewGetErrorString(GlewInitResult);
 		VX_LOG_ERROR("Glew Init failed. Err Code", 
 			static_cast<unsigned int>(GlewInitResult),
 			", ERROR: ", reinterpret_cast<const char*>(err_msg));
@@ -195,19 +234,18 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 	}
 
 	bool bindless_tex_was_support = glfwExtensionSupported("GL_ARB_bindless_texture");
+	if(!bindless_tex_was_support)
+	{
+		VX_LOG_INFO("GL_ARB_bindless_texture was not supported");
+		bindless_tex_was_support = glfwExtensionSupported("GL_NV_bindless_texture");
+	}
+
 	(bindless_tex_was_support) ? VX_LOG_INFO("Device supports bindless_texture") : VX_LOG_INFO("Device doesnt supports bindless_texture");
 	sSupportsBindless = (win_spec.disableBindlessSupport) ? false : bindless_tex_was_support;
 	VX_ASSERT_WARN(!win_spec.disableBindlessSupport, "Bindless Support was disabled");
 	VX_ASSERT_WARN(bindless_tex_was_support, "GL_ARB_bindless_texture not supported");
 
-	int frame_top_egde;
-	int frame_left_egde;
-	glfwGetWindowFrameSize(mWindow, &frame_left_egde, &frame_top_egde, nullptr, nullptr);
-	if(win_pos_x != 0 && win_pos_y != 0)
-		glfwSetWindowPos(mWindow, win_pos_x + frame_left_egde, win_pos_y + frame_top_egde);
-
-
-
+	
 	if(win_spec.iconPixel)
 	{
 		GLFWimage img;
@@ -216,26 +254,10 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 		img.pixels = win_spec.iconPixel;
 		glfwSetWindowIcon(mWindow, 1, &img);
 	}
+	
 
+	glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_NOTIFICATION, 0, nullptr, GL_FALSE);
 
-	if(glfwRawMouseMotionSupported())
-	{
-		VX_LOG_INFO("Disabling raw mouse motion");
-		glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
-	}
-
-	glfwSetInputMode(mWindow, GLFW_CURSOR, (mLockCursor) ? GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
-
-	//int flags;
-	//glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-	//if (flags & GL_CONTEXT_FLAG_DEBUG_BIT)
-	//{
-	//	glEnable(GL_DEBUG_OUTPUT);
-	//	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-	//	glDebugMessageCallback(ErrorMessageCallback, nullptr);
-
-		glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_NOTIFICATION, 0, nullptr, GL_FALSE);
-	//}
 	glEnable(GL_DEBUG_OUTPUT);
 	glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
 	glDebugMessageCallback(ErrorMessageCallback, nullptr);
@@ -250,9 +272,34 @@ void ApplicationWindow::ToggleLockCursor()
 {
 	mLockCursor = !mLockCursor;
 
-	glfwSetInputMode(mWindow, GLFW_CURSOR,
-		 mLockCursor ? 
-		GLFW_CURSOR_DISABLED : GLFW_CURSOR_NORMAL);
+
+	if (!mLockCursor)
+		glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
+	else
+	{
+		glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
+
+#ifndef VX_PLATFORM_WINDOWS
+		double x, y;
+		glfwGetCursorPos(mWindow, &x, &y);
+		//	VX_LOG_INFO("Inital disabled pos: ", x, ", ", y);
+		InputSystem::EventHandler::Instance().ForceMouseDt(float(-x), float(-y)); //cancel out any input
+
+		if (glfwRawMouseMotionSupported())
+		{
+			VX_LOG_INFO("Disabling raw mouse motion");
+			glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_FALSE);
+			//glfwSetInputMode(mWindow, GLFW_RAW_MOUSE_MOTION, GLFW_TRUE);
+		}
+
+		const char* err_desc;
+		if (glfwGetError(&err_desc) != GLFW_NO_ERROR)
+			VX_LOG_INFO("error occured during cursor toggle: ", err_desc);
+
+#endif //VX_PLATFORM_WINDOWS
+	}
+
+
 }
 
 void ApplicationWindow::ChangeWindowTitle(const char* name)
@@ -354,24 +401,6 @@ bool ApplicationWindow::CreateDisplayWindow(const char* name, bool /*full_screen
 	VX_LOG_INFO("Successfully create window");
 
 	glfwMakeContextCurrent(mWindow);
-
-	glfwSwapInterval(int(mVSync));
-
-	glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_DISABLED);
-	glfwSetFramebufferSizeCallback(mWindow, OnWindowResizeCallback);
-	glfwSetWindowPosCallback(mWindow, OnWindowPosCallback);
-	glfwSetWindowIconifyCallback(mWindow, OnWindowMinimisedCallback);
-	glfwSetWindowUserPointer(mWindow, this);
-
-	///quick test 
-	// glfwSetWindowFocusCallback(mWindow, 
-	// 	[](GLFWwindow* win, int focused)
-	// {
-	// 	if(!focused)	
-	// 	{
-	// 		glfwSetInputMode(win, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
-	// 	}
-	// });
 
 	return true;
 }

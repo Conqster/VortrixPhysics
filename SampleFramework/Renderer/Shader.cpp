@@ -206,7 +206,7 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 		glGetShaderInfoLog(shaderid, sizeof(eLog), NULL, eLog);
 		//printf("[SHADER]: Couldn't create a %s, %sSOURCE: %s\n", LogShaderTypeName2(type), eLog, GetShaderFilePath(type));
 		//printf("[SHADER]: Couldn't create a shader, \n%sFile: \n%s\n", eLog, source.c_str());
-		const char* _type;
+		[[maybe_unused]] const char* _type;
 		switch (shader_type)
 		{
 			case GL_VERTEX_SHADER: _type = "Vertex";
@@ -221,7 +221,7 @@ unsigned int Shader::CompileShader(GLenum shader_type, const std::string& source
 		}
 
 		//VX_WARN("[SHADER]: Couldn't create a shader {", _type, "}, ", eLog, "File source: ", src);
-		const char* debug_src = (debug_defines.empty()) ? "N/A" : debug_defines.c_str();
+		[[maybe_unused]] const char* debug_src = (debug_defines.empty()) ? "N/A" : debug_defines.c_str();
 		VX_LOG_WARN("[SHADER:", mName, "]: Couldn't create a shader {", _type, "}, ", eLog, "\nShader Debug Defines: \n", debug_src, "\nFile source: \n", source.c_str());
 
 		exit(-1);

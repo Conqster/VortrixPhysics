@@ -7,7 +7,11 @@
 #include "MathFunctions.h"
 
 #include "Vortrix/Core/Assertion.h"
-#include <cstring>
+
+#ifndef VX_SIMD_SSE
+#include <cstring> 
+#endif // !VX_SIMD_SSE
+
 
 namespace vx
 {
@@ -317,6 +321,16 @@ namespace vx
 			static_cast<float>((*this)[int(Swizzle_Y)]));
 	}
 
+	template<int X, int Y>
+	VX_INLINE Vec2 Vec2::Swizzle(const vx::Vec2& a, const vx::Vec2& b)
+	{
+		VX_ASSERT(X >= 0 && X < 4, "");
+		VX_ASSERT(Y >= 0 && Y < 4, "");
+
+		float buffer[4] = { a[0], a[1], b[0], b[1] };
+		return Vec2(buffer[X], buffer[Y]);
+	}
+
 
 	VX_INLINE Vec2 Vec2::operator+(const Vec2& rhs) const
 	{
@@ -461,9 +475,33 @@ namespace vx
 		return *this;
 	}
 
+	VX_INLINE void Vec2::Store(VType v)
+	{
+#ifdef VX_SIMD_SSE
+		_mm_storel_pi(reinterpret_cast<__m64*>(this), v);
+#else
+		std::memcpy(this, &v, sizeof(*this));
+#endif // VX_SIMD_SSE
+	}
+
+	VX_INLINE Vec2 Vec2::Rotated(float cos_angle, float sin_angle)
+	{
+		float _x = x * cos_angle - y * sin_angle;
+		float _y = x * sin_angle + y * cos_angle;
+		return { _x, _y };
+	}
+
 	VX_INLINE Vec2 Vec2::Rotated(float angle)
 	{
 		return Rotated(Cos(angle), Sin(angle));
+	}
+
+	VX_INLINE void Vec2::Rotate(float cos_angle, float sin_angle)
+	{
+		float _x = x * cos_angle - y * sin_angle;
+		float _y = x * sin_angle + y * cos_angle;
+		x = _x;
+		y = _y;
 	}
 
 	VX_INLINE void Vec2::Rotate(float angle)
