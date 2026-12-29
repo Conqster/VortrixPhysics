@@ -39,6 +39,7 @@ void Camera::Rotate(float dx, float dy)
 	float d_yaw = dx * mProperties.rotSensitivity;
 	float d_pitch = dy * mProperties.rotSensitivity;
 	float pitch = vx::Clamp(mState.pitch + d_pitch, -89.0f, 89.0f);
+	pitch = mState.pitch + d_pitch;
 
 	d_pitch = pitch - mState.pitch;
 	mState.pitch = pitch;

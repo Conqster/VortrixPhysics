@@ -93,5 +93,6 @@ void main()
 		vColour = c1;
 	}
 
+	//vColour = vec4(nor, 0.0f, 1.0f);
 	gl_Position = final_pos;
 }

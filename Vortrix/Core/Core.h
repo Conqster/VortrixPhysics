@@ -194,6 +194,7 @@
 	VX_CLANG_SUPPRESS_WARNING("-Wnested-anon-types") \
 	\
 	VX_MSVC_SUPPRESS_WARNING_PUSH(4201)  /// nonstandard extension: nameless struct/union
+	VX_MSVC_SUPPRESS_WARNING(4324)  /// nonstandard extension: structure was padded due to alignment specifier
 
 
 

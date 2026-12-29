@@ -30,6 +30,28 @@
         },
 
 
+
+        {
+            "name": "base-win32",
+            "hidden": true,
+            "architecture": "Win32",
+            "binaryDir": "${sourceDir}/build/${presetName}"
+        },
+
+
+        {
+            "name": "vs2022-win32",
+            "inherits": "base-win32",
+            "generator": "Visual Studio 17 2022"
+        },
+        {
+            "name": "vs2026-win32",
+            "inherits": "base-win32",
+            "generator": "Visual Studio 18 2026"
+        },
+
+
+
         {
             "name": "linux-base",
             "hidden": true,

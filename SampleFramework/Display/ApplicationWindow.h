@@ -20,6 +20,12 @@ struct WindowSpecification
 	int iconHeight = 32;
 	unsigned char* iconPixel = nullptr;
 
+	/// glfw recommendation 
+	/// 16x16,
+	int cursorIconWidth = 16;
+	int cursorIconHeight = 16;
+	unsigned char* cursorIconPixel = nullptr;
+
 	bool centerWindow = true;
 	bool maximise = false;
 };
@@ -30,6 +36,7 @@ namespace vx {
 
 //change name later
 struct GLFWwindow;
+struct GLFWcursor;
 class ApplicationWindow
 {
 public:
@@ -42,7 +49,10 @@ public:
 	float AspectRatio() {return (float)mWindowWidth / (float)mWindowHeight;}
 
 	void ToggleLockCursor();
+	void LockCursor(bool state);
 	inline bool GetLockCursor() const { return mLockCursor; }
+
+	void UseCameraModeCursorIcon(bool v);
 
 	void ChangeWindowTitle(const char* name);
 	const char* FullTitle() const;
@@ -77,6 +87,8 @@ public:
 private:
 	GLFWwindow* mWindow = nullptr;
 	std::string mBaseTitle = "";
+
+	GLFWcursor* mCameraModeCursor = nullptr;
 
 	static unsigned int mWindowWidth;
 	static unsigned int mWindowHeight;

@@ -255,6 +255,32 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 		glfwSetWindowIcon(mWindow, 1, &img);
 	}
 	
+	//unsigned char pixels[16 * 16 * 4];
+
+
+	if (win_spec.cursorIconPixel)
+	{
+		GLFWimage image;
+		image.width = win_spec.cursorIconWidth;
+		image.height = win_spec.cursorIconHeight;
+		image.pixels = (unsigned char*)win_spec.cursorIconPixel;
+		mCameraModeCursor = glfwCreateCursor(&image, 0, 0);
+	}
+	else
+	{
+		const int w = 32, h = 32;
+		unsigned char pixels[w * h * 4];//16x16 x 4(rgba)
+		memset(pixels, 0xff, sizeof(pixels));
+
+		GLFWimage image;
+		image.width = w;
+		image.height = h;
+		image.pixels = (unsigned char*)pixels;
+		mCameraModeCursor = glfwCreateCursor(&image, 0, 0);
+	}
+
+	if (!mCameraModeCursor)
+		VX_LOG_ERROR("Failed to create cursor image");
 
 	glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DEBUG_SEVERITY_NOTIFICATION, 0, nullptr, GL_FALSE);
 
@@ -270,9 +296,12 @@ bool ApplicationWindow::Init(const char* base_name, const WindowSpecification& w
 
 void ApplicationWindow::ToggleLockCursor()
 {
-	mLockCursor = !mLockCursor;
+	LockCursor(!mLockCursor);
+}
 
-
+void ApplicationWindow::LockCursor(bool state)
+{
+	mLockCursor = state;
 	if (!mLockCursor)
 		glfwSetInputMode(mWindow, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 	else
@@ -298,8 +327,11 @@ void ApplicationWindow::ToggleLockCursor()
 
 #endif //VX_PLATFORM_WINDOWS
 	}
+}
 
-
+void ApplicationWindow::UseCameraModeCursorIcon(bool v)
+{
+	glfwSetCursor(mWindow, (v) ? mCameraModeCursor : nullptr);
 }
 
 void ApplicationWindow::ChangeWindowTitle(const char* name)
@@ -379,6 +411,7 @@ void ApplicationWindow::Close()
 
 void ApplicationWindow::Destroy() const
 {
+	glfwDestroyCursor(mCameraModeCursor);
 	glfwDestroyWindow(mWindow);
 	glfwTerminate();
 }

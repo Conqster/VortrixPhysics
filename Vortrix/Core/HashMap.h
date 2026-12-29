@@ -16,7 +16,8 @@ namespace vx {
 	{
 		size_t operator()(const Key_T& k) const noexcept
 		{
-			return k.Hash();
+			//return k.Hash();
+			return static_cast<size_t>(k.Hash());
 		}
 	};
 

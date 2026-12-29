@@ -237,7 +237,8 @@ enum class InputKeyCode : int
 
 	MouseLeftButton = Mouse0,
 	//MouseRightButton = int(Mouse1),
-	MouseRightButton = Mouse1
+	MouseRightButton = Mouse1,
+	MouseMiddleButton = Mouse2
 };
 
 //static_assert();

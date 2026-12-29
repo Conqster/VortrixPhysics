@@ -728,10 +728,24 @@ Application::Application(const ApplicationSpecification& app_spec)
 	}
 
 
+
+	ImageData cursor_img_data;
+	{
+		TextureFormat format = TextureFormat::RGBA8;
+		cursor_img_data = TextureLoader::LoadFromFile("Assets/textures/camera.png", false, format);
+		wind_spec.cursorIconWidth = vx::Clamp((int)cursor_img_data.width, 16, 64);
+		wind_spec.cursorIconHeight = vx::Clamp((int)cursor_img_data.height, 16, 64);
+		wind_spec.cursorIconPixel = (unsigned char*)cursor_img_data.pixels;
+	}
+
+
+
+
 	if (!mWindow.Init(app_spec.name.c_str(), wind_spec, app_spec.launchFullScreen, GetBuildInfoString().c_str()))
 		bFailLaunch = true;
 
 	TextureLoader::Free(img_data);
+	TextureLoader::Free(cursor_img_data);
 
 	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("Assets/textures/RagdollPreview.png", true, "Ragdoll"), ScenarioObjectType::Ragdoll });
 	mCustomPhysicsObjs.push_back({ TextureFactory::CreateFromFile("Assets/textures/JengaPreview.png", true, "Jenga"), ScenarioObjectType::Jenga });
@@ -827,6 +841,7 @@ Application::Application(const ApplicationSpecification& app_spec)
 		mPhysicsAppSetting.Pause(true);
 		mPhysicsWorldSettings->drawSettings = &mPhysicsDrawSettings;
 	}
+
 }
 
 Application::~Application()
@@ -1388,10 +1403,63 @@ void Application::CapturePhysicsSubstepVelocitySolverProfile()
 #endif // defined(VX_ENABLE_PROFILING) && VX_OUTPUT_PROFILE
 }
 
+
+void EditorCamera(Camera& mCamera, [[maybe_unused]] float dt)
+{
+	//enum class Mode : uint8
+	//{
+	//	None,
+	//	Orbit,
+	//	Pan,
+	//	Zoom,
+	//	FlyMode
+	//};
+
+	//Mode mode = Mode::None;
+	if (Input::GetKey(InputKeyCode::MouseMiddleButton))
+	{
+
+		vx::Vec3 dir = mCamera.GetRight() * Input::GetMouseAxisFloat(InputAxis::Vertical) +
+			mCamera.Up() * Input::GetMouseAxisFloat(InputAxis::Horizontal);
+		dir.Normalise();
+
+		mCamera.Translate(dir * 0.5f, dt);
+	}
+
+	///fly mode
+	if (Input::GetKey(InputKeyCode::MouseRightButton))
+	{
+		mCamera.Rotate(Input::GetMouseAxisFloat(InputAxis::Vertical), Input::GetMouseAxisFloat(InputAxis::Horizontal));
+
+
+		if (Input::GetKey(InputKeyCode::A))
+			mCamera.Translate(-mCamera.GetRight(), float(dt));
+		if (Input::GetKey(InputKeyCode::D))
+			mCamera.Translate(mCamera.GetRight(), float(dt));
+		if (Input::GetKey(InputKeyCode::W))
+			mCamera.Translate(mCamera.Forward(), float(dt));
+		if (Input::GetKey(InputKeyCode::S))
+			mCamera.Translate(-mCamera.Forward(), float(dt));
+		if (Input::GetKey(InputKeyCode::Q))
+			mCamera.Translate(-mCamera.Up(), float(dt));
+		if (Input::GetKey(InputKeyCode::E))
+			mCamera.Translate(mCamera.Up(), float(dt));
+
+		
+	}
+}
+
 void Application::UpdateCamera(float dt)
 {
 	if (CheckInputsBlocked())
 		return;
+
+	if (mCameraType != CameraType::Free)
+	{
+		EditorCamera(mCamera, dt);
+		return;
+	}
+
 
 	if (mWindow.GetLockCursor())
 		mCamera.Rotate(Input::GetMouseAxisFloat(InputAxis::Vertical), Input::GetMouseAxisFloat(InputAxis::Horizontal));
@@ -1474,8 +1542,19 @@ void Application::CheckInputs()
 	if (ctr_pressed && !ui_want_keyboard_text && Input::GetKeyUp(InputKeyCode::V))
 		mWindow.SetVSync(!mWindow.GetVSync());
 
-	if (Input::GetMousePressed(InputKeyCode::MouseRightButton))
+	if (mCameraType == CameraType::Free && Input::GetMousePressed(InputKeyCode::MouseRightButton))
 		mWindow.ToggleLockCursor();
+
+	if (mCameraType == CameraType::Editor && Input::GetKeyDown(InputKeyCode::MouseMiddleButton))
+		mWindow.LockCursor(true);
+	else if (mCameraType == CameraType::Editor && Input::GetKeyUp(InputKeyCode::MouseMiddleButton))
+		mWindow.LockCursor(false);
+
+
+	if (mCameraType == CameraType::Editor && Input::GetKey(InputKeyCode::MouseRightButton))
+		mWindow.UseCameraModeCursorIcon(true);
+	else
+		mWindow.UseCameraModeCursorIcon(false);
 }
 
 bool Application::CheckInputsBlocked()
@@ -1530,7 +1609,7 @@ void Application::OnRenderer()
 	//VPHX_VARIABLE_PROFILE_SCOPE("Render-Begin", &render_time, false);
 	{
 		VX_VARIABLE_PROFILE_SCOPE("Application Pre Render");
-		mRenderer.BeginFrame(&mCamera, vx::Colour(0.0f, 0.2f, 0.5f, 1.0f));
+		mRenderer.BeginFrame(&mCamera, mRenderClearColour);
 
 		SubmitRenderObjects();
 		if (mPhysicsWorld)
@@ -2455,6 +2534,7 @@ void Application::OnDrawImGuiOverlays()
 	}
 	mUI.EndMainMenu();
 
+	RenderingSettingWindow(nullptr);
 
 	if (mPhysicsUIPanels.appHelpWindow)
 		DrawHelpWindow(mPhysicsUIPanels.appHelpWindow);
@@ -3020,6 +3100,8 @@ void Application::ApplicationDetailPanel(bool* p_open)
 {
 	vx::Vec2 pos;
 	vx::Vec2 size;
+
+
 	mUI.ResolvePanelPosSize(450, 900, pos, size, EditorUI::PanelScreenAnchor::TopLeft, 1.0f / vx::Vec2(4.0f, 2.0f));
 	ImGui::SetNextWindowPos(ImVec2(pos[0], pos[1]), ImGuiCond_Appearing);
 	ImGui::SetNextWindowSize(ImVec2(size[0], size[1]), ImGuiCond_Appearing);
@@ -3033,7 +3115,7 @@ void Application::ApplicationDetailPanel(bool* p_open)
 		//TO-DO: REMOVE LATER 
 		EditorUI::SliderInt("Max Physics Sub steps", &mPhysicsAppSetting.mMaxSubStep, 1, 8);
 		ImGui::SameLine(); EditorUI::HelpInformation("For physics sub step within application frame");
-		EditorUI::DragFloat("Max Physics Time budget", &mPhysicsAppSetting.mTimeFrameBudgetMs);
+		EditorUI::DragFloat("Max Physics Time budget (ms)", &mPhysicsAppSetting.mTimeFrameBudgetMs);
 		if (ImGui::TreeNodeEx("Physics Frame State", EditorUI::kTreeNodeFlags))
 		{
 			const PhysicsAppSetting::State& curr_state = mPhysicsAppSetting.StateStats();
@@ -3061,6 +3143,8 @@ void Application::ApplicationDetailPanel(bool* p_open)
 		if (ImGui::TreeNodeEx("Camera", EditorUI::kTreeNodeFlags))
 		{
 			ImGui::PushID(&mCamera);
+
+			EditorUI::Combo("Camera Mode Type", mCameraType, kCameraTypesNames);
 			
 			const auto& cam_state = mCamera.GetState();
 			ImGui::Text("Position: %s", cam_state.position.ToString().c_str());
@@ -4998,6 +5082,85 @@ void Application::DrawUIRendererResourcesPanel(bool* p_open)
 
 		//ImGui::Separator();
 		ImGui::EndTable();
+	}
+	ImGui::End();
+}
+
+void Application::RenderingSettingWindow(bool* p_open)
+{
+	if (ImGui::Begin("Rendering Settings", p_open))
+	{
+		EditorUI::ColourEdit4("Render Buffer Clear Colour", mRenderClearColour);
+
+		if (ImGui::TreeNodeEx("Rendering", EditorUI::kTreeNodeFlags))
+		{
+			auto Render_Inst_Ops = [](RenderInstanceFlags& flags)
+				{
+					ImGui::CheckboxFlags("Cast Shadow", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::CastShadow));
+					ImGui::CheckboxFlags("Receive Shadow", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::ReceiveShadow));
+					ImGui::CheckboxFlags("Use Texture", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::UseTexture));
+					ImGui::CheckboxFlags("Wireframe", (vx::uint32*)&flags, vx::uint32(RenderInstanceFlags::Wireframe));
+				};
+
+			RenderInstanceFlags* render_inst_flags[4] =
+			{
+				&mPhysicsRenderSettings.sphereInstanceFlags,
+				&mPhysicsRenderSettings.boxInstanceFlags,
+				&mPhysicsRenderSettings.capsuleInstanceFlags,
+				&mPhysicsRenderSettings.planeInstanceFlags,
+			};
+			static constexpr const char* render_inst_names[4] =
+			{
+				"Sphere Render Options",
+				"Box Render Options",
+				"Capsule Render Options",
+				"Plane Render Options",
+			};
+			for (int i = 0; i < 4; ++i)
+			{
+				//const char* name = render_inst_names[i];
+				ImGui::PushID(&render_inst_names[i]);
+				if (ImGui::TreeNodeEx(render_inst_names[i], EditorUI::kTreeNodeFlags))
+				{
+					Render_Inst_Ops(*render_inst_flags[i]);
+					ImGui::TreePop();
+				}
+				ImGui::PopID();
+			}
+
+			{
+				EditorUI::ScopePushItemWidth width(EditorUI::kSliderWidth);
+				EditorUI::Combo("Physics Text Alignment", mPhysicsRenderSettings.textAlignment, kTextAlignmentModelNames);
+			}
+			EditorUI::SliderFloat("Physics Text Scale", &mPhysicsRenderSettings.textScale, 0.0001f, 0.1f, "%.5f");
+			ImGui::Checkbox("Physics Use Dynamic Scale", &mPhysicsRenderSettings.useTestDynamicScale);
+			float debug_gizmos_width = mDebugGizmos->GetLineWidth();
+			if (EditorUI::SliderFloat("Debug Gizmos Width", &debug_gizmos_width, 0.01f, 4.0f))
+				mDebugGizmos->SetLineWidth(debug_gizmos_width);
+			ImGui::Checkbox("Draw World Axes at Origin", &mPhysicsRenderSettings.drawWorldAxes);
+			EditorUI::DragFloat("World Axes Length", &mPhysicsRenderSettings.worldAxesLength, 0.01f, 150.0f);
+			ImGui::TreePop();
+		}
+
+		//ImGui::Spacing();
+		if (ImGui::TreeNodeEx("Lighting", EditorUI::kTreeNodeFlags))
+		{
+			ImGui::Text("Directional Lighting");
+			DrawUI_LightingPanel();
+			ImGui::TreePop();
+		}
+		if (ImGui::TreeNodeEx("Shadow", EditorUI::kTreeNodeFlags))
+		{
+			auto* p_shadow_data = mRenderer.ShadowDataPtr();
+			EditorUI::DragFloat("View Near offset", &p_shadow_data->zNearOffset, 0.005f);
+			EditorUI::DragFloat("View Offset", &p_shadow_data->distance, 0.05f);
+			EditorUI::SliderFloat("View frustum split depth", &p_shadow_data->split_depth, 0.01f, 1.0f);
+			if (!p_shadow_data->HasOriginQuery())
+				ImGui::DragFloat3("View Origin", &p_shadow_data->origin[0], 0.1f);
+			else
+				ImGui::TextColored(ImVec4(0.1f, 0.8f, 0.2f, 1.0f), "Dynamic Origin, try modifing offset instead");
+			ImGui::TreePop();
+		}
 	}
 	ImGui::End();
 }

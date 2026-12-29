@@ -244,6 +244,8 @@ void EditorUI::Initialise(GLFWwindow* glfw_win)
 	IMGUI_CHECKVERSION();
 	ImGui::CreateContext();
 	ImGuiIO& io = ImGui::GetIO();
+	io.ConfigFlags |= ImGuiConfigFlags_NoMouseCursorChange;
+
 
 	//ImGui Renderer
 	ImGui_ImplGlfw_InitForOpenGL(glfw_win, true);
@@ -354,6 +356,8 @@ void EditorUI::BeginNewFrame(float screen_width, float screen_height)
 
 	ImGui_ImplOpenGL3_NewFrame();
 	ImGui_ImplGlfw_NewFrame();
+	
+	
 	ImGui::NewFrame();
 }
 

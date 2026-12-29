@@ -1,8 +1,10 @@
 #ISO c++ 17 standard required for features like (std::hash, std::unorderedmap, std::filesystem, etc)
-#target_compile_features(crrt_compiler_flags INTERFACE cxx_std_17) 
+ 
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
+
+
 
 file(GLOB_RECURSE VX_APP_FILES
 								${VX_SAMPLE_FRAMEWORK_DIR}/*.h
@@ -84,11 +86,35 @@ target_link_libraries(${VX_TARGET_SAMPLE_EXE} PRIVATE
 #Platform-specfic libs
 if(WIN32)
 	message(STATUS "[SampleFramework] Configuring Windows libraries")
+	
+	if(CMAKE_GENERATOR STREQUAL "Visual Studio 17 2022")
+		set(GLFW_VC_LIB_DIRNAME "lib-vc2022")
+	elseif(CMAKE_GENERATOR STREQUAL "Visual Studio 18 2026")
+		set(GLFW_VC_LIB_DIRNAME "lib-vc2026")
+	else()
+		message(FATAL_ERROR "Unknown cmake generator for win32 glfw lib VxSampleFramework specfic")
+	endif()
+	
+	
+	if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+		message(STATUS "Targeting 64-bit architecture.")
+		set(TARGET_LINKING_DIR 
+			${TARGET_LINKING_DIR} 
+			${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/x64
+			${PROJECT_SOURCE_DIR}/external/glfw/Win64/${GLFW_VC_LIB_DIRNAME})
+	elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+		message(STATUS "Targeting 32-bit architecture.")
+		set(TARGET_LINKING_DIR 
+			${TARGET_LINKING_DIR} 
+			${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/Win32
+			${PROJECT_SOURCE_DIR}/external/glfw/Win32/${GLFW_VC_LIB_DIRNAME})
+	endif()
 
-	target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
-							${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/x64
-							${PROJECT_SOURCE_DIR}/external/glfw/lib-vc2022)
+	#target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC
+	#						${PROJECT_SOURCE_DIR}/external/glew/glew-2.1.0/lib/Release/x64
+	#						${PROJECT_SOURCE_DIR}/external/glfw/lib-vc2022)
 
+	target_link_directories(${VX_TARGET_SAMPLE_EXE} PUBLIC ${TARGET_LINKING_DIR})
 	
 	target_link_libraries(${VX_TARGET_SAMPLE_EXE} PUBLIC
 		glfw3.lib

@@ -157,6 +157,7 @@ private:
 	//Remove later
 	RendererImpl mRenderer;
 	vx::DebugGizmosRenderer* mDebugGizmos = nullptr;
+	vx::Colour mRenderClearColour = vx::Colour(0.0f, 0.2f, 0.5f, 1.0f);
 
 	Camera mCamera;
 
@@ -240,6 +241,14 @@ private:
 	void UpdateCamera(float dt);
 	void ResetCamera();
 
+
+	enum class CameraType : vx::uint8
+	{
+		Free,
+		Editor, //Orbit Pan Zoom
+	}mCameraType = CameraType::Free;
+	static constexpr const char* kCameraTypesNames = "Free\0""Editor\0""\0";
+
 	void CheckInputs();
 	bool CheckInputsBlocked();
 
@@ -266,6 +275,8 @@ private:
 	void DrawProfilePanel();
 	void CreateNewPhysicsBodyWindow();
 	void DrawUIRendererResourcesPanel(bool* p_open);
+
+	void RenderingSettingWindow(bool* p_open);
 
 	void PhysicsIslandCoordImGuiWindow();
 	/// window tab of PhysicsIslandCoordImGuiWindow

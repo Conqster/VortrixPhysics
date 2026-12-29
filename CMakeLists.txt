@@ -186,7 +186,9 @@ add_compile_definitions(
 	$<$<CONFIG:Distribution>:VX_BUILD_STR=\"DIST\">
 	$<$<CONFIG:ReleaseASan>:VX_BUILD_STR=\"REL_ASAN\">
 )
-	
+
+
+
 
 
 # Vortrix Library 
@@ -220,6 +222,14 @@ if(UNIX)
 	)
 endif()
 
+#suppressing warning C4127 (conditional expression is constant) vs 2022 (v143 toolset)
+	if(MSVC AND MSVC_VERSION GREATER_EQUAL 1930 AND MSVC_VERSION LESS 1950)
+		target_compile_options(Vortrix PRIVATE /wd4127 /wd4702)
+		target_compile_options(${VX_TARGET_SAMPLE_EXE} PRIVATE /wd4127 /wd4702)
+	endif()
+	
+
+
 
 # FIX THIS LATER - FOR LINUX
 get_filename_component(MSVC_DIR "${CMAKE_CXX_COMPILER}" DIRECTORY)
@@ -239,10 +249,19 @@ add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
 # SHARED LIBARIES
 #Windows dlls
 if(WIN32)
+
+	if(CMAKE_SIZEOF_VOID_P EQUAL 8)
+		set(GLEW_DLL_DIR "${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll")
+	elseif(CMAKE_SIZEOF_VOID_P EQUAL 4)
+		set(GLEW_DLL_DIR "${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/Win32/glew32.dll")
+	endif()
+	
+	
 	add_custom_command(TARGET ${VX_TARGET_SAMPLE_EXE} POST_BUILD
 		#dlls
 		COMMAND ${CMAKE_COMMAND} -E copy_if_different
-		"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
+		#"${PROJECT_SOURCE_DIR}/External/glew/glew-2.1.0/bin/Release/x64/glew32.dll"
+		"${GLEW_DLL_DIR}"
 		"$<TARGET_FILE_DIR:${VX_TARGET_SAMPLE_EXE}>"
 	
 	

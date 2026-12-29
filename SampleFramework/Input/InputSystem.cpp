@@ -63,6 +63,12 @@ void InputSystem::EventHandler::MouseButtonInputCallback(GLFWwindow* /*window*/,
 	{
 		//Instance().mMouseButton[button][action] = true;
 		Instance().mKeys[button][action] = true;
+
+		//for held (GLFW internal repeat) immediate responsiveness too slow due this arcitecture for use case
+		if (action == static_cast<int>(InputMode::Press))
+			Instance().mHeldKey[button] = true;
+		else if (action == static_cast<int>(InputMode::Release))
+			Instance().mHeldKey[button] = false;
 	}
 }
 

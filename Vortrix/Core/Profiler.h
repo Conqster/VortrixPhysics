@@ -193,8 +193,6 @@ namespace vx
 					observe_safe_read_write = true;
 					_mm_pause(); ///overspinnign cpu clock, slice time
 				}
-
-				VX_ASSERT(false);
 			}
 			
 

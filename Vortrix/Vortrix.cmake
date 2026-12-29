@@ -23,6 +23,7 @@ else()
 	add_library(Vortrix STATIC ${VX_PHY_FILES})
 endif()
 
+target_compile_features(Vortrix PUBLIC cxx_std_17)
 target_compile_options(Vortrix PRIVATE ${VX_WARNING_FLAGS})
 
 #if(CMAKE_CXX_COMPILER_ID MATCHES "Clang")

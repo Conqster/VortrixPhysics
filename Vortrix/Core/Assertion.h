@@ -50,7 +50,7 @@ namespace vx
 			else \
 			std::cerr << "[ASSERTION FAILED] (no output function hander): " << \
 			#expr << ".\n"; \
-			if(actual_lvl == 2) \
+			if constexpr (actual_lvl == 2) \
 			VX_DEBUG_BREAK; \
 	 } } while (0)
 
@@ -62,7 +62,7 @@ namespace vx
 			else \
 			std::cerr << "[ASSERTION FAILED] (no output function hander): " << \
 			#expr << ".\n"; \
-			if(actual_lvl == 2) VX_DEBUG_BREAK; \
+			if constexpr (actual_lvl == 2) VX_DEBUG_BREAK; \
 			return __VA_ARGS__; \
 	 } } while (0)
 
